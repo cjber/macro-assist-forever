@@ -321,7 +321,7 @@
     },
     {
       "source": "UI/Import.lua",
-      "sha256": "bfd836f8fa91a906e25ecaed5ed15f7a6887580fdb767672cf6f5ab88174b0d9",
+      "sha256": "edd6cf6391777e0a15b12133297df8ad7c1e1eaaf3582c026d04dbfcc2aa0f1a",
       "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read Panel.Create, Refresh, Open, Close and MacroWindow.lua caller. hint/status/length explicitly use GameFontHighlightSmall with no font overrides; edit uses GameFontHighlight for dynamic pasted text, excluded. Diagnostic text inserted into placeholders is excluded.",
       "bindings": [
         {
@@ -402,12 +402,12 @@
         {
           "font": "GameFontHighlightSmall",
           "widget": "hint / status / length",
-          "phrase": "%d problem · %s"
+          "phrase": "%d problem • %s"
         },
         {
           "font": "GameFontHighlightSmall",
           "widget": "hint / status / length",
-          "phrase": "%d problems · %s"
+          "phrase": "%d problems • %s"
         }
       ]
     },

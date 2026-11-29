@@ -1,3 +1,3 @@
 ### Fixed
 
-- Use a visible bullet separator in the character copy picker and macro list summaries on the Russian client.
+- Use a visible bullet separator in the character copy picker, macro list summaries and import diagnostics on the Russian client.
