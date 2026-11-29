@@ -754,7 +754,7 @@ function Window.Create()
 	sourceView:SetElementInitializer("SharedButtonSmallTemplate", function(button, source)
 		button:SetSize(390, 26)
 		button:SetText(
-			source.record.name .. " - " .. source.record.realm .. " · " .. source.scope .. " · " .. source.macro.name
+			source.record.name .. " - " .. source.record.realm .. " • " .. source.scope .. " • " .. source.macro.name
 		)
 		button:SetScript("OnClick", function()
 			SelectSource(source)
@@ -1028,7 +1028,7 @@ function Window:InitializeRow(row, data)
 	local summary = data.summary or ""
 	local slots = self.slots and self.slots[data.index]
 	if not slots or #slots == 0 then
-		summary = summary ~= "" and L["%s · Not on a bar"]:format(summary) or L["Not on a bar"]
+		summary = summary ~= "" and L["%s • Not on a bar"]:format(summary) or L["Not on a bar"]
 	end
 	row.Summary:SetText(summary)
 	row.Summary:SetTextColor(ROW_MUTED[1], ROW_MUTED[2], ROW_MUTED[3])
