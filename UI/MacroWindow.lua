@@ -754,7 +754,13 @@ function Window.Create()
 	sourceView:SetElementInitializer("SharedButtonSmallTemplate", function(button, source)
 		button:SetSize(390, 26)
 		button:SetText(
-			source.record.name .. " - " .. source.record.realm .. " • " .. source.scope .. " • " .. source.macro.name
+			source.record.name
+				.. " - "
+				.. source.record.realm
+				.. " • "
+				.. source.scope
+				.. " • "
+				.. source.macro.name
 		)
 		button:SetScript("OnClick", function()
 			SelectSource(source)
