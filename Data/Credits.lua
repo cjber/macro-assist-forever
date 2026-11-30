@@ -12,6 +12,7 @@ ns.Credits = {
 			name = "carlramrod",
 			what = "Closing macros keeps controller input, and opening them keeps Edit Mode working",
 		},
+		{ name = "lansman", what = "Visible separators between macro details on the Russian client" },
 	},
 	inspired = {},
 }
