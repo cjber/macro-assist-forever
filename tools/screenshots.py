@@ -1245,7 +1245,7 @@ def window(ui, *, body, current_line, caret_column, data, completion=None, picke
             break
         summary = data["summary"][index + 1]
         if index not in ON_BAR:
-            summary = f"{summary} · Not on a bar" if summary else "Not on a bar"
+            summary = f"{summary} • Not on a bar" if summary else "Not on a bar"
         draw_row(
             canvas,
             scroll_x,
@@ -1629,7 +1629,7 @@ def draw_characters(canvas):
         WHITE,
         width=412,
     )
-    labels = ("Other - Forever · general · Heal", "Other - Forever · character · Heal")
+    labels = ("Other - Forever • general • Heal", "Other - Forever • character • Heal")
     for row, label in enumerate(labels):
         button(canvas, x + 14, y + 100 + row * 30, 390, label, h=26)
     wowmock.minimal_scrollbar(canvas, x + 410, y + 100, 54, visible=0.35)

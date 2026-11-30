@@ -177,7 +177,7 @@ function Panel.Refresh(frame)
 			frame.status:SetTextColor(GREEN[1], GREEN[2], GREEN[3])
 		else
 			local first = diagnostics[1]
-			local phrase = #diagnostics == 1 and L["%d problem · %s"] or L["%d problems · %s"]
+			local phrase = #diagnostics == 1 and L["%d problem • %s"] or L["%d problems • %s"]
 			frame.status:SetText(phrase:format(#diagnostics, first.message))
 			if first.severity == "error" then
 				frame.status:SetTextColor(RED[1], RED[2], RED[3])

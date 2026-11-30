@@ -257,7 +257,7 @@ scenario("the list, both tabs and the editor show the selected macro", function(
 	equal(window.editor.now:GetText():find("Arcane Shot", 1, true) ~= nil, true, "the live line still says what fires")
 	equal(
 		arcane.Summary:GetText(),
-		"Arcane Shot · Not on a bar",
+		"Arcane Shot • Not on a bar",
 		"the row shows the main action and that it is on no bar"
 	)
 	check(window.Tabs[1]:GetLeft() >= window:GetRight() - 2, "the side tabs do not hang off the window's right edge")
