@@ -23,6 +23,7 @@
 | Kal66 | Reported long pasted macros running past the editor | CurseForge; #171 |
 | Pinnnnnnnnnn | Asked for raid member names in the editor | CurseForge; #153, #182 |
 | carlramrod | Closing macros keeps controller input, and opening them keeps Edit Mode working | Discord; #306, #328 |
+| lansman | Visible separators between macro details on the Russian client | GitHub; #335 |
 
 ## Inspired by
 

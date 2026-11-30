@@ -3,6 +3,12 @@
 All notable changes to Macro Assist Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [0.8.23] - 2026-11-30
+
+### Fixed
+
+- Use a visible bullet separator in the character copy picker, macro list summaries and import diagnostics on the Russian client. Thanks to lansman for the fix.
+
 ## [0.8.22] - 2026-11-29
 
 <!-- forever-core-sync -->
