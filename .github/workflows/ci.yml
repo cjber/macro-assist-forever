@@ -47,7 +47,7 @@ jobs:
           persist-credentials: false
       # Every tool version below lives in this checkout's tools/toolchain.json, which the action reads and installs
       # and verifies each pin from.
-      - uses: cjber/forever-core/.github/actions/toolchain@008cd360f0b5972f6b30e0c6a7bd4eed7d299345 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@1e8bf0634a2fc2b0eaae811688090b45372175d4 # main
         id: toolchain
         with:
           tools: lua stylua
@@ -74,7 +74,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
       # The Python tools are tools/pyproject.toml's dev group, resolved in tools/uv.lock.
       - run: uv run --project tools --frozen --group dev ruff check tools
       - run: uv run --project tools --frozen --group dev ruff format --check tools
@@ -102,7 +102,7 @@ jobs:
           path: forever-core
           persist-credentials: false
       # LuaLS's pin lives in this checkout's tools/toolchain.json, which the action installs and verifies.
-      - uses: cjber/forever-core/.github/actions/toolchain@008cd360f0b5972f6b30e0c6a7bd4eed7d299345 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@1e8bf0634a2fc2b0eaae811688090b45372175d4 # main
         with:
           tools: lua luals
       - run: bash tools/typecheck.sh
@@ -147,7 +147,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
       - run: uv run --project tools --frozen --group dev actionlint
       - run: uv run --project tools --frozen --group dev zizmor --offline .github
 
@@ -162,7 +162,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # gitleaks's pin lives in this checkout's tools/toolchain.json, which the action installs and verifies.
-      - uses: cjber/forever-core/.github/actions/toolchain@008cd360f0b5972f6b30e0c6a7bd4eed7d299345 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@1e8bf0634a2fc2b0eaae811688090b45372175d4 # main
         with:
           tools: gitleaks
       - run: gitleaks git --redact --no-banner .
@@ -194,7 +194,7 @@ jobs:
           persist-credentials: false
       # check_package.py runs each spec over the packaged files and parses the package with the client's grammar,
       # so the job needs both LuaJIT and luac5.1 from the same pinned toolchain the other jobs use.
-      - uses: cjber/forever-core/.github/actions/toolchain@008cd360f0b5972f6b30e0c6a7bd4eed7d299345 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@1e8bf0634a2fc2b0eaae811688090b45372175d4 # main
         id: toolchain
         with:
           tools: lua
