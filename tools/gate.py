@@ -77,6 +77,11 @@ STEPS = (
     Step("api docs", ("python3", "tools/check_api_docs.py"), ("*API*.lua", "docs/api.md")),
     Step("menu scroll", ("python3", "tools/check_menu_scroll.py"), LUA),
     Step("screenshots", ("python3", "tools/check_screenshots.py")),
+    Step(
+        "screenshots test",
+        (*UV, "python", "tools/screenshots_test.py"),
+        LUA + ("media/*", "tools/screenshots*.py"),
+    ),
     Step("visual audit", ("python3", "tools/visual_audit.py"), LUA + ("media/*", "docs/screenshots/*")),
     Step("icon names", ("python3", "tools/gen_icon_names.py", "--check"), ("Data/*", "Nav/*", "media/*", "Locales/*")),
     Step("commands", ("python3", "tools/gen_commands.py", "--check"), ("*.lua",)),
