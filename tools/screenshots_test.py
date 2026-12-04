@@ -4,12 +4,29 @@ import re
 import unittest
 
 import screenshots
+from PIL import Image
 
 
-class Canvas:
+class Ui:
+    """The client-side asset access the editor draws through, without the game files."""
+
+    scale = 1
+
+    def texture(self, _ref):
+        return Image.new("RGBA", (4, 4))
+
+    def atlas(self, name):
+        raise screenshots.wowmock.NoAtlas(name)
+
+
+class Canvas(screenshots.wowmock.Canvas):
+    """A canvas that records the editor's layout instead of drawing it."""
+
     def __init__(self):
+        super().__init__(Ui(), 1, 1)
         self.texts = []
         self.fills = []
+        self.insets = []
 
     @staticmethod
     def text_width(text, _font):
@@ -21,6 +38,10 @@ class Canvas:
 
     def text(self, x, y, text, font, *_args, **_kwargs):
         self.texts.append((x, y, text, self.text_width(text, font)))
+
+    def nine_slice(self, _layout, x, y, w, h, *_args, **_kwargs):
+        """Record each inset's rect; draw_nine_slice drops every piece because this Ui has no atlases."""
+        self.insets.append((x, y, w, h))
 
 
 class EditorPreviewTest(unittest.TestCase):
@@ -49,9 +70,8 @@ class EditorPreviewTest(unittest.TestCase):
         caret = canvas.fills[-1]
         self.assertEqual(caret[1], rows[-1][1])
         self.assertLessEqual(caret[0], x + width - 8)
-        fill_count = len(canvas.fills)
         screenshots.draw_completion(canvas, ([], 0, [], 0, 0), caret_position, text_x, text_y, text_width)
-        popup = canvas.fills[fill_count]
+        popup = canvas.insets[-1]
         self.assertEqual(popup[1], caret[1] + screenshots.LINE_HEIGHT + 2)
 
 
