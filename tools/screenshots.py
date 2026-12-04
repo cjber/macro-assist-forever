@@ -248,33 +248,69 @@ def preview_indent(canvas):
     return canvas.text_width(RECIPES_HANGING_INDENT, MONO)
 
 
+def fit_end(canvas, text, start, end, width, font):
+    """The exclusive end of the longest prefix of text[start:end] that fits width, at least one character."""
+    cut = end
+    while cut > start + 1 and canvas.text_width(text[start:cut], font) > width:
+        cut -= 1
+    return cut
+
+
 def wrap_indented_rows(canvas, text, font, width, indent):
     """The rows an indented preview draws: UI/Editor.lua's greedy word wrap, but every row after a logical line's
     first is narrowed by `indent` and starts that far in, so only a real newline reaches the left edge. A word too
-    wide for its row is broken at the longest measured prefix, as the client breaks a long token."""
+    wide for a whole row is broken on the current row at the longest measured prefix, filling that row as the client
+    does, and the next row never starts with a space."""
     rows = []
     for logical in text.split("\n"):
-        first = True
-        line = ""
-        for word in logical.split(" "):
-            row_width = width if first else width - indent
-            candidate = f"{line} {word}" if line else word
-            if not line or canvas.text_width(candidate, font) <= row_width:
-                line = candidate
-            else:
-                rows.append((line, not first))
-                first = False
-                line = word
-        row_width = width if first else width - indent
-        while canvas.text_width(line, font) > row_width:
-            cut = len(line)
-            while cut > 1 and canvas.text_width(line[:cut], font) > row_width:
-                cut -= 1
-            rows.append((line[:cut], not first))
-            first = False
-            line = line[cut:]
-            row_width = width - indent
-        rows.append((line, not first))
+        length = len(logical)
+        if length == 0:
+            rows.append(("", False))
+            continue
+        start = 0
+        row_index = 0
+        while start < length:
+            row_width = width if row_index == 0 else width - indent
+            fresh_width = width - indent
+            finish = None
+            next_start = None
+            placed_end = None
+            index = start
+            while True:
+                word_start = index
+                while word_start < length and logical[word_start] == " ":
+                    word_start += 1
+                if word_start >= length:
+                    next_start = length
+                    break
+                word_end = word_start
+                while word_end < length and logical[word_end] != " ":
+                    word_end += 1
+                candidate = logical[start:word_end]
+                if canvas.text_width(candidate, font) <= row_width:
+                    placed_end = word_end
+                elif placed_end is not None:
+                    if canvas.text_width(logical[word_start:word_end], font) <= fresh_width:
+                        finish = word_start
+                        next_start = word_start
+                    else:
+                        finish = fit_end(canvas, logical, start, word_end, row_width, font)
+                        if finish < word_start:
+                            finish = word_start
+                        next_start = finish
+                    break
+                else:
+                    finish = fit_end(canvas, logical, start, word_end, row_width, font)
+                    if finish < word_start:
+                        finish = word_start
+                    next_start = finish
+                    break
+                index = word_end + 1
+            if finish is None:
+                finish = length
+            rows.append((logical[start:finish], row_index > 0))
+            row_index += 1
+            start = next_start if next_start is not None else length + 1
     return rows
 
 

@@ -267,6 +267,25 @@ local function FitEnd(line, from, to, width, measure)
 	return last
 end
 
+-- The end of a row when the next word does not fit, and where the following row starts. FitEnd can stop inside the
+-- spaces before the word when no character of the word fits, so the row then ends after those spaces and the next
+-- row starts at the word, never with a space of its own.
+---@param line string
+---@param from integer
+---@param wordStart integer
+---@param wordEnd integer
+---@param width number
+---@param measure MacroAssistTextMeasure
+---@return integer finish
+---@return integer nextStart
+local function BreakRow(line, from, wordStart, wordEnd, width, measure)
+	local finish = FitEnd(line, from, wordEnd, width, measure)
+	if finish < wordStart then
+		finish = wordStart - 1
+	end
+	return finish, finish + 1
+end
+
 -- Every visual row of the macro, in drawing order. A row takes as many whole words as fit at the measured width;
 -- the spaces after its last word stay on that row and the next row starts with a word, which is the client's
 -- word-wrap shape. When the next word does not fit the current row, it moves whole only if it fits on a fresh row by
@@ -322,13 +341,11 @@ function Editor.LayoutRows(text, width, lineHeight, measure, indent)
 							finish = wordStart - 1
 							nextStart = wordStart
 						else
-							finish = FitEnd(line.text, start, wordEnd, rowWidth, measure)
-							nextStart = finish + 1
+							finish, nextStart = BreakRow(line.text, start, wordStart, wordEnd, rowWidth, measure)
 						end
 						break
 					else
-						finish = FitEnd(line.text, start, wordEnd, rowWidth, measure)
-						nextStart = finish + 1
+						finish, nextStart = BreakRow(line.text, start, wordStart, wordEnd, rowWidth, measure)
 						break
 					end
 					index = wordEnd + 1
@@ -776,6 +793,7 @@ function Editor.Create(parent, statusParent)
 	end)
 	self.edit:SetScript("OnEditFocusGained", function()
 		self:UpdateHighlight()
+		self:UpdateDiagnosticTooltip()
 	end)
 	self.edit:SetScript("OnEditFocusLost", function()
 		self.click = nil
@@ -1140,11 +1158,11 @@ end
 ---@param diagnostic MacroAssistDiagnostic
 ---@param showFix boolean
 local function ShowDiagnosticTooltip(owner, anchorFrame, diagnostic, showFix)
-	-- The explanation belongs to the text, not the pointer: anchor it under the caret that sits in the diagnostic, so
-	-- moving the mouse away never leaves it following the cursor.
+	-- The explanation belongs to the text, not the pointer: anchor it above the caret that sits in the diagnostic, so
+	-- moving the mouse away never leaves it following the cursor and it never covers the completion popup below.
 	GameTooltip:SetOwner(owner, "ANCHOR_NONE")
 	GameTooltip:ClearAllPoints()
-	GameTooltip:SetPoint("TOPLEFT", anchorFrame, "BOTTOMLEFT", 0, -4)
+	GameTooltip:SetPoint("BOTTOMLEFT", anchorFrame, "TOPLEFT", 0, 4)
 	GameTooltip:SetText(diagnostic.message, 1, 1, 1, 1, true)
 	if diagnostic.fix and showFix then
 		GameTooltip:AddLine(L["Tab: fix"], 0.2, 1, 0.2, true)

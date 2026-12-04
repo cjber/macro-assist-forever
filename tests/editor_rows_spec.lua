@@ -192,6 +192,22 @@ local fresh = ns.Editor.LayoutRows("aaaa bbbb", 70, LINE_HEIGHT, widths)
 equal(fresh[1].text, "aaaa ", "the ordinary first word keeps its trailing space")
 equal(fresh[2].text, "bbbb", "a word that fits a fresh row moves to it whole")
 
+-- When not even the first character of the too-wide word fits after the spaces, the row still ends after those
+-- spaces instead of handing a leading space to the next row.
+local noWordRoom = ns.Editor.LayoutRows("aaaaaaa bbbbbbbbbbbb", 70, LINE_HEIGHT, widths)
+equal(#noWordRoom, 3, "the too-wide word after a full row wraps twice")
+equal(noWordRoom[1].text, "aaaaaaa ", "the first row keeps the space before the too-wide word")
+equal(noWordRoom[2].text, "bbbbbbb", "the next row starts with the word, not a space")
+equal(noWordRoom[3].text, "bbbbb", "the rest of the word follows")
+
+local twoSpaces = ns.Editor.LayoutRows("/cast  bbbbbbbbbbbbbbbbbbbb", 60, LINE_HEIGHT, widths)
+equal(#twoSpaces, 5, "the command and the too-wide word make five rows")
+equal(twoSpaces[1].text, "/cast  ", "the command row keeps both spaces before the too-wide word")
+equal(twoSpaces[2].text, "bbbbbb", "the next row starts with the word, not a space")
+equal(twoSpaces[3].text, "bbbbbb", "the word continues")
+equal(twoSpaces[4].text, "bbbbbb", "the word continues")
+equal(twoSpaces[5].text, "bb", "the word's last piece follows")
+
 -- The EditBox draws its selection above the coloured rows, so an opaque selection would hide the selected text.
 local alpha = ns.Editor.SELECTION_COLOR[4]
 equal(alpha > 0 and alpha < 1, true, "the selection colour is translucent")
