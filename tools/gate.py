@@ -79,7 +79,7 @@ STEPS = (
     Step("screenshots", ("python3", "tools/check_screenshots.py")),
     Step(
         "screenshots test",
-        ("python3", "tools/screenshots_test.py"),
+        (*UV, "python", "tools/screenshots_test.py"),
         LUA + ("media/*", "tools/screenshots*.py"),
     ),
     Step("visual audit", ("python3", "tools/visual_audit.py"), LUA + ("media/*", "docs/screenshots/*")),
