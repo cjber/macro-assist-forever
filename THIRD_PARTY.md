@@ -24,6 +24,7 @@
 | Pinnnnnnnnnn | Asked for raid member names in the editor | CurseForge; #153, #182 |
 | carlramrod | Closing macros keeps controller input, and opening them keeps Edit Mode working | Discord; #306, #328 |
 | lansman | Visible separators between macro details on the Russian client | GitHub; #335 |
+| briped | Reported the editor caret drifting on wrapped lines and problem tooltips that followed the mouse | GitHub; #348 |
 
 ## Inspired by
 

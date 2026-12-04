@@ -24,6 +24,15 @@ class Canvas:
 
 
 class EditorPreviewTest(unittest.TestCase):
+    def test_over_wide_word_never_starts_the_next_row_with_a_space(self):
+        canvas = Canvas()
+        rows = screenshots.wrap_indented_rows(canvas, "aaaa bbbb", "font", 7 * 8, 0)
+        self.assertEqual([text for text, _ in rows], ["aaaa ", "bbbb"])
+        rows = screenshots.wrap_indented_rows(canvas, "aaaaaaa bbbbbbbbbbbb", "font", 7 * 8, 0)
+        self.assertEqual([text for text, _ in rows], ["aaaaaaa ", "bbbbbbb", "bbbbb"])
+        rows = screenshots.wrap_indented_rows(canvas, "/cast  bbbbbbbbbbbbbbbbbbbb", "font", 6 * 8, 0)
+        self.assertEqual([text for text, _ in rows], ["/cast  ", "bbbbbb", "bbbbbb", "bbbbbb", "bb"])
+
     def test_long_assignment_wraps_inside_editor_and_caret_follows(self):
         canvas = Canvas()
         body = screenshots.MEMBERS_BODY + " with a very long assignment for the next player"

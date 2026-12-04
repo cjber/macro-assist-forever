@@ -13,6 +13,10 @@ ns.Credits = {
 			what = "Closing macros keeps controller input, and opening them keeps Edit Mode working",
 		},
 		{ name = "lansman", what = "Visible separators between macro details on the Russian client" },
+		{
+			name = "briped",
+			what = "Reported the editor caret drifting on wrapped lines and problem tooltips that followed the mouse",
+		},
 	},
 	inspired = {},
 }

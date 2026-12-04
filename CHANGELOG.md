@@ -3,6 +3,13 @@
 All notable changes to Macro Assist Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [0.8.25] - 2026-12-04
+
+### Fixed
+
+- On a wrapped line, the caret stays where you type instead of sitting on a row above the text it edits. Thanks to briped for the report.
+- A problem's explanation now sits just above the text it explains instead of following the mouse, so it never covers the completion list, and it hides while the editor is not focused. Thanks to briped for the report.
+
 ## [0.8.24] - 2026-12-03
 
 <!-- forever-core-sync -->
