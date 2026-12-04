@@ -169,6 +169,29 @@ checkRendering(pasted, "several long lines")
 -- A short macro still draws one FontString per measured row, so the same path serves both.
 checkRendering("one two\nthree four\nfive", "short macro")
 
+-- A word too wide for a whole row is not moved to a fresh row: the client keeps filling the current row and breaks
+-- the word at the row's edge. The reporter's macro from #348 at 63 columns keeps "/cast " and the first 57 characters
+-- of the long condition on line 2's first row, so the caret after "stance:" stays there at column 24.
+local reported = "#showtooltip\n/cast [mod:shift,stance:1]Overpower;[mod:shift,stance:2]Revenge;Heroic Strike"
+local reportedRows = ns.Editor.LayoutRows(reported, 63 * ADVANCE, LINE_HEIGHT, widths)
+equal(#reportedRows, 3, "line 1 plus the wrapped condition make three rows")
+equal(reportedRows[2].line, 2, "the wrapped word is on line 2")
+equal(reportedRows[2].row, 0, "the wrapped word starts on line 2's first row")
+equal(
+	reportedRows[2].text,
+	"/cast [mod:shift,stance:1]Overpower;[mod:shift,stance:2]Revenge",
+	"a too-wide word fills the current row before it is broken"
+)
+equal(reportedRows[3].text, ";Heroic Strike", "the rest of the broken word continues on the next row")
+local caret = 37
+equal(ns.Editor.RowAtCursor(reportedRows, caret), 2, "the caret after stance: sits on line 2's first row")
+equal(ns.Editor.RowOffset(reportedRows[2], caret, widths), 240, "the caret after stance: sits at column 24")
+
+-- An ordinary word that does not fit the rest of the row but does fit a fresh row still moves whole.
+local fresh = ns.Editor.LayoutRows("aaaa bbbb", 70, LINE_HEIGHT, widths)
+equal(fresh[1].text, "aaaa ", "the ordinary first word keeps its trailing space")
+equal(fresh[2].text, "bbbb", "a word that fits a fresh row moves to it whole")
+
 -- The EditBox draws its selection above the coloured rows, so an opaque selection would hide the selected text.
 local alpha = ns.Editor.SELECTION_COLOR[4]
 equal(alpha > 0 and alpha < 1, true, "the selection colour is translucent")

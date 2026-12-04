@@ -1145,6 +1145,14 @@ scenario("completion, a problem and its fix", function(sim)
 	check(squiggle, "no squiggle was drawn")
 	check(not squiggle:IsMouseEnabled(), "the squiggle still takes the mouse from the text")
 	check(sim.G.GameTooltip:IsShown(), "moving the cursor into the problem shows no explanation")
+	equal(sim.G.GameTooltip:GetAnchorType(), "ANCHOR_NONE", "the problem tooltip is anchored to the cursor")
+	check(
+		select(2, sim.G.GameTooltip:GetPoint(1)) == editor.caret,
+		"the problem tooltip is not anchored under the caret"
+	)
+	editor:Focus()
+	editor:ClearFocus()
+	check(not sim.G.GameTooltip:IsShown(), "the problem tooltip stayed after the editor lost focus")
 	check(
 		editor.problem:GetText():find("Spell not in your spellbook", 1, true) ~= nil,
 		"the status does not name the problem"

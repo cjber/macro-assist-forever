@@ -269,11 +269,12 @@ end
 
 -- Every visual row of the macro, in drawing order. A row takes as many whole words as fit at the measured width;
 -- the spaces after its last word stay on that row and the next row starts with a word, which is the client's
--- word-wrap shape. A word too wide for a whole row is broken at the longest measured prefix, as the client does.
--- `indent` narrows every wrapped row after a logical line's first, so a hanging indent leaves the first column for
--- real line starts only. The alternative, GetNumLines on a prefix, sees a truncated word as a complete one and can
--- split a word that the full line would have moved whole, so the width search is used. Rows are computed on text or
--- width changes only.
+-- word-wrap shape. When the next word does not fit the current row, it moves whole only if it fits on a fresh row by
+-- itself; a word too wide for a fresh row is broken on the current row at the longest measured prefix, filling that
+-- row as the client does, and the rest continues on following rows. `indent` narrows every wrapped row after a
+-- logical line's first, so a hanging indent leaves the first column for real line starts only. The alternative,
+-- GetNumLines on a prefix, sees a truncated word as a complete one and can split a word that the full line would
+-- have moved whole, so the width search is used. Rows are computed on text or width changes only.
 ---@param text string
 ---@param width number
 ---@param lineHeight number
@@ -306,6 +307,7 @@ function Editor.LayoutRows(text, width, lineHeight, measure, indent)
 				local placedEnd
 				local index = start
 				local rowWidth = rowIndex == 0 and width or width - hanging
+				local freshWidth = width - hanging
 				while true do
 					local wordStart, wordEnd = NextWord(line.text, index)
 					if not wordStart or not wordEnd then
@@ -316,8 +318,13 @@ function Editor.LayoutRows(text, width, lineHeight, measure, indent)
 					if measure.width(candidate) <= rowWidth then
 						placedEnd = wordEnd
 					elseif placedEnd then
-						finish = wordStart - 1
-						nextStart = wordStart
+						if measure.width(line.text:sub(wordStart, wordEnd)) <= freshWidth then
+							finish = wordStart - 1
+							nextStart = wordStart
+						else
+							finish = FitEnd(line.text, start, wordEnd, rowWidth, measure)
+							nextStart = finish + 1
+						end
 						break
 					else
 						finish = FitEnd(line.text, start, wordEnd, rowWidth, measure)
@@ -774,6 +781,10 @@ function Editor.Create(parent, statusParent)
 		self.click = nil
 		self:HideCompletion()
 		self:StopCaret()
+		-- The diagnostic tooltip belongs to the caret, which hides with focus, so it must not outlive it.
+		if GameTooltip:IsOwned(self.edit) then
+			GameTooltip:Hide()
+		end
 	end)
 	self.edit:SetScript("OnArrowPressed", function(_, key)
 		self.click = nil
@@ -1125,11 +1136,15 @@ function Editor:LayoutLines(parsed)
 end
 
 ---@param owner Frame
+---@param anchorFrame Frame
 ---@param diagnostic MacroAssistDiagnostic
----@param anchor string
 ---@param showFix boolean
-local function ShowDiagnosticTooltip(owner, diagnostic, anchor, showFix)
-	GameTooltip:SetOwner(owner, anchor)
+local function ShowDiagnosticTooltip(owner, anchorFrame, diagnostic, showFix)
+	-- The explanation belongs to the text, not the pointer: anchor it under the caret that sits in the diagnostic, so
+	-- moving the mouse away never leaves it following the cursor.
+	GameTooltip:SetOwner(owner, "ANCHOR_NONE")
+	GameTooltip:ClearAllPoints()
+	GameTooltip:SetPoint("TOPLEFT", anchorFrame, "BOTTOMLEFT", 0, -4)
 	GameTooltip:SetText(diagnostic.message, 1, 1, 1, 1, true)
 	if diagnostic.fix and showFix then
 		GameTooltip:AddLine(L["Tab: fix"], 0.2, 1, 0.2, true)
@@ -1155,7 +1170,7 @@ function Editor:UpdateDiagnosticTooltip()
 	local position = (self.edit:GetCursorPosition() or 0) + 1
 	local diagnostic = self:DiagnosticAt(position)
 	if diagnostic then
-		ShowDiagnosticTooltip(self.edit, diagnostic, "ANCHOR_CURSOR", not self.popup:IsShown())
+		ShowDiagnosticTooltip(self.edit, self.caret, diagnostic, not self.popup:IsShown())
 	elseif GameTooltip:IsOwned(self.edit) then
 		GameTooltip:Hide()
 	end
