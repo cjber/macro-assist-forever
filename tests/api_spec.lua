@@ -63,7 +63,14 @@ local APIKit = coreNs.APIKit
 
 local client = {
 	CreateFrame = function()
-		return { RegisterEvent = function() end, SetScript = function() end }
+		return {
+			RegisterEvent = function() end,
+			SetScript = function() end,
+			Show = function() end,
+			Hide = function() end,
+			UnregisterEvent = function() end,
+			GetScript = function() end,
+		}
 	end,
 	hooksecurefunc = function() end,
 	GetNumMacros = function()
