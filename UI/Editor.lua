@@ -99,7 +99,7 @@ end
 
 ---@class MacroAssistTextMeasure
 ---@field width fun(text: string): number
----@field rowStarts? fun(line: string, width: number): integer[]? the client's 1-based row start byte for one line
+---@field rowStarts? fun(line: string, width: number): integer[] the client's 1-based row start byte for one line
 
 -- A click that is waiting for the EditBox to report where it put the cursor. `row` is the visual row under the
 -- pointer when the button went down, `upRow` the row on release, and `x` the pointer's offset from the edit's left
@@ -360,9 +360,6 @@ function Editor.LayoutRows(text, width, lineHeight, measure, indent)
 			y = y + lineHeight
 		elseif rowStarts then
 			local starts = rowStarts(line.text, width)
-			if not starts or #starts == 0 then
-				starts = { 1 }
-			end
 			for rowIndex, start in ipairs(starts) do
 				local nextStart = starts[rowIndex + 1] or (length + 1)
 				rows[#rows + 1] = {
@@ -1159,7 +1156,6 @@ function Editor:RefreshAll()
 	end
 	self:UpdateMetrics()
 	self.wrapWidth = math.max(1, self.textArea:GetWidth() - TEXT_INSET_LEFT - TEXT_INSET_RIGHT)
-	self.measure:SetWidth(self.wrapWidth)
 	local text = self:GetText()
 	local parsed = ns.Parser.Parse(text)
 	self.parsed = parsed

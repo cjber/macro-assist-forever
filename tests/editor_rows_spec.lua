@@ -380,7 +380,7 @@ local measuredUtf8Starts = ns.Editor.MeasureRowStarts(utf8Measure, utf8Line, 70)
 equal(#measuredUtf8Starts > 1, true, "the measured multibyte line wraps")
 for _, index in ipairs(utf8Measure.queried) do
 	local byte = utf8Line:byte(index)
-	equal(byte < 128 or byte >= 192, true, ("byte %d is a continuation byte"):format(index))
+	equal(byte < 128 or byte >= 192, true, ("byte %d queried is a UTF-8 continuation byte"):format(index))
 end
 equal(utf8Measure.text, "", "the measured multibyte line is cleared afterwards")
 
