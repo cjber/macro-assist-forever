@@ -3,6 +3,12 @@
 All notable changes to Macro Assist Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [0.8.28] - 2026-12-05
+
+### Fixed
+
+- On a long line that wraps, the caret, typing, clicks, problem underlines and their tooltip now line up with the text, because the editor wraps lines exactly where the game does. Thanks to briped for the report and retests.
+
 ## [0.8.27] - 2026-12-04
 
 <!-- forever-core-sync -->

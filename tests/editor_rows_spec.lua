@@ -47,6 +47,120 @@ local widths = {
 	end,
 }
 
+-- A model of the client's own wrap, which is deliberately not the editor's word layout: it fills a row with whole
+-- characters and prefers to break after a space or a semicolon, falling back to the row edge for a token with
+-- neither. The reporter's condition list breaks after its first semicolon, which is exactly the break a width search
+-- over words cannot infer.
+local function characterStarts(text)
+	local out = { 1 }
+	local index = 1
+	while index <= #text do
+		index = index + 1
+		while index <= #text do
+			local byte = text:byte(index)
+			if byte < 128 or byte >= 192 then
+				break
+			end
+			index = index + 1
+		end
+		out[#out + 1] = index
+	end
+	return out
+end
+
+local function clientRowStarts(line, width)
+	local columns = math.max(1, math.floor(width / ADVANCE))
+	local bounds = characterStarts(line)
+	local function isBreak(index)
+		local char = line:sub(bounds[index], bounds[index + 1] - 1)
+		return char == " " or char == ";"
+	end
+	local starts = { 1 }
+	local rowStart = 1
+	local count = 0
+	local lastBreak
+	for index = 1, #bounds - 1 do
+		if count + 1 > columns then
+			if lastBreak and lastBreak >= rowStart then
+				starts[#starts + 1] = bounds[lastBreak + 1]
+				rowStart = lastBreak + 1
+				count = index - rowStart
+				lastBreak = nil
+				for earlier = rowStart, index - 1 do
+					if isBreak(earlier) then
+						lastBreak = earlier
+					end
+				end
+			else
+				starts[#starts + 1] = bounds[index]
+				rowStart = index
+				count = 0
+				lastBreak = nil
+			end
+		end
+		count = count + 1
+		if isBreak(index) then
+			lastBreak = index
+		end
+	end
+	return starts
+end
+
+local client = {
+	width = widths.width,
+	rowStarts = clientRowStarts,
+}
+
+-- A FontString stand-in for the editor's hidden measure. It answers the span API from the same client model, one
+-- rect per queried character, with row k's bottom at -k * LINE_HEIGHT. `wrapSpace` says what a space at the end of a
+-- wrapped row reports: "nil" or "empty".
+local function areaMeasure(wrapSpace)
+	local value = { text = "", width = 0, queried = {}, emptySpaces = 0 }
+	function value:SetText(text)
+		self.text = text or ""
+	end
+	function value:SetWidth(width)
+		self.width = width
+	end
+	function value:SetWordWrap(on)
+		self.wordWrap = not not on
+	end
+	function value:CalculateScreenAreaFromCharacterSpan(left, right)
+		assert(left == right, "the measure queries one character at a time")
+		self.queried[#self.queried + 1] = left
+		local bounds = characterStarts(self.text)
+		local rows = clientRowStarts(self.text, self.width)
+		local function rowOf(byte)
+			local row = 0
+			for index, start in ipairs(rows) do
+				if byte >= start then
+					row = index - 1
+				end
+			end
+			return row
+		end
+		local nextByte = #self.text + 1
+		for _, boundary in ipairs(bounds) do
+			if boundary > left then
+				nextByte = boundary
+				break
+			end
+		end
+		local char = self.text:sub(left, nextByte - 1)
+		local row = rowOf(left)
+		if char == " " and nextByte <= #self.text and rowOf(nextByte) > row then
+			self.emptySpaces = self.emptySpaces + 1
+			if wrapSpace == "nil" then
+				return nil
+			elseif wrapSpace == "empty" then
+				return {}
+			end
+		end
+		return { { left = 0, bottom = -row * LINE_HEIGHT, width = ADVANCE, height = LINE_HEIGHT } }
+	end
+	return value
+end
+
 -- A FontString as this client draws one: with word wrap off it paints only the first line of its text. The point,
 -- width and shown state are recorded so a check can read the row the editor placed.
 local function fontString()
@@ -108,9 +222,9 @@ end
 
 -- Run the real layout and the real overlay placement over a fake client, so the assertions below read exactly what
 -- the editor asked the client to draw.
-local function render(text)
+local function render(text, measure)
 	local parsed = ns.Parser.Parse(text)
-	local rows = ns.Editor.LayoutRows(text, WIDTH, LINE_HEIGHT, widths)
+	local rows = ns.Editor.LayoutRows(text, WIDTH, LINE_HEIGHT, measure or widths)
 	local editor = setmetatable({
 		rows = rows,
 		wrapWidth = WIDTH,
@@ -124,8 +238,8 @@ local function render(text)
 	return editor, rows, parsed
 end
 
-local function checkRendering(text, label)
-	local editor, rows, parsed = render(text)
+local function checkRendering(text, label, measure)
+	local editor, rows, parsed = render(text, measure)
 	equal(#editor.lineFonts, #rows, label .. ": every measured row has its own FontString")
 	for index, row in ipairs(rows) do
 		local font = editor.lineFonts[index]
@@ -165,13 +279,16 @@ local pasted = table.concat({
 	"/startattack",
 }, "\n")
 checkRendering(pasted, "several long lines")
+-- The same overlay contract holds over rows read from the client's own wrap, not only the word layout.
+checkRendering(pasted, "several long lines, client wrap", client)
 
 -- A short macro still draws one FontString per measured row, so the same path serves both.
 checkRendering("one two\nthree four\nfive", "short macro")
 
--- A word too wide for a whole row is not moved to a fresh row: the client keeps filling the current row and breaks
--- the word at the row's edge. The reporter's macro from #348 at 63 columns keeps "/cast " and the first 57 characters
--- of the long condition on line 2's first row, so the caret after "stance:" stays there at column 24.
+-- The word layout, still used by the Recipes preview, which has no EditBox to match: a word too wide for a whole row
+-- is not moved to a fresh row but fills the current row and breaks at the row's edge. The reporter's macro from #348
+-- at 63 columns keeps "/cast " and the first 57 characters of the long condition on line 2's first row, so the caret
+-- after "stance:" stays there at column 24. The editor does not use this shape; the checks below read its client wrap.
 local reported = "#showtooltip\n/cast [mod:shift,stance:1]Overpower;[mod:shift,stance:2]Revenge;Heroic Strike"
 local reportedRows = ns.Editor.LayoutRows(reported, 63 * ADVANCE, LINE_HEIGHT, widths)
 equal(#reportedRows, 3, "line 1 plus the wrapped condition make three rows")
@@ -186,6 +303,86 @@ equal(reportedRows[3].text, ";Heroic Strike", "the rest of the broken word conti
 local caret = 37
 equal(ns.Editor.RowAtCursor(reportedRows, caret), 2, "the caret after stance: sits on line 2's first row")
 equal(ns.Editor.RowOffset(reportedRows[2], caret, widths), 240, "the caret after stance: sits at column 24")
+
+-- The editor's own path reads the client's wrap instead, so the rows are the ones the EditBox types through. On the
+-- reporter's condition line at 63 columns the client breaks after the first semicolon, not at the row edge.
+local reportedLine = "/cast [mod:shift,stance:1]Overpower;[mod:shift,stance:2]Revenge;Heroic Strike"
+local clientRows = ns.Editor.LayoutRows(reportedLine, 63 * ADVANCE, LINE_HEIGHT, client)
+equal(#clientRows, 2, "the client wraps the condition line into two rows")
+equal(clientRows[1].text, "/cast [mod:shift,stance:1]Overpower;", "the first client row ends after the semicolon")
+equal(
+	clientRows[2].text,
+	"[mod:shift,stance:2]Revenge;Heroic Strike",
+	"the second client row starts at the next condition"
+)
+equal(clientRows[1].from, 1, "the first row starts at the first byte")
+equal(clientRows[2].from, 37, "the second row starts at the client's wrap point")
+equal(clientRows[2].line, 1, "both rows belong to the condition line")
+equal(ns.Editor.RowAtCursor(clientRows, 45), 2, "the caret 9 characters into the second row is on row 2")
+equal(ns.Editor.RowOffset(clientRows[2], 45, client), 9 * ADVANCE, "the caret sits 9 advances into the row")
+equal(ns.Editor.ClickTarget(clientRows[2], 9 * ADVANCE, client), 45, "a click at 9 advances lands at cursor 45")
+
+-- The whole macro still puts line 2's rows where the client does, after line 1's row.
+local clientMacroRows = ns.Editor.LayoutRows("#showtooltip\n" .. reportedLine, 63 * ADVANCE, LINE_HEIGHT, client)
+equal(#clientMacroRows, 3, "line 1 plus the client's two rows make three rows")
+equal(clientMacroRows[2].line, 2, "the second row is line 2's first")
+equal(clientMacroRows[3].line, 2, "the third row is line 2's second")
+equal(clientMacroRows[2].text, "/cast [mod:shift,stance:1]Overpower;", "the macro's line 2 keeps the client's break")
+equal(
+	clientMacroRows[3].from,
+	clientMacroRows[2].from + #clientMacroRows[2].text,
+	"the second row starts after the semicolon break"
+)
+
+-- A multibyte character is never split across the client's rows.
+local utf8Line = "/cast " .. string.rep("é", 40)
+local utf8Rows = ns.Editor.LayoutRows(utf8Line, 70, LINE_HEIGHT, client)
+equal(#utf8Rows > 1, true, "the multibyte line wraps")
+equal(
+	table.concat((function()
+		local texts = {}
+		for _, row in ipairs(utf8Rows) do
+			texts[#texts + 1] = row.text
+		end
+		return texts
+	end)()),
+	utf8Line,
+	"the client rows keep every multibyte character"
+)
+for index, row in ipairs(utf8Rows) do
+	local ascii = row.text:gsub("\195\169", "")
+	equal(ascii == "" or ascii == "/cast ", true, ("row %d split a multibyte character: %q"):format(index, row.text))
+end
+
+-- MeasureRowStarts reads a FontString's own wrap. A space a wrap consumed may report no rect at all, as nil or an
+-- empty table; either way it stays on the row before, so the following word still starts the next row.
+for _, kind in ipairs({ "nil", "empty" }) do
+	local measure = areaMeasure(kind)
+	local starts = ns.Editor.MeasureRowStarts(measure, "aaaa bbbb", 70)
+	equal(#starts, 2, ("%s wrap space: the line wraps once"):format(kind))
+	equal(starts[1], 1, ("%s wrap space: the first row starts at 1"):format(kind))
+	equal(starts[2], 6, ("%s wrap space: the second row starts at the word"):format(kind))
+	equal(measure.emptySpaces, 1, ("%s wrap space: the fake reported the wrap space as empty"):format(kind))
+	equal(measure.text, "", ("%s wrap space: the measure is cleared afterwards"):format(kind))
+end
+
+-- The measured wrap on the reporter's line puts the second row start exactly where the client put it.
+local measure = areaMeasure("nil")
+local measuredStarts = ns.Editor.MeasureRowStarts(measure, reportedLine, 63 * ADVANCE)
+equal(#measuredStarts, 2, "the measured condition line wraps twice")
+equal(measuredStarts[1], 1, "the measured first row starts at 1")
+equal(measuredStarts[2], 37, "the measured second row starts at the next condition")
+equal(measure.text, "", "the measured condition line is cleared afterwards")
+
+-- The measure queries only character starts, so a continuation byte can never begin a row.
+local utf8Measure = areaMeasure("nil")
+local measuredUtf8Starts = ns.Editor.MeasureRowStarts(utf8Measure, utf8Line, 70)
+equal(#measuredUtf8Starts > 1, true, "the measured multibyte line wraps")
+for _, index in ipairs(utf8Measure.queried) do
+	local byte = utf8Line:byte(index)
+	equal(byte < 128 or byte >= 192, true, ("byte %d queried is a UTF-8 continuation byte"):format(index))
+end
+equal(utf8Measure.text, "", "the measured multibyte line is cleared afterwards")
 
 -- An ordinary word that does not fit the rest of the row but does fit a fresh row still moves whole.
 local fresh = ns.Editor.LayoutRows("aaaa bbbb", 70, LINE_HEIGHT, widths)
