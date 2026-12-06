@@ -3,6 +3,12 @@
 All notable changes to Macro Assist Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [0.8.29] - 2026-12-06
+
+### Fixed
+
+- **A long wrapped line keeps its real rows.** The editor now measures each character's whole width, so an oversized `/cast` line wraps where the game wraps it instead of drawing as one row, and the caret, typing and clicks stay on the text. Thanks to briped for the report and retests.
+
 ## [0.8.28] - 2026-12-05
 
 ### Fixed
