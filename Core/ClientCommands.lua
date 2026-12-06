@@ -64,8 +64,11 @@ local activeWords = {}
 for _, command in ipairs(ns.Commands) do
 	local words = {}
 	for _, prefix in ipairs(command.keys) do
-		for _, word in ipairs(ActiveWords(prefix)) do
-			words[#words + 1] = word
+		-- ChatFrameUtil.ImportEmoteTokensToHash only registers aliases for IDs with a token.
+		if command.kind ~= "emote" or _G[prefix:gsub("_CMD$", "_TOKEN")] then
+			for _, word in ipairs(ActiveWords(prefix)) do
+				words[#words + 1] = word
+			end
 		end
 	end
 	activeWords[command] = words

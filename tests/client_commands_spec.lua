@@ -67,6 +67,8 @@ scene({
 	SLASH_SAY3 = "/s",
 	SLASH_SAY4 = "/decir",
 	EMOTE1_CMD1 = "/vale",
+	EMOTE1_TOKEN = "AGREE",
+	EMOTE64_CMD1 = "/gemir",
 	SLASH_CAST1 = "/lanzar",
 	SLASH_CAST2 = "/hechizo",
 	SLASH_CAST3 = "/cast",
@@ -85,6 +87,7 @@ scene({
 	yes(find(ns.Complete("/sa", 4, {}).items, "insert", "/say") ~= nil, "completion keeps the other active alias")
 	equal(ns.Shorten("/decir Hola").text, "/s Hola", "shortening uses the shortest active alias")
 	yes(diagnostic(ns, "/vale", "unknown-command") == nil, "the Spanish emote alias is known")
+	yes(diagnostic(ns, "/gemir", "unknown-command") ~= nil, "an emote alias without a registered token is unknown")
 	yes(find(ns.Complete("/val", 5, {}).items, "insert", "/vale") ~= nil, "completion offers the Spanish emote")
 	equal(find(ns.Complete("/ag", 4, {}).items, "insert", "/agree"), nil, "the English emote is not offered")
 	equal(ns.Shorten("/agree").text, "/agree", "shortening does not insert an inactive English emote")
@@ -105,6 +108,7 @@ scene({
 	SLASH_SAY3 = "/s",
 	SLASH_SAY4 = "/say",
 	EMOTE1_CMD1 = "/agree",
+	EMOTE1_TOKEN = "AGREE",
 }, function(ns)
 	yes(diagnostic(ns, "/say Hola", "unknown-command") == nil, "English /say stays known")
 	yes(diagnostic(ns, "/agree", "unknown-command") == nil, "English /agree stays known")
