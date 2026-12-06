@@ -19,6 +19,7 @@ Locales\enUS.lua
 Core\ForeverRequire.lua
 Core\Require.lua
 Data\Commands.lua
+Core\ClientCommands.lua
 Data\Conditions.lua
 Data\Recipes.lua
 Data\IconNames.lua

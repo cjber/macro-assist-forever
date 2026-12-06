@@ -10,6 +10,7 @@ end
 ---A slash command the client knows.
 ---@class MacroAssistCommand
 ---@field name string the canonical text without the leading slash
+---@field keys string[]? the client's SLASH_<KEY> and EMOTE<id>_CMD global prefixes
 ---@field aliases string[] every usable text without the slash, canonical first
 ---@field kind "secure"|"command"|"chat"|"emote"
 ---@field category string the client's slash-command category, or CHAT/EMOTE
@@ -22,6 +23,7 @@ end
 ns.Commands = {
 	{
 		name = "abandon",
+		keys = { "SLASH_ABANDON" },
 		aliases = { "abandon" },
 		kind = "secure",
 		category = "GROUP_COMMAND",
@@ -29,6 +31,7 @@ ns.Commands = {
 	},
 	{
 		name = "absent",
+		keys = { "EMOTE381_CMD" },
 		aliases = { "absent" },
 		kind = "emote",
 		category = "EMOTE",
@@ -36,6 +39,7 @@ ns.Commands = {
 	},
 	{
 		name = "ach",
+		keys = { "SLASH_ACHIEVEMENTUI" },
 		aliases = { "ach", "achieve", "achievement", "achievements" },
 		kind = "command",
 		category = "ACHIEVEMENT",
@@ -43,6 +47,7 @@ ns.Commands = {
 	},
 	{
 		name = "afk",
+		keys = { "SLASH_CHAT_AFK" },
 		aliases = { "afk", "away" },
 		kind = "command",
 		category = "CHAT_COMMAND",
@@ -50,6 +55,7 @@ ns.Commands = {
 	},
 	{
 		name = "agree",
+		keys = { "EMOTE1_CMD" },
 		aliases = { "agree" },
 		kind = "emote",
 		category = "EMOTE",
@@ -57,6 +63,7 @@ ns.Commands = {
 	},
 	{
 		name = "amaze",
+		keys = { "EMOTE2_CMD" },
 		aliases = { "amaze" },
 		kind = "emote",
 		category = "EMOTE",
@@ -64,6 +71,7 @@ ns.Commands = {
 	},
 	{
 		name = "angry",
+		keys = { "EMOTE3_CMD" },
 		aliases = { "angry", "mad" },
 		kind = "emote",
 		category = "EMOTE",
@@ -71,6 +79,7 @@ ns.Commands = {
 	},
 	{
 		name = "announce",
+		keys = { "SLASH_CHAT_ANNOUNCE" },
 		aliases = { "announce", "ann" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -78,6 +87,7 @@ ns.Commands = {
 	},
 	{
 		name = "api",
+		keys = { "SLASH_API" },
 		aliases = { "api" },
 		kind = "command",
 		category = "DEBUG_COMMAND",
@@ -85,6 +95,7 @@ ns.Commands = {
 	},
 	{
 		name = "apologize",
+		keys = { "EMOTE4_CMD" },
 		aliases = { "apologize", "sorry" },
 		kind = "emote",
 		category = "EMOTE",
@@ -92,6 +103,7 @@ ns.Commands = {
 	},
 	{
 		name = "applaud",
+		keys = { "EMOTE5_CMD" },
 		aliases = { "applaud", "applause", "bravo" },
 		kind = "emote",
 		category = "EMOTE",
@@ -99,6 +111,7 @@ ns.Commands = {
 	},
 	{
 		name = "arm",
+		keys = { "EMOTE382_CMD" },
 		aliases = { "arm" },
 		kind = "emote",
 		category = "EMOTE",
@@ -106,6 +119,7 @@ ns.Commands = {
 	},
 	{
 		name = "assignplayer",
+		keys = { "SLASH_COMMENTATOR_ASSIGNPLAYER" },
 		aliases = { "assignplayer", "ap" },
 		kind = "command",
 		category = "COMMENTATOR",
@@ -113,6 +127,7 @@ ns.Commands = {
 	},
 	{
 		name = "assist",
+		keys = { "SLASH_ASSIST" },
 		aliases = { "assist", "a" },
 		kind = "secure",
 		category = "TARGETING",
@@ -121,6 +136,7 @@ ns.Commands = {
 	},
 	{
 		name = "attacktarget",
+		keys = { "EMOTE161_CMD" },
 		aliases = { "attacktarget" },
 		kind = "emote",
 		category = "EMOTE",
@@ -128,6 +144,7 @@ ns.Commands = {
 	},
 	{
 		name = "awe",
+		keys = { "EMOTE383_CMD" },
 		aliases = { "awe" },
 		kind = "emote",
 		category = "EMOTE",
@@ -135,6 +152,7 @@ ns.Commands = {
 	},
 	{
 		name = "backpack",
+		keys = { "EMOTE384_CMD" },
 		aliases = { "backpack", "pack" },
 		kind = "emote",
 		category = "EMOTE",
@@ -142,6 +160,7 @@ ns.Commands = {
 	},
 	{
 		name = "badfeeling",
+		keys = { "EMOTE385_CMD" },
 		aliases = { "badfeeling", "bad" },
 		kind = "emote",
 		category = "EMOTE",
@@ -149,6 +168,7 @@ ns.Commands = {
 	},
 	{
 		name = "ban",
+		keys = { "SLASH_CHAT_BAN" },
 		aliases = { "ban" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -156,6 +176,7 @@ ns.Commands = {
 	},
 	{
 		name = "bark",
+		keys = { "EMOTE148_CMD" },
 		aliases = { "bark" },
 		kind = "emote",
 		category = "EMOTE",
@@ -163,6 +184,7 @@ ns.Commands = {
 	},
 	{
 		name = "bashful",
+		keys = { "EMOTE6_CMD" },
 		aliases = { "bashful" },
 		kind = "emote",
 		category = "EMOTE",
@@ -170,6 +192,7 @@ ns.Commands = {
 	},
 	{
 		name = "battlegroundblitzwargame",
+		keys = { "SLASH_SOLORBG_WARGAME" },
 		aliases = { "battlegroundblitzwargame", "bgbwg" },
 		kind = "command",
 		category = "PVP",
@@ -177,6 +200,7 @@ ns.Commands = {
 	},
 	{
 		name = "beckon",
+		keys = { "EMOTE7_CMD" },
 		aliases = { "beckon" },
 		kind = "emote",
 		category = "EMOTE",
@@ -184,6 +208,7 @@ ns.Commands = {
 	},
 	{
 		name = "beg",
+		keys = { "EMOTE8_CMD" },
 		aliases = { "beg" },
 		kind = "emote",
 		category = "EMOTE",
@@ -191,6 +216,7 @@ ns.Commands = {
 	},
 	{
 		name = "bite",
+		keys = { "EMOTE9_CMD" },
 		aliases = { "bite" },
 		kind = "emote",
 		category = "EMOTE",
@@ -198,6 +224,7 @@ ns.Commands = {
 	},
 	{
 		name = "blame",
+		keys = { "EMOTE368_CMD" },
 		aliases = { "blame" },
 		kind = "emote",
 		category = "EMOTE",
@@ -205,6 +232,7 @@ ns.Commands = {
 	},
 	{
 		name = "blank",
+		keys = { "EMOTE369_CMD" },
 		aliases = { "blank" },
 		kind = "emote",
 		category = "EMOTE",
@@ -212,6 +240,7 @@ ns.Commands = {
 	},
 	{
 		name = "bleed",
+		keys = { "EMOTE10_CMD" },
 		aliases = { "bleed", "blood" },
 		kind = "emote",
 		category = "EMOTE",
@@ -219,6 +248,7 @@ ns.Commands = {
 	},
 	{
 		name = "blink",
+		keys = { "EMOTE11_CMD" },
 		aliases = { "blink" },
 		kind = "emote",
 		category = "EMOTE",
@@ -226,6 +256,7 @@ ns.Commands = {
 	},
 	{
 		name = "blush",
+		keys = { "EMOTE12_CMD" },
 		aliases = { "blush" },
 		kind = "emote",
 		category = "EMOTE",
@@ -233,6 +264,7 @@ ns.Commands = {
 	},
 	{
 		name = "boggle",
+		keys = { "EMOTE108_CMD" },
 		aliases = { "boggle" },
 		kind = "emote",
 		category = "EMOTE",
@@ -240,6 +272,7 @@ ns.Commands = {
 	},
 	{
 		name = "bonk",
+		keys = { "EMOTE13_CMD" },
 		aliases = { "bonk", "doh" },
 		kind = "emote",
 		category = "EMOTE",
@@ -247,6 +280,7 @@ ns.Commands = {
 	},
 	{
 		name = "boop",
+		keys = { "EMOTE522_CMD" },
 		aliases = { "boop" },
 		kind = "emote",
 		category = "EMOTE",
@@ -254,6 +288,7 @@ ns.Commands = {
 	},
 	{
 		name = "bored",
+		keys = { "EMOTE14_CMD" },
 		aliases = { "bored" },
 		kind = "emote",
 		category = "EMOTE",
@@ -261,6 +296,7 @@ ns.Commands = {
 	},
 	{
 		name = "bounce",
+		keys = { "EMOTE15_CMD" },
 		aliases = { "bounce" },
 		kind = "emote",
 		category = "EMOTE",
@@ -268,6 +304,7 @@ ns.Commands = {
 	},
 	{
 		name = "bow",
+		keys = { "EMOTE17_CMD" },
 		aliases = { "bow" },
 		kind = "emote",
 		category = "EMOTE",
@@ -275,6 +312,7 @@ ns.Commands = {
 	},
 	{
 		name = "brandish",
+		keys = { "EMOTE370_CMD" },
 		aliases = { "brandish" },
 		kind = "emote",
 		category = "EMOTE",
@@ -282,6 +320,7 @@ ns.Commands = {
 	},
 	{
 		name = "brb",
+		keys = { "EMOTE16_CMD" },
 		aliases = { "brb" },
 		kind = "emote",
 		category = "EMOTE",
@@ -289,6 +328,7 @@ ns.Commands = {
 	},
 	{
 		name = "breath",
+		keys = { "EMOTE371_CMD" },
 		aliases = { "breath" },
 		kind = "emote",
 		category = "EMOTE",
@@ -296,6 +336,7 @@ ns.Commands = {
 	},
 	{
 		name = "burp",
+		keys = { "EMOTE18_CMD" },
 		aliases = { "burp", "belch" },
 		kind = "emote",
 		category = "EMOTE",
@@ -303,6 +344,7 @@ ns.Commands = {
 	},
 	{
 		name = "bye",
+		keys = { "EMOTE19_CMD" },
 		aliases = { "bye", "farewell", "goodbye" },
 		kind = "emote",
 		category = "EMOTE",
@@ -310,6 +352,7 @@ ns.Commands = {
 	},
 	{
 		name = "c",
+		keys = { "SLASH_CHANNEL" },
 		aliases = { "c", "csay" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -317,6 +360,7 @@ ns.Commands = {
 	},
 	{
 		name = "cackle",
+		keys = { "EMOTE20_CMD" },
 		aliases = { "cackle" },
 		kind = "emote",
 		category = "EMOTE",
@@ -324,6 +368,7 @@ ns.Commands = {
 	},
 	{
 		name = "calendar",
+		keys = { "SLASH_CALENDAR" },
 		aliases = { "calendar" },
 		kind = "command",
 		category = "CALENDAR",
@@ -331,6 +376,7 @@ ns.Commands = {
 	},
 	{
 		name = "calm",
+		keys = { "EMOTE109_CMD" },
 		aliases = { "calm" },
 		kind = "emote",
 		category = "EMOTE",
@@ -338,6 +384,7 @@ ns.Commands = {
 	},
 	{
 		name = "cancelaura",
+		keys = { "SLASH_CANCELAURA" },
 		aliases = { "cancelaura" },
 		kind = "secure",
 		category = "COMBAT",
@@ -345,6 +392,7 @@ ns.Commands = {
 	},
 	{
 		name = "cancelform",
+		keys = { "SLASH_CANCELFORM" },
 		aliases = { "cancelform" },
 		kind = "secure",
 		category = "COMBAT",
@@ -352,6 +400,7 @@ ns.Commands = {
 	},
 	{
 		name = "cancelqueuedspell",
+		keys = { "SLASH_CANCELQUEUEDSPELL" },
 		aliases = { "cancelqueuedspell", "cqs" },
 		kind = "secure",
 		category = "COMBAT",
@@ -359,6 +408,7 @@ ns.Commands = {
 	},
 	{
 		name = "cast",
+		keys = { "SLASH_CAST" },
 		aliases = { "cast", "spell" },
 		kind = "secure",
 		category = "COMBAT",
@@ -367,6 +417,7 @@ ns.Commands = {
 	},
 	{
 		name = "castrandom",
+		keys = { "SLASH_CASTRANDOM", "SLASH_USERANDOM" },
 		aliases = { "castrandom", "userandom" },
 		kind = "secure",
 		category = "COMBAT",
@@ -375,6 +426,7 @@ ns.Commands = {
 	},
 	{
 		name = "castsequence",
+		keys = { "SLASH_CASTSEQUENCE" },
 		aliases = { "castsequence" },
 		kind = "secure",
 		category = "COMBAT",
@@ -383,6 +435,7 @@ ns.Commands = {
 	},
 	{
 		name = "cdm",
+		keys = { "SLASH_COOLDOWNMANAGER" },
 		aliases = { "cdm", "cooldownmanager" },
 		kind = "command",
 		category = "EDIT_MODE",
@@ -390,6 +443,7 @@ ns.Commands = {
 	},
 	{
 		name = "challenge",
+		keys = { "EMOTE386_CMD" },
 		aliases = { "challenge" },
 		kind = "emote",
 		category = "EMOTE",
@@ -397,6 +451,7 @@ ns.Commands = {
 	},
 	{
 		name = "changeactionbar",
+		keys = { "SLASH_CHANGEACTIONBAR" },
 		aliases = { "changeactionbar" },
 		kind = "secure",
 		category = "ACTION_BAR",
@@ -404,6 +459,7 @@ ns.Commands = {
 	},
 	{
 		name = "charge",
+		keys = { "EMOTE159_CMD" },
 		aliases = { "charge" },
 		kind = "emote",
 		category = "EMOTE",
@@ -411,6 +467,7 @@ ns.Commands = {
 	},
 	{
 		name = "charm",
+		keys = { "EMOTE446_CMD" },
 		aliases = { "charm" },
 		kind = "emote",
 		category = "EMOTE",
@@ -418,6 +475,7 @@ ns.Commands = {
 	},
 	{
 		name = "chat",
+		keys = { "SLASH_CHAT_HELP" },
 		aliases = { "chat", "chathelp" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -425,6 +483,7 @@ ns.Commands = {
 	},
 	{
 		name = "chatlist",
+		keys = { "SLASH_LIST_CHANNEL" },
 		aliases = { "chatlist", "chatinfo", "chatwho" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -432,6 +491,7 @@ ns.Commands = {
 	},
 	{
 		name = "chatlog",
+		keys = { "SLASH_CHATLOG" },
 		aliases = { "chatlog" },
 		kind = "command",
 		category = "LOGGING",
@@ -439,6 +499,7 @@ ns.Commands = {
 	},
 	{
 		name = "cheer",
+		keys = { "EMOTE21_CMD" },
 		aliases = { "cheer", "woot" },
 		kind = "emote",
 		category = "EMOTE",
@@ -446,6 +507,7 @@ ns.Commands = {
 	},
 	{
 		name = "chicken",
+		keys = { "EMOTE22_CMD" },
 		aliases = { "chicken", "flap", "strut" },
 		kind = "emote",
 		category = "EMOTE",
@@ -453,6 +515,7 @@ ns.Commands = {
 	},
 	{
 		name = "chuckle",
+		keys = { "EMOTE23_CMD" },
 		aliases = { "chuckle" },
 		kind = "emote",
 		category = "EMOTE",
@@ -460,6 +523,7 @@ ns.Commands = {
 	},
 	{
 		name = "chug",
+		keys = { "EMOTE387_CMD" },
 		aliases = { "chug" },
 		kind = "emote",
 		category = "EMOTE",
@@ -467,6 +531,7 @@ ns.Commands = {
 	},
 	{
 		name = "cinvite",
+		keys = { "SLASH_CHAT_CINVITE" },
 		aliases = { "cinvite", "chatinvite" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -474,6 +539,7 @@ ns.Commands = {
 	},
 	{
 		name = "ckick",
+		keys = { "SLASH_CHAT_KICK" },
 		aliases = { "ckick" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -481,6 +547,7 @@ ns.Commands = {
 	},
 	{
 		name = "clap",
+		keys = { "EMOTE24_CMD" },
 		aliases = { "clap" },
 		kind = "emote",
 		category = "EMOTE",
@@ -488,6 +555,7 @@ ns.Commands = {
 	},
 	{
 		name = "clearfocus",
+		keys = { "SLASH_CLEARFOCUS" },
 		aliases = { "clearfocus" },
 		kind = "secure",
 		category = "FOCUS_TARGETING",
@@ -495,6 +563,7 @@ ns.Commands = {
 	},
 	{
 		name = "cleartarget",
+		keys = { "SLASH_CLEARTARGET" },
 		aliases = { "cleartarget" },
 		kind = "secure",
 		category = "TARGETING",
@@ -502,6 +571,7 @@ ns.Commands = {
 	},
 	{
 		name = "click",
+		keys = { "SLASH_CLICK" },
 		aliases = { "click" },
 		kind = "secure",
 		category = "CHAT_COMMAND",
@@ -509,6 +579,7 @@ ns.Commands = {
 	},
 	{
 		name = "clickcasting",
+		keys = { "SLASH_CLICKCASTING" },
 		aliases = { "clickcasting", "cc" },
 		kind = "command",
 		category = "EDIT_MODE",
@@ -516,6 +587,7 @@ ns.Commands = {
 	},
 	{
 		name = "cold",
+		keys = { "EMOTE110_CMD" },
 		aliases = { "cold" },
 		kind = "emote",
 		category = "EMOTE",
@@ -523,6 +595,7 @@ ns.Commands = {
 	},
 	{
 		name = "combatlog",
+		keys = { "SLASH_COMBATLOG" },
 		aliases = { "combatlog" },
 		kind = "command",
 		category = "LOGGING",
@@ -530,6 +603,7 @@ ns.Commands = {
 	},
 	{
 		name = "comfort",
+		keys = { "EMOTE111_CMD" },
 		aliases = { "comfort" },
 		kind = "emote",
 		category = "EMOTE",
@@ -537,6 +611,7 @@ ns.Commands = {
 	},
 	{
 		name = "commend",
+		keys = { "EMOTE154_CMD" },
 		aliases = { "commend" },
 		kind = "emote",
 		category = "EMOTE",
@@ -544,6 +619,7 @@ ns.Commands = {
 	},
 	{
 		name = "community",
+		keys = { "SLASH_COMMUNITY" },
 		aliases = { "community" },
 		kind = "command",
 		category = "COMMUNITY",
@@ -551,6 +627,7 @@ ns.Commands = {
 	},
 	{
 		name = "confused",
+		keys = { "EMOTE25_CMD" },
 		aliases = { "confused" },
 		kind = "emote",
 		category = "EMOTE",
@@ -558,6 +635,7 @@ ns.Commands = {
 	},
 	{
 		name = "congrats",
+		keys = { "EMOTE26_CMD" },
 		aliases = { "congrats", "cong", "congratulate", "grats" },
 		kind = "emote",
 		category = "EMOTE",
@@ -565,6 +643,7 @@ ns.Commands = {
 	},
 	{
 		name = "console",
+		keys = { "SLASH_CONSOLE" },
 		aliases = { "console" },
 		kind = "command",
 		category = "DEBUG_COMMAND",
@@ -572,6 +651,7 @@ ns.Commands = {
 	},
 	{
 		name = "cough",
+		keys = { "EMOTE28_CMD" },
 		aliases = { "cough" },
 		kind = "emote",
 		category = "EMOTE",
@@ -579,6 +659,7 @@ ns.Commands = {
 	},
 	{
 		name = "countdown",
+		keys = { "SLASH_COUNTDOWN" },
 		aliases = { "countdown", "cd" },
 		kind = "command",
 		category = "GROUP_COMMAND",
@@ -586,6 +667,7 @@ ns.Commands = {
 	},
 	{
 		name = "coverears",
+		keys = { "EMOTE447_CMD" },
 		aliases = { "coverears" },
 		kind = "emote",
 		category = "EMOTE",
@@ -593,6 +675,7 @@ ns.Commands = {
 	},
 	{
 		name = "cower",
+		keys = { "EMOTE29_CMD" },
 		aliases = { "cower", "fear" },
 		kind = "emote",
 		category = "EMOTE",
@@ -600,6 +683,7 @@ ns.Commands = {
 	},
 	{
 		name = "crack",
+		keys = { "EMOTE30_CMD" },
 		aliases = { "crack", "knuckles" },
 		kind = "emote",
 		category = "EMOTE",
@@ -607,6 +691,7 @@ ns.Commands = {
 	},
 	{
 		name = "cringe",
+		keys = { "EMOTE31_CMD" },
 		aliases = { "cringe" },
 		kind = "emote",
 		category = "EMOTE",
@@ -614,6 +699,7 @@ ns.Commands = {
 	},
 	{
 		name = "crossarms",
+		keys = { "EMOTE448_CMD" },
 		aliases = { "crossarms" },
 		kind = "emote",
 		category = "EMOTE",
@@ -621,6 +707,7 @@ ns.Commands = {
 	},
 	{
 		name = "cry",
+		keys = { "EMOTE32_CMD" },
 		aliases = { "cry", "sob", "weep" },
 		kind = "emote",
 		category = "EMOTE",
@@ -628,6 +715,7 @@ ns.Commands = {
 	},
 	{
 		name = "cuddle",
+		keys = { "EMOTE112_CMD" },
 		aliases = { "cuddle", "spoon" },
 		kind = "emote",
 		category = "EMOTE",
@@ -635,6 +723,7 @@ ns.Commands = {
 	},
 	{
 		name = "curious",
+		keys = { "EMOTE33_CMD" },
 		aliases = { "curious" },
 		kind = "emote",
 		category = "EMOTE",
@@ -642,6 +731,7 @@ ns.Commands = {
 	},
 	{
 		name = "curtsey",
+		keys = { "EMOTE34_CMD" },
 		aliases = { "curtsey" },
 		kind = "emote",
 		category = "EMOTE",
@@ -649,6 +739,7 @@ ns.Commands = {
 	},
 	{
 		name = "customset",
+		keys = { "SLASH_TRANSMOG_CUSTOM_SET" },
 		aliases = { "customset" },
 		kind = "command",
 		category = "TRANSMOG",
@@ -656,6 +747,7 @@ ns.Commands = {
 	},
 	{
 		name = "cw",
+		keys = { "SLASH_WHISPER" },
 		aliases = { "cw", "charwhisper" },
 		kind = "chat",
 		category = "CHAT",
@@ -663,6 +755,7 @@ ns.Commands = {
 	},
 	{
 		name = "cwm",
+		keys = { "SLASH_CLEAR_WORLD_MARKER" },
 		aliases = { "cwm", "clearworldmarker" },
 		kind = "secure",
 		category = "WORLD_MARKER",
@@ -670,6 +763,7 @@ ns.Commands = {
 	},
 	{
 		name = "dance",
+		keys = { "EMOTE35_CMD" },
 		aliases = { "dance" },
 		kind = "emote",
 		category = "EMOTE",
@@ -677,6 +771,7 @@ ns.Commands = {
 	},
 	{
 		name = "ding",
+		keys = { "EMOTE389_CMD" },
 		aliases = { "ding" },
 		kind = "emote",
 		category = "EMOTE",
@@ -684,6 +779,7 @@ ns.Commands = {
 	},
 	{
 		name = "disableaddons",
+		keys = { "SLASH_DISABLE_ADDONS" },
 		aliases = { "disableaddons" },
 		kind = "command",
 		category = "ADDON",
@@ -691,6 +787,7 @@ ns.Commands = {
 	},
 	{
 		name = "disagree",
+		keys = { "EMOTE372_CMD" },
 		aliases = { "disagree" },
 		kind = "emote",
 		category = "EMOTE",
@@ -698,6 +795,7 @@ ns.Commands = {
 	},
 	{
 		name = "discord",
+		keys = { "SLASH_GUILD_DISCORD" },
 		aliases = { "discord" },
 		kind = "chat",
 		category = "CHAT",
@@ -705,6 +803,7 @@ ns.Commands = {
 	},
 	{
 		name = "dismisspet",
+		keys = { "SLASH_DISMISSBATTLEPET" },
 		aliases = { "dismisspet" },
 		kind = "command",
 		category = "PET_BATTLE",
@@ -712,6 +811,7 @@ ns.Commands = {
 	},
 	{
 		name = "dismount",
+		keys = { "SLASH_DISMOUNT" },
 		aliases = { "dismount" },
 		kind = "command",
 		category = "COMBAT",
@@ -719,6 +819,7 @@ ns.Commands = {
 	},
 	{
 		name = "dnd",
+		keys = { "SLASH_CHAT_DND" },
 		aliases = { "dnd", "busy" },
 		kind = "command",
 		category = "CHAT_COMMAND",
@@ -726,6 +827,7 @@ ns.Commands = {
 	},
 	{
 		name = "doubt",
+		keys = { "EMOTE373_CMD" },
 		aliases = { "doubt" },
 		kind = "emote",
 		category = "EMOTE",
@@ -733,6 +835,7 @@ ns.Commands = {
 	},
 	{
 		name = "drink",
+		keys = { "EMOTE36_CMD" },
 		aliases = { "drink", "shindig" },
 		kind = "emote",
 		category = "EMOTE",
@@ -740,6 +843,7 @@ ns.Commands = {
 	},
 	{
 		name = "drool",
+		keys = { "EMOTE37_CMD" },
 		aliases = { "drool" },
 		kind = "emote",
 		category = "EMOTE",
@@ -747,6 +851,7 @@ ns.Commands = {
 	},
 	{
 		name = "duck",
+		keys = { "EMOTE113_CMD" },
 		aliases = { "duck" },
 		kind = "emote",
 		category = "EMOTE",
@@ -754,6 +859,7 @@ ns.Commands = {
 	},
 	{
 		name = "duel",
+		keys = { "SLASH_DUEL" },
 		aliases = { "duel" },
 		kind = "secure",
 		category = "PLAYER_INTERACTION",
@@ -761,6 +867,7 @@ ns.Commands = {
 	},
 	{
 		name = "dump",
+		keys = { "SLASH_DUMP" },
 		aliases = { "dump" },
 		kind = "command",
 		category = "DEBUG_COMMAND",
@@ -768,6 +875,7 @@ ns.Commands = {
 	},
 	{
 		name = "dungeonfinder",
+		keys = { "SLASH_DUNGEONS" },
 		aliases = { "dungeonfinder", "df", "lfd" },
 		kind = "command",
 		category = "DUNGEON",
@@ -775,6 +883,7 @@ ns.Commands = {
 	},
 	{
 		name = "eat",
+		keys = { "EMOTE38_CMD" },
 		aliases = { "eat", "chew", "feast" },
 		kind = "emote",
 		category = "EMOTE",
@@ -782,6 +891,7 @@ ns.Commands = {
 	},
 	{
 		name = "editmode",
+		keys = { "SLASH_EDITMODE" },
 		aliases = { "editmode", "edit", "emode" },
 		kind = "command",
 		category = "EDIT_MODE",
@@ -789,6 +899,7 @@ ns.Commands = {
 	},
 	{
 		name = "embarrass",
+		keys = { "EMOTE374_CMD" },
 		aliases = { "embarrass" },
 		kind = "emote",
 		category = "EMOTE",
@@ -796,6 +907,7 @@ ns.Commands = {
 	},
 	{
 		name = "emote",
+		keys = { "SLASH_EMOTE" },
 		aliases = { "emote", "e", "em", "me" },
 		kind = "chat",
 		category = "CHAT",
@@ -803,6 +915,7 @@ ns.Commands = {
 	},
 	{
 		name = "enableaddons",
+		keys = { "SLASH_ENABLE_ADDONS" },
 		aliases = { "enableaddons" },
 		kind = "command",
 		category = "ADDON",
@@ -810,6 +923,7 @@ ns.Commands = {
 	},
 	{
 		name = "encourage",
+		keys = { "EMOTE375_CMD" },
 		aliases = { "encourage" },
 		kind = "emote",
 		category = "EMOTE",
@@ -817,6 +931,7 @@ ns.Commands = {
 	},
 	{
 		name = "enemy",
+		keys = { "EMOTE376_CMD" },
 		aliases = { "enemy" },
 		kind = "emote",
 		category = "EMOTE",
@@ -824,6 +939,7 @@ ns.Commands = {
 	},
 	{
 		name = "equip",
+		keys = { "SLASH_EQUIP" },
 		aliases = { "equip", "eq" },
 		kind = "secure",
 		category = "EQUIPMENT",
@@ -831,6 +947,7 @@ ns.Commands = {
 	},
 	{
 		name = "equipset",
+		keys = { "SLASH_EQUIP_SET" },
 		aliases = { "equipset" },
 		kind = "secure",
 		category = "EQUIPMENT",
@@ -838,6 +955,7 @@ ns.Commands = {
 	},
 	{
 		name = "equipslot",
+		keys = { "SLASH_EQUIP_TO_SLOT" },
 		aliases = { "equipslot" },
 		kind = "secure",
 		category = "EQUIPMENT",
@@ -845,6 +963,7 @@ ns.Commands = {
 	},
 	{
 		name = "eventtrace",
+		keys = { "SLASH_EVENTTRACE" },
 		aliases = { "eventtrace", "etrace" },
 		kind = "command",
 		category = "DEBUG_COMMAND",
@@ -852,6 +971,7 @@ ns.Commands = {
 	},
 	{
 		name = "eye",
+		keys = { "EMOTE39_CMD" },
 		aliases = { "eye" },
 		kind = "emote",
 		category = "EMOTE",
@@ -859,6 +979,7 @@ ns.Commands = {
 	},
 	{
 		name = "eyebrow",
+		keys = { "EMOTE377_CMD" },
 		aliases = { "eyebrow", "brow" },
 		kind = "emote",
 		category = "EMOTE",
@@ -866,6 +987,7 @@ ns.Commands = {
 	},
 	{
 		name = "facepalm",
+		keys = { "EMOTE390_CMD" },
 		aliases = { "facepalm", "palm" },
 		kind = "emote",
 		category = "EMOTE",
@@ -873,6 +995,7 @@ ns.Commands = {
 	},
 	{
 		name = "faint",
+		keys = { "EMOTE391_CMD" },
 		aliases = { "faint" },
 		kind = "emote",
 		category = "EMOTE",
@@ -880,6 +1003,7 @@ ns.Commands = {
 	},
 	{
 		name = "fart",
+		keys = { "EMOTE40_CMD" },
 		aliases = { "fart" },
 		kind = "emote",
 		category = "EMOTE",
@@ -887,6 +1011,7 @@ ns.Commands = {
 	},
 	{
 		name = "fidget",
+		keys = { "EMOTE41_CMD" },
 		aliases = { "fidget", "impatient" },
 		kind = "emote",
 		category = "EMOTE",
@@ -894,6 +1019,7 @@ ns.Commands = {
 	},
 	{
 		name = "flee",
+		keys = { "EMOTE160_CMD" },
 		aliases = { "flee" },
 		kind = "emote",
 		category = "EMOTE",
@@ -901,6 +1027,7 @@ ns.Commands = {
 	},
 	{
 		name = "flex",
+		keys = { "EMOTE42_CMD" },
 		aliases = { "flex", "strong" },
 		kind = "emote",
 		category = "EMOTE",
@@ -908,6 +1035,7 @@ ns.Commands = {
 	},
 	{
 		name = "flirt",
+		keys = { "EMOTE165_CMD" },
 		aliases = { "flirt" },
 		kind = "emote",
 		category = "EMOTE",
@@ -915,6 +1043,7 @@ ns.Commands = {
 	},
 	{
 		name = "flop",
+		keys = { "EMOTE151_CMD" },
 		aliases = { "flop" },
 		kind = "emote",
 		category = "EMOTE",
@@ -922,6 +1051,7 @@ ns.Commands = {
 	},
 	{
 		name = "focus",
+		keys = { "SLASH_FOCUS" },
 		aliases = { "focus" },
 		kind = "secure",
 		category = "FOCUS_TARGETING",
@@ -930,6 +1060,7 @@ ns.Commands = {
 	},
 	{
 		name = "follow",
+		keys = { "SLASH_FOLLOW" },
 		aliases = { "follow", "f", "fol" },
 		kind = "command",
 		category = "PLAYER_INTERACTION",
@@ -938,6 +1069,7 @@ ns.Commands = {
 	},
 	{
 		name = "followme",
+		keys = { "EMOTE163_CMD" },
 		aliases = { "followme" },
 		kind = "emote",
 		category = "EMOTE",
@@ -945,6 +1077,7 @@ ns.Commands = {
 	},
 	{
 		name = "forthealliance",
+		keys = { "EMOTE454_CMD" },
 		aliases = { "forthealliance" },
 		kind = "emote",
 		category = "EMOTE",
@@ -952,6 +1085,7 @@ ns.Commands = {
 	},
 	{
 		name = "forthehorde",
+		keys = { "EMOTE455_CMD" },
 		aliases = { "forthehorde" },
 		kind = "emote",
 		category = "EMOTE",
@@ -959,6 +1093,7 @@ ns.Commands = {
 	},
 	{
 		name = "framestack",
+		keys = { "SLASH_FRAMESTACK" },
 		aliases = { "framestack", "fstack" },
 		kind = "command",
 		category = "DEBUG_COMMAND",
@@ -966,6 +1101,7 @@ ns.Commands = {
 	},
 	{
 		name = "friends",
+		keys = { "SLASH_FRIENDS" },
 		aliases = { "friends", "friend" },
 		kind = "command",
 		category = "SOCIAL",
@@ -973,6 +1109,7 @@ ns.Commands = {
 	},
 	{
 		name = "frown",
+		keys = { "EMOTE43_CMD" },
 		aliases = { "frown", "disappointed", "disappointment" },
 		kind = "emote",
 		category = "EMOTE",
@@ -980,6 +1117,7 @@ ns.Commands = {
 	},
 	{
 		name = "gasp",
+		keys = { "EMOTE44_CMD" },
 		aliases = { "gasp" },
 		kind = "emote",
 		category = "EMOTE",
@@ -987,6 +1125,7 @@ ns.Commands = {
 	},
 	{
 		name = "gaze",
+		keys = { "EMOTE45_CMD" },
 		aliases = { "gaze" },
 		kind = "emote",
 		category = "EMOTE",
@@ -994,6 +1133,7 @@ ns.Commands = {
 	},
 	{
 		name = "gdemote",
+		keys = { "SLASH_GUILD_DEMOTE" },
 		aliases = { "gdemote", "guilddemote" },
 		kind = "secure",
 		category = "GUILD",
@@ -1001,6 +1141,7 @@ ns.Commands = {
 	},
 	{
 		name = "gdisband",
+		keys = { "SLASH_GUILD_DISBAND" },
 		aliases = { "gdisband", "guilddisband" },
 		kind = "secure",
 		category = "GUILD",
@@ -1008,6 +1149,7 @@ ns.Commands = {
 	},
 	{
 		name = "giggle",
+		keys = { "EMOTE46_CMD" },
 		aliases = { "giggle" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1015,6 +1157,7 @@ ns.Commands = {
 	},
 	{
 		name = "ginfo",
+		keys = { "SLASH_GUILD_INFO" },
 		aliases = { "ginfo", "guildinfo" },
 		kind = "command",
 		category = "GUILD",
@@ -1022,6 +1165,7 @@ ns.Commands = {
 	},
 	{
 		name = "ginvite",
+		keys = { "SLASH_GUILD_INVITE" },
 		aliases = { "ginvite", "guildinvite" },
 		kind = "command",
 		category = "GUILD",
@@ -1029,6 +1173,7 @@ ns.Commands = {
 	},
 	{
 		name = "glare",
+		keys = { "EMOTE47_CMD" },
 		aliases = { "glare" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1036,6 +1181,7 @@ ns.Commands = {
 	},
 	{
 		name = "gleader",
+		keys = { "SLASH_GUILD_LEADER" },
 		aliases = { "gleader", "guildleader" },
 		kind = "secure",
 		category = "GUILD",
@@ -1043,6 +1189,7 @@ ns.Commands = {
 	},
 	{
 		name = "gloat",
+		keys = { "EMOTE48_CMD" },
 		aliases = { "gloat" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1050,6 +1197,7 @@ ns.Commands = {
 	},
 	{
 		name = "glower",
+		keys = { "EMOTE394_CMD" },
 		aliases = { "glower" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1057,6 +1205,7 @@ ns.Commands = {
 	},
 	{
 		name = "gmotd",
+		keys = { "SLASH_GUILD_MOTD" },
 		aliases = { "gmotd", "guildmotd" },
 		kind = "command",
 		category = "GUILD",
@@ -1064,6 +1213,7 @@ ns.Commands = {
 	},
 	{
 		name = "go",
+		keys = { "EMOTE392_CMD" },
 		aliases = { "go" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1071,6 +1221,7 @@ ns.Commands = {
 	},
 	{
 		name = "going",
+		keys = { "EMOTE393_CMD" },
 		aliases = { "going" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1078,6 +1229,7 @@ ns.Commands = {
 	},
 	{
 		name = "golfclap",
+		keys = { "EMOTE170_CMD" },
 		aliases = { "golfclap" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1085,6 +1237,7 @@ ns.Commands = {
 	},
 	{
 		name = "gpromote",
+		keys = { "SLASH_GUILD_PROMOTE" },
 		aliases = { "gpromote", "guildpromote" },
 		kind = "secure",
 		category = "GUILD",
@@ -1092,6 +1245,7 @@ ns.Commands = {
 	},
 	{
 		name = "gquit",
+		keys = { "SLASH_GUILD_LEAVE" },
 		aliases = { "gquit", "guildquit" },
 		kind = "secure",
 		category = "GUILD",
@@ -1099,6 +1253,7 @@ ns.Commands = {
 	},
 	{
 		name = "greet",
+		keys = { "EMOTE49_CMD" },
 		aliases = { "greet", "greetings" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1106,6 +1261,7 @@ ns.Commands = {
 	},
 	{
 		name = "gremove",
+		keys = { "SLASH_GUILD_UNINVITE" },
 		aliases = { "gremove", "guildremove" },
 		kind = "secure",
 		category = "GUILD",
@@ -1113,6 +1269,7 @@ ns.Commands = {
 	},
 	{
 		name = "grin",
+		keys = { "EMOTE50_CMD" },
 		aliases = { "grin", "wicked", "wickedly" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1120,6 +1277,7 @@ ns.Commands = {
 	},
 	{
 		name = "groan",
+		keys = { "EMOTE51_CMD" },
 		aliases = { "groan" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1127,6 +1285,7 @@ ns.Commands = {
 	},
 	{
 		name = "grovel",
+		keys = { "EMOTE52_CMD" },
 		aliases = { "grovel", "peon" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1134,6 +1293,7 @@ ns.Commands = {
 	},
 	{
 		name = "growl",
+		keys = { "EMOTE147_CMD" },
 		aliases = { "growl" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1141,6 +1301,7 @@ ns.Commands = {
 	},
 	{
 		name = "guffaw",
+		keys = { "EMOTE53_CMD" },
 		aliases = { "guffaw" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1148,6 +1309,7 @@ ns.Commands = {
 	},
 	{
 		name = "guild",
+		keys = { "SLASH_GUILD" },
 		aliases = { "guild", "g", "gc", "gu" },
 		kind = "chat",
 		category = "CHAT",
@@ -1155,6 +1317,7 @@ ns.Commands = {
 	},
 	{
 		name = "guildfinder",
+		keys = { "SLASH_GUILDFINDER" },
 		aliases = { "guildfinder", "gf" },
 		kind = "command",
 		category = "GUILD",
@@ -1162,6 +1325,7 @@ ns.Commands = {
 	},
 	{
 		name = "hail",
+		keys = { "EMOTE54_CMD" },
 		aliases = { "hail" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1169,6 +1333,7 @@ ns.Commands = {
 	},
 	{
 		name = "happy",
+		keys = { "EMOTE55_CMD" },
 		aliases = { "happy", "glad", "yay" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1176,6 +1341,7 @@ ns.Commands = {
 	},
 	{
 		name = "headache",
+		keys = { "EMOTE395_CMD" },
 		aliases = { "headache" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1183,6 +1349,7 @@ ns.Commands = {
 	},
 	{
 		name = "healme",
+		keys = { "EMOTE166_CMD" },
 		aliases = { "healme" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1190,6 +1357,7 @@ ns.Commands = {
 	},
 	{
 		name = "hello",
+		keys = { "EMOTE56_CMD" },
 		aliases = { "hello", "hi" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1197,6 +1365,7 @@ ns.Commands = {
 	},
 	{
 		name = "help",
+		keys = { "SLASH_HELP" },
 		aliases = { "help", "?", "h" },
 		kind = "command",
 		category = "CHAT_COMMAND",
@@ -1204,6 +1373,7 @@ ns.Commands = {
 	},
 	{
 		name = "helpme",
+		keys = { "EMOTE156_CMD" },
 		aliases = { "helpme" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1211,6 +1381,7 @@ ns.Commands = {
 	},
 	{
 		name = "hiccup",
+		keys = { "EMOTE396_CMD" },
 		aliases = { "hiccup" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1218,6 +1389,7 @@ ns.Commands = {
 	},
 	{
 		name = "highfive",
+		keys = { "EMOTE380_CMD" },
 		aliases = { "highfive" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1225,6 +1397,7 @@ ns.Commands = {
 	},
 	{
 		name = "hiss",
+		keys = { "EMOTE398_CMD" },
 		aliases = { "hiss" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1232,6 +1405,7 @@ ns.Commands = {
 	},
 	{
 		name = "holdhand",
+		keys = { "EMOTE399_CMD" },
 		aliases = { "holdhand" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1239,6 +1413,7 @@ ns.Commands = {
 	},
 	{
 		name = "holler",
+		keys = { "EMOTE83_CMD" },
 		aliases = { "holler" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1246,6 +1421,7 @@ ns.Commands = {
 	},
 	{
 		name = "hug",
+		keys = { "EMOTE57_CMD" },
 		aliases = { "hug" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1253,6 +1429,7 @@ ns.Commands = {
 	},
 	{
 		name = "hungry",
+		keys = { "EMOTE58_CMD" },
 		aliases = { "hungry", "food", "pizza" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1260,6 +1437,7 @@ ns.Commands = {
 	},
 	{
 		name = "hurry",
+		keys = { "EMOTE401_CMD" },
 		aliases = { "hurry" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1267,6 +1445,7 @@ ns.Commands = {
 	},
 	{
 		name = "huzzah",
+		keys = { "EMOTE624_CMD" },
 		aliases = { "huzzah" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1274,6 +1453,7 @@ ns.Commands = {
 	},
 	{
 		name = "idea",
+		keys = { "EMOTE402_CMD" },
 		aliases = { "idea" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1281,6 +1461,7 @@ ns.Commands = {
 	},
 	{
 		name = "ignore",
+		keys = { "SLASH_IGNORE" },
 		aliases = { "ignore" },
 		kind = "command",
 		category = "SOCIAL",
@@ -1288,6 +1469,7 @@ ns.Commands = {
 	},
 	{
 		name = "impressed",
+		keys = { "EMOTE625_CMD" },
 		aliases = { "impressed" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1295,6 +1477,7 @@ ns.Commands = {
 	},
 	{
 		name = "inc",
+		keys = { "EMOTE304_CMD" },
 		aliases = { "inc" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1302,6 +1485,7 @@ ns.Commands = {
 	},
 	{
 		name = "incoming",
+		keys = { "EMOTE157_CMD" },
 		aliases = { "incoming" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1309,6 +1493,7 @@ ns.Commands = {
 	},
 	{
 		name = "inspect",
+		keys = { "SLASH_INSPECT" },
 		aliases = { "inspect", "ins" },
 		kind = "command",
 		category = "EQUIPMENT",
@@ -1317,6 +1502,7 @@ ns.Commands = {
 	},
 	{
 		name = "instance_chat",
+		keys = { "SLASH_INSTANCE_CHAT" },
 		aliases = { "instance_chat", "battleground", "bg", "i", "instance" },
 		kind = "chat",
 		category = "CHAT",
@@ -1324,6 +1510,7 @@ ns.Commands = {
 	},
 	{
 		name = "insult",
+		keys = { "EMOTE114_CMD" },
 		aliases = { "insult" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1331,6 +1518,7 @@ ns.Commands = {
 	},
 	{
 		name = "introduce",
+		keys = { "EMOTE115_CMD" },
 		aliases = { "introduce" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1338,6 +1526,7 @@ ns.Commands = {
 	},
 	{
 		name = "invite",
+		keys = { "SLASH_INVITE" },
 		aliases = { "invite", "inv" },
 		kind = "command",
 		category = "GROUP_COMMAND",
@@ -1346,6 +1535,7 @@ ns.Commands = {
 	},
 	{
 		name = "invitespectatorbattlegroundblitzmatch",
+		keys = { "SLASH_SPECTATOR_SOLORBG_WARGAME" },
 		aliases = { "invitespectatorbattlegroundblitzmatch" },
 		kind = "command",
 		category = "COMMENTATOR",
@@ -1353,6 +1543,7 @@ ns.Commands = {
 	},
 	{
 		name = "invitespectatormatch",
+		keys = { "SLASH_SPECTATOR_WARGAME" },
 		aliases = { "invitespectatormatch" },
 		kind = "command",
 		category = "COMMENTATOR",
@@ -1360,6 +1551,7 @@ ns.Commands = {
 	},
 	{
 		name = "invitespectatorsoloshufflematch",
+		keys = { "SLASH_SPECTATOR_SOLOSHUFFLE_WARGAME" },
 		aliases = { "invitespectatorsoloshufflematch" },
 		kind = "command",
 		category = "COMMENTATOR",
@@ -1367,6 +1559,7 @@ ns.Commands = {
 	},
 	{
 		name = "jealous",
+		keys = { "EMOTE403_CMD" },
 		aliases = { "jealous" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1374,6 +1567,7 @@ ns.Commands = {
 	},
 	{
 		name = "jk",
+		keys = { "EMOTE116_CMD" },
 		aliases = { "jk" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1381,6 +1575,7 @@ ns.Commands = {
 	},
 	{
 		name = "join",
+		keys = { "SLASH_JOIN" },
 		aliases = { "join", "chan", "channel" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -1388,6 +1583,7 @@ ns.Commands = {
 	},
 	{
 		name = "kiss",
+		keys = { "EMOTE59_CMD" },
 		aliases = { "kiss", "blow" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1395,6 +1591,7 @@ ns.Commands = {
 	},
 	{
 		name = "kneel",
+		keys = { "EMOTE60_CMD" },
 		aliases = { "kneel" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1402,6 +1599,7 @@ ns.Commands = {
 	},
 	{
 		name = "laugh",
+		keys = { "EMOTE61_CMD" },
 		aliases = { "laugh", "lol" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1409,6 +1607,7 @@ ns.Commands = {
 	},
 	{
 		name = "laydown",
+		keys = { "EMOTE62_CMD" },
 		aliases = { "laydown", "lay", "lie", "liedown" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1416,6 +1615,7 @@ ns.Commands = {
 	},
 	{
 		name = "lean",
+		keys = { "EMOTE628_CMD" },
 		aliases = { "lean" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1423,6 +1623,7 @@ ns.Commands = {
 	},
 	{
 		name = "leave",
+		keys = { "SLASH_LEAVE" },
 		aliases = { "leave", "chatexit", "chatleave" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -1430,6 +1631,7 @@ ns.Commands = {
 	},
 	{
 		name = "leavevehicle",
+		keys = { "SLASH_LEAVEVEHICLE" },
 		aliases = { "leavevehicle" },
 		kind = "command",
 		category = "VEHICLE",
@@ -1437,6 +1639,7 @@ ns.Commands = {
 	},
 	{
 		name = "lick",
+		keys = { "EMOTE117_CMD" },
 		aliases = { "lick" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1444,6 +1647,7 @@ ns.Commands = {
 	},
 	{
 		name = "listen",
+		keys = { "EMOTE118_CMD" },
 		aliases = { "listen" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1451,6 +1655,7 @@ ns.Commands = {
 	},
 	{
 		name = "logout",
+		keys = { "SLASH_LOGOUT" },
 		aliases = { "logout", "camp" },
 		kind = "secure",
 		category = "CHAT_COMMAND",
@@ -1458,6 +1663,7 @@ ns.Commands = {
 	},
 	{
 		name = "look",
+		keys = { "EMOTE449_CMD" },
 		aliases = { "look" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1465,6 +1671,7 @@ ns.Commands = {
 	},
 	{
 		name = "loot",
+		keys = { "SLASH_OPEN_LOOT_HISTORY" },
 		aliases = { "loot", "lootrolls" },
 		kind = "command",
 		category = "LOOT_HISTORY",
@@ -1472,6 +1679,7 @@ ns.Commands = {
 	},
 	{
 		name = "lost",
+		keys = { "EMOTE119_CMD" },
 		aliases = { "lost" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1479,6 +1687,7 @@ ns.Commands = {
 	},
 	{
 		name = "love",
+		keys = { "EMOTE152_CMD" },
 		aliases = { "love" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1486,6 +1695,7 @@ ns.Commands = {
 	},
 	{
 		name = "luck",
+		keys = { "EMOTE404_CMD" },
 		aliases = { "luck" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1493,6 +1703,7 @@ ns.Commands = {
 	},
 	{
 		name = "ma",
+		keys = { "SLASH_MAINASSISTON" },
 		aliases = { "ma", "mainassist" },
 		kind = "secure",
 		category = "ROLES",
@@ -1500,6 +1711,7 @@ ns.Commands = {
 	},
 	{
 		name = "macro",
+		keys = { "SLASH_MACRO" },
 		aliases = { "macro", "m" },
 		kind = "command",
 		category = "MACRO",
@@ -1507,6 +1719,7 @@ ns.Commands = {
 	},
 	{
 		name = "macrohelp",
+		keys = { "SLASH_MACROHELP" },
 		aliases = { "macrohelp" },
 		kind = "command",
 		category = "MACRO",
@@ -1514,6 +1727,7 @@ ns.Commands = {
 	},
 	{
 		name = "magnificent",
+		keys = { "EMOTE626_CMD" },
 		aliases = { "magnificent" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1521,6 +1735,7 @@ ns.Commands = {
 	},
 	{
 		name = "mainassistoff",
+		keys = { "SLASH_MAINASSISTOFF" },
 		aliases = { "mainassistoff", "maoff" },
 		kind = "secure",
 		category = "ROLES",
@@ -1528,6 +1743,7 @@ ns.Commands = {
 	},
 	{
 		name = "maintankoff",
+		keys = { "SLASH_MAINTANKOFF" },
 		aliases = { "maintankoff", "mtoff" },
 		kind = "secure",
 		category = "ROLES",
@@ -1535,6 +1751,7 @@ ns.Commands = {
 	},
 	{
 		name = "makgora",
+		keys = { "SLASH_MAKGORA" },
 		aliases = { "makgora" },
 		kind = "command",
 		category = "PVP",
@@ -1542,6 +1759,7 @@ ns.Commands = {
 	},
 	{
 		name = "map",
+		keys = { "EMOTE405_CMD" },
 		aliases = { "map" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1549,6 +1767,7 @@ ns.Commands = {
 	},
 	{
 		name = "mappin",
+		keys = { "SLASH_MAPPIN" },
 		aliases = { "mappin" },
 		kind = "command",
 		category = "MAP",
@@ -1556,6 +1775,7 @@ ns.Commands = {
 	},
 	{
 		name = "massage",
+		keys = { "EMOTE63_CMD" },
 		aliases = { "massage" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1563,6 +1783,7 @@ ns.Commands = {
 	},
 	{
 		name = "meow",
+		keys = { "EMOTE521_CMD" },
 		aliases = { "meow" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1570,6 +1791,7 @@ ns.Commands = {
 	},
 	{
 		name = "mercy",
+		keys = { "EMOTE406_CMD" },
 		aliases = { "mercy" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1577,6 +1799,7 @@ ns.Commands = {
 	},
 	{
 		name = "moan",
+		keys = { "EMOTE64_CMD" },
 		aliases = { "moan" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1584,6 +1807,7 @@ ns.Commands = {
 	},
 	{
 		name = "mock",
+		keys = { "EMOTE120_CMD" },
 		aliases = { "mock" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1591,6 +1815,7 @@ ns.Commands = {
 	},
 	{
 		name = "mod",
+		keys = { "SLASH_CHAT_MODERATOR" },
 		aliases = { "mod", "moderator" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -1598,6 +1823,7 @@ ns.Commands = {
 	},
 	{
 		name = "moo",
+		keys = { "EMOTE153_CMD" },
 		aliases = { "moo" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1605,6 +1831,7 @@ ns.Commands = {
 	},
 	{
 		name = "moon",
+		keys = { "EMOTE65_CMD" },
 		aliases = { "moon" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1612,6 +1839,7 @@ ns.Commands = {
 	},
 	{
 		name = "mountspecial",
+		keys = { "EMOTE171_CMD" },
 		aliases = { "mountspecial" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1619,6 +1847,7 @@ ns.Commands = {
 	},
 	{
 		name = "mourn",
+		keys = { "EMOTE66_CMD" },
 		aliases = { "mourn" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1626,6 +1855,7 @@ ns.Commands = {
 	},
 	{
 		name = "mt",
+		keys = { "SLASH_MAINTANKON" },
 		aliases = { "mt", "maintank" },
 		kind = "secure",
 		category = "ROLES",
@@ -1633,6 +1863,7 @@ ns.Commands = {
 	},
 	{
 		name = "mutter",
+		keys = { "EMOTE407_CMD" },
 		aliases = { "mutter" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1640,6 +1871,7 @@ ns.Commands = {
 	},
 	{
 		name = "nameteam",
+		keys = { "SLASH_COMMENTATOR_NAMETEAM" },
 		aliases = { "nameteam", "nt" },
 		kind = "command",
 		category = "COMMENTATOR",
@@ -1647,6 +1879,7 @@ ns.Commands = {
 	},
 	{
 		name = "nervous",
+		keys = { "EMOTE408_CMD" },
 		aliases = { "nervous" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1654,6 +1887,7 @@ ns.Commands = {
 	},
 	{
 		name = "no",
+		keys = { "EMOTE67_CMD" },
 		aliases = { "no" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1661,6 +1895,7 @@ ns.Commands = {
 	},
 	{
 		name = "nod",
+		keys = { "EMOTE68_CMD" },
 		aliases = { "nod", "yes" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1668,6 +1903,7 @@ ns.Commands = {
 	},
 	{
 		name = "nosepick",
+		keys = { "EMOTE69_CMD" },
 		aliases = { "nosepick", "pick" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1675,6 +1911,7 @@ ns.Commands = {
 	},
 	{
 		name = "object",
+		keys = { "EMOTE450_CMD" },
 		aliases = { "object", "holdit", "objection" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1682,6 +1919,7 @@ ns.Commands = {
 	},
 	{
 		name = "offer",
+		keys = { "EMOTE409_CMD" },
 		aliases = { "offer" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1689,6 +1927,7 @@ ns.Commands = {
 	},
 	{
 		name = "officer",
+		keys = { "SLASH_OFFICER" },
 		aliases = { "officer", "o", "osay" },
 		kind = "chat",
 		category = "CHAT",
@@ -1696,6 +1935,7 @@ ns.Commands = {
 	},
 	{
 		name = "oom",
+		keys = { "EMOTE162_CMD" },
 		aliases = { "oom" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1703,6 +1943,7 @@ ns.Commands = {
 	},
 	{
 		name = "oops",
+		keys = { "EMOTE518_CMD" },
 		aliases = { "oops" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1710,6 +1951,7 @@ ns.Commands = {
 	},
 	{
 		name = "openfire",
+		keys = { "EMOTE158_CMD" },
 		aliases = { "openfire" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1717,6 +1959,7 @@ ns.Commands = {
 	},
 	{
 		name = "outfit",
+		keys = { "SLASH_TRANSMOG_OUTFIT" },
 		aliases = { "outfit" },
 		kind = "command",
 		category = "TRANSMOG",
@@ -1724,6 +1967,7 @@ ns.Commands = {
 	},
 	{
 		name = "overridename",
+		keys = { "SLASH_COMMENTATOR_OVERRIDE" },
 		aliases = { "overridename", "on" },
 		kind = "command",
 		category = "COMMENTATOR",
@@ -1731,6 +1975,7 @@ ns.Commands = {
 	},
 	{
 		name = "owner",
+		keys = { "SLASH_CHAT_OWNER" },
 		aliases = { "owner" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -1738,6 +1983,7 @@ ns.Commands = {
 	},
 	{
 		name = "panic",
+		keys = { "EMOTE70_CMD" },
 		aliases = { "panic" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1745,6 +1991,7 @@ ns.Commands = {
 	},
 	{
 		name = "party",
+		keys = { "SLASH_PARTY" },
 		aliases = { "party", "p" },
 		kind = "chat",
 		category = "CHAT",
@@ -1752,6 +1999,7 @@ ns.Commands = {
 	},
 	{
 		name = "password",
+		keys = { "SLASH_CHAT_PASSWORD" },
 		aliases = { "password", "pass" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -1759,6 +2007,7 @@ ns.Commands = {
 	},
 	{
 		name = "pat",
+		keys = { "EMOTE169_CMD" },
 		aliases = { "pat" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1766,6 +2015,7 @@ ns.Commands = {
 	},
 	{
 		name = "peer",
+		keys = { "EMOTE71_CMD" },
 		aliases = { "peer" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1773,6 +2023,7 @@ ns.Commands = {
 	},
 	{
 		name = "pet",
+		keys = { "EMOTE410_CMD" },
 		aliases = { "pet" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1780,6 +2031,7 @@ ns.Commands = {
 	},
 	{
 		name = "pet_defensiveassist",
+		keys = { "SLASH_PET_DEFENSIVEASSIST" },
 		aliases = {},
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1787,6 +2039,7 @@ ns.Commands = {
 	},
 	{
 		name = "petaggressive",
+		keys = { "SLASH_PET_AGGRESSIVE" },
 		aliases = { "petaggressive" },
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1794,6 +2047,7 @@ ns.Commands = {
 	},
 	{
 		name = "petassist",
+		keys = { "SLASH_PET_ASSIST" },
 		aliases = { "petassist" },
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1801,6 +2055,7 @@ ns.Commands = {
 	},
 	{
 		name = "petattack",
+		keys = { "SLASH_PET_ATTACK" },
 		aliases = { "petattack" },
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1808,6 +2063,7 @@ ns.Commands = {
 	},
 	{
 		name = "petautocastoff",
+		keys = { "SLASH_PET_AUTOCASTOFF" },
 		aliases = { "petautocastoff" },
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1815,6 +2071,7 @@ ns.Commands = {
 	},
 	{
 		name = "petautocaston",
+		keys = { "SLASH_PET_AUTOCASTON" },
 		aliases = { "petautocaston" },
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1822,6 +2079,7 @@ ns.Commands = {
 	},
 	{
 		name = "petautocasttoggle",
+		keys = { "SLASH_PET_AUTOCASTTOGGLE" },
 		aliases = { "petautocasttoggle" },
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1829,6 +2087,7 @@ ns.Commands = {
 	},
 	{
 		name = "petdefensive",
+		keys = { "SLASH_PET_DEFENSIVE" },
 		aliases = { "petdefensive" },
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1836,6 +2095,7 @@ ns.Commands = {
 	},
 	{
 		name = "petdismiss",
+		keys = { "SLASH_PET_DISMISS" },
 		aliases = { "petdismiss" },
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1843,6 +2103,7 @@ ns.Commands = {
 	},
 	{
 		name = "petfollow",
+		keys = { "SLASH_PET_FOLLOW" },
 		aliases = { "petfollow" },
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1850,6 +2111,7 @@ ns.Commands = {
 	},
 	{
 		name = "petmoveto",
+		keys = { "SLASH_PET_MOVE_TO" },
 		aliases = { "petmoveto" },
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1857,6 +2119,7 @@ ns.Commands = {
 	},
 	{
 		name = "petpassive",
+		keys = { "SLASH_PET_PASSIVE" },
 		aliases = { "petpassive" },
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1864,6 +2127,7 @@ ns.Commands = {
 	},
 	{
 		name = "petstay",
+		keys = { "SLASH_PET_STAY" },
 		aliases = { "petstay" },
 		kind = "secure",
 		category = "PET_COMMAND",
@@ -1871,6 +2135,7 @@ ns.Commands = {
 	},
 	{
 		name = "pinch",
+		keys = { "EMOTE411_CMD" },
 		aliases = { "pinch" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1878,6 +2143,7 @@ ns.Commands = {
 	},
 	{
 		name = "ping",
+		keys = { "SLASH_PING" },
 		aliases = { "ping" },
 		kind = "secure",
 		category = "PING",
@@ -1885,6 +2151,7 @@ ns.Commands = {
 	},
 	{
 		name = "pingitem",
+		keys = { "SLASH_PING_ITEM" },
 		aliases = { "pingitem" },
 		kind = "secure",
 		category = "PING",
@@ -1892,6 +2159,7 @@ ns.Commands = {
 	},
 	{
 		name = "pingspell",
+		keys = { "SLASH_PING_SPELL" },
 		aliases = { "pingspell" },
 		kind = "secure",
 		category = "PING",
@@ -1899,6 +2167,7 @@ ns.Commands = {
 	},
 	{
 		name = "pity",
+		keys = { "EMOTE149_CMD" },
 		aliases = { "pity" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1906,6 +2175,7 @@ ns.Commands = {
 	},
 	{
 		name = "played",
+		keys = { "SLASH_PLAYED" },
 		aliases = { "played" },
 		kind = "command",
 		category = "CHAT_COMMAND",
@@ -1913,6 +2183,7 @@ ns.Commands = {
 	},
 	{
 		name = "plead",
+		keys = { "EMOTE72_CMD" },
 		aliases = { "plead" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1920,6 +2191,7 @@ ns.Commands = {
 	},
 	{
 		name = "point",
+		keys = { "EMOTE73_CMD" },
 		aliases = { "point" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1927,6 +2199,7 @@ ns.Commands = {
 	},
 	{
 		name = "poke",
+		keys = { "EMOTE74_CMD" },
 		aliases = { "poke" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1934,6 +2207,7 @@ ns.Commands = {
 	},
 	{
 		name = "ponder",
+		keys = { "EMOTE121_CMD" },
 		aliases = { "ponder" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1941,6 +2215,7 @@ ns.Commands = {
 	},
 	{
 		name = "pounce",
+		keys = { "EMOTE122_CMD" },
 		aliases = { "pounce" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1948,6 +2223,7 @@ ns.Commands = {
 	},
 	{
 		name = "pout",
+		keys = { "EMOTE417_CMD" },
 		aliases = { "pout" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1955,6 +2231,7 @@ ns.Commands = {
 	},
 	{
 		name = "praise",
+		keys = { "EMOTE123_CMD" },
 		aliases = { "praise", "lavish" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1962,6 +2239,7 @@ ns.Commands = {
 	},
 	{
 		name = "pray",
+		keys = { "EMOTE75_CMD" },
 		aliases = { "pray" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1969,6 +2247,7 @@ ns.Commands = {
 	},
 	{
 		name = "promise",
+		keys = { "EMOTE414_CMD" },
 		aliases = { "promise" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1976,6 +2255,7 @@ ns.Commands = {
 	},
 	{
 		name = "promote",
+		keys = { "SLASH_PROMOTE" },
 		aliases = { "promote", "pr" },
 		kind = "command",
 		category = "GROUP_COMMAND",
@@ -1983,6 +2263,7 @@ ns.Commands = {
 	},
 	{
 		name = "proud",
+		keys = { "EMOTE413_CMD" },
 		aliases = { "proud" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1990,6 +2271,7 @@ ns.Commands = {
 	},
 	{
 		name = "pulse",
+		keys = { "EMOTE415_CMD" },
 		aliases = { "pulse" },
 		kind = "emote",
 		category = "EMOTE",
@@ -1997,6 +2279,7 @@ ns.Commands = {
 	},
 	{
 		name = "punch",
+		keys = { "EMOTE416_CMD" },
 		aliases = { "punch" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2004,6 +2287,7 @@ ns.Commands = {
 	},
 	{
 		name = "purr",
+		keys = { "EMOTE124_CMD" },
 		aliases = { "purr" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2011,6 +2295,7 @@ ns.Commands = {
 	},
 	{
 		name = "puzzled",
+		keys = { "EMOTE125_CMD" },
 		aliases = { "puzzled" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2018,6 +2303,7 @@ ns.Commands = {
 	},
 	{
 		name = "pvp",
+		keys = { "SLASH_PVP" },
 		aliases = { "pvp" },
 		kind = "command",
 		category = "PVP",
@@ -2025,6 +2311,7 @@ ns.Commands = {
 	},
 	{
 		name = "quack",
+		keys = { "EMOTE627_CMD" },
 		aliases = { "quack" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2032,6 +2319,7 @@ ns.Commands = {
 	},
 	{
 		name = "quit",
+		keys = { "SLASH_QUIT" },
 		aliases = { "quit", "exit" },
 		kind = "secure",
 		category = "CHAT_COMMAND",
@@ -2039,6 +2327,7 @@ ns.Commands = {
 	},
 	{
 		name = "raf",
+		keys = { "SLASH_RAF" },
 		aliases = { "raf" },
 		kind = "command",
 		category = "SOCIAL",
@@ -2046,6 +2335,7 @@ ns.Commands = {
 	},
 	{
 		name = "raid",
+		keys = { "SLASH_RAID" },
 		aliases = { "raid", "ra", "rsay" },
 		kind = "chat",
 		category = "CHAT",
@@ -2053,6 +2343,7 @@ ns.Commands = {
 	},
 	{
 		name = "raidfinder",
+		keys = { "SLASH_RAIDFINDER" },
 		aliases = { "raidfinder", "lfr", "rf" },
 		kind = "command",
 		category = "RAID_FINDER",
@@ -2060,6 +2351,7 @@ ns.Commands = {
 	},
 	{
 		name = "raidinfo",
+		keys = { "SLASH_RAID_INFO" },
 		aliases = { "raidinfo" },
 		kind = "command",
 		category = "RAID",
@@ -2067,6 +2359,7 @@ ns.Commands = {
 	},
 	{
 		name = "raise",
+		keys = { "EMOTE126_CMD" },
 		aliases = { "raise", "volunteer" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2074,6 +2367,7 @@ ns.Commands = {
 	},
 	{
 		name = "random",
+		keys = { "SLASH_RANDOM" },
 		aliases = { "random", "rand", "rnd", "roll" },
 		kind = "command",
 		category = "CHAT_COMMAND",
@@ -2081,6 +2375,7 @@ ns.Commands = {
 	},
 	{
 		name = "randomfavoritepet",
+		keys = { "SLASH_RANDOMFAVORITEPET" },
 		aliases = { "randomfavoritepet", "rfp" },
 		kind = "command",
 		category = "PET_BATTLE",
@@ -2088,6 +2383,7 @@ ns.Commands = {
 	},
 	{
 		name = "randompet",
+		keys = { "SLASH_RANDOMPET" },
 		aliases = { "randompet" },
 		kind = "command",
 		category = "PET_BATTLE",
@@ -2095,6 +2391,7 @@ ns.Commands = {
 	},
 	{
 		name = "rasp",
+		keys = { "EMOTE146_CMD" },
 		aliases = { "rasp" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2102,6 +2399,7 @@ ns.Commands = {
 	},
 	{
 		name = "read",
+		keys = { "EMOTE453_CMD" },
 		aliases = { "read" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2109,6 +2407,7 @@ ns.Commands = {
 	},
 	{
 		name = "ready",
+		keys = { "EMOTE127_CMD" },
 		aliases = { "ready", "rdy" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2116,6 +2415,7 @@ ns.Commands = {
 	},
 	{
 		name = "readycheck",
+		keys = { "SLASH_READYCHECK" },
 		aliases = { "readycheck", "rc" },
 		kind = "command",
 		category = "GROUP_COMMAND",
@@ -2123,6 +2423,7 @@ ns.Commands = {
 	},
 	{
 		name = "regret",
+		keys = { "EMOTE418_CMD" },
 		aliases = { "regret" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2130,6 +2431,7 @@ ns.Commands = {
 	},
 	{
 		name = "reload",
+		keys = { "SLASH_RELOAD" },
 		aliases = { "reload" },
 		kind = "command",
 		category = "CHAT_COMMAND",
@@ -2137,6 +2439,7 @@ ns.Commands = {
 	},
 	{
 		name = "removefriend",
+		keys = { "SLASH_REMOVEFRIEND" },
 		aliases = { "removefriend", "remfriend" },
 		kind = "command",
 		category = "SOCIAL",
@@ -2144,6 +2447,7 @@ ns.Commands = {
 	},
 	{
 		name = "reply",
+		keys = { "SLASH_REPLY" },
 		aliases = { "reply", "r" },
 		kind = "command",
 		category = "CHAT_COMMAND",
@@ -2151,6 +2455,7 @@ ns.Commands = {
 	},
 	{
 		name = "requestinvite",
+		keys = { "SLASH_REQUEST_INVITE" },
 		aliases = { "requestinvite" },
 		kind = "command",
 		category = "GROUP_COMMAND",
@@ -2158,6 +2463,7 @@ ns.Commands = {
 	},
 	{
 		name = "resetchat",
+		keys = { "SLASH_RESETCHAT" },
 		aliases = { "resetchat" },
 		kind = "command",
 		category = "CHAT_COMMAND",
@@ -2165,6 +2471,7 @@ ns.Commands = {
 	},
 	{
 		name = "resetcommentatorsettings",
+		keys = { "SLASH_RESET_COMMENTATOR_SETTINGS" },
 		aliases = { "resetcommentatorsettings" },
 		kind = "command",
 		category = "COMMENTATOR",
@@ -2172,6 +2479,7 @@ ns.Commands = {
 	},
 	{
 		name = "retreat",
+		keys = { "EMOTE306_CMD" },
 		aliases = { "retreat" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2179,6 +2487,7 @@ ns.Commands = {
 	},
 	{
 		name = "revenge",
+		keys = { "EMOTE420_CMD" },
 		aliases = { "revenge" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2186,6 +2495,7 @@ ns.Commands = {
 	},
 	{
 		name = "roar",
+		keys = { "EMOTE76_CMD" },
 		aliases = { "roar", "rawr" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2193,6 +2503,7 @@ ns.Commands = {
 	},
 	{
 		name = "rofl",
+		keys = { "EMOTE77_CMD" },
 		aliases = { "rofl" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2200,6 +2511,7 @@ ns.Commands = {
 	},
 	{
 		name = "rolleyes",
+		keys = { "EMOTE421_CMD" },
 		aliases = { "rolleyes", "eyeroll" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2207,6 +2519,7 @@ ns.Commands = {
 	},
 	{
 		name = "rude",
+		keys = { "EMOTE78_CMD" },
 		aliases = { "rude" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2214,6 +2527,7 @@ ns.Commands = {
 	},
 	{
 		name = "ruffle",
+		keys = { "EMOTE422_CMD" },
 		aliases = { "ruffle" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2221,6 +2535,7 @@ ns.Commands = {
 	},
 	{
 		name = "rw",
+		keys = { "SLASH_RAID_WARNING" },
 		aliases = { "rw" },
 		kind = "chat",
 		category = "CHAT",
@@ -2228,6 +2543,7 @@ ns.Commands = {
 	},
 	{
 		name = "sad",
+		keys = { "EMOTE423_CMD" },
 		aliases = { "sad" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2235,6 +2551,7 @@ ns.Commands = {
 	},
 	{
 		name = "salute",
+		keys = { "EMOTE79_CMD" },
 		aliases = { "salute" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2242,6 +2559,7 @@ ns.Commands = {
 	},
 	{
 		name = "say",
+		keys = { "SLASH_SAY" },
 		aliases = { "say", "s" },
 		kind = "chat",
 		category = "CHAT",
@@ -2249,6 +2567,7 @@ ns.Commands = {
 	},
 	{
 		name = "scared",
+		keys = { "EMOTE150_CMD" },
 		aliases = { "scared" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2256,6 +2575,7 @@ ns.Commands = {
 	},
 	{
 		name = "scoff",
+		keys = { "EMOTE424_CMD" },
 		aliases = { "scoff" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2263,6 +2583,7 @@ ns.Commands = {
 	},
 	{
 		name = "scold",
+		keys = { "EMOTE425_CMD" },
 		aliases = { "scold" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2270,6 +2591,7 @@ ns.Commands = {
 	},
 	{
 		name = "scowl",
+		keys = { "EMOTE426_CMD" },
 		aliases = { "scowl" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2277,6 +2599,7 @@ ns.Commands = {
 	},
 	{
 		name = "scratch",
+		keys = { "EMOTE80_CMD" },
 		aliases = { "scratch", "cat", "catty" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2284,6 +2607,7 @@ ns.Commands = {
 	},
 	{
 		name = "script",
+		keys = { "SLASH_SCRIPT" },
 		aliases = { "script", "run" },
 		kind = "command",
 		category = "DEBUG_COMMAND",
@@ -2291,6 +2615,7 @@ ns.Commands = {
 	},
 	{
 		name = "search",
+		keys = { "EMOTE427_CMD" },
 		aliases = { "search" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2298,6 +2623,7 @@ ns.Commands = {
 	},
 	{
 		name = "settitle",
+		keys = { "SLASH_SET_TITLE" },
 		aliases = { "settitle" },
 		kind = "command",
 		category = "TITLE",
@@ -2305,6 +2631,7 @@ ns.Commands = {
 	},
 	{
 		name = "sexy",
+		keys = { "EMOTE81_CMD" },
 		aliases = { "sexy" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2312,6 +2639,7 @@ ns.Commands = {
 	},
 	{
 		name = "shake",
+		keys = { "EMOTE82_CMD" },
 		aliases = { "shake", "rear" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2319,6 +2647,7 @@ ns.Commands = {
 	},
 	{
 		name = "shakefist",
+		keys = { "EMOTE428_CMD" },
 		aliases = { "shakefist", "fist" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2326,6 +2655,7 @@ ns.Commands = {
 	},
 	{
 		name = "shifty",
+		keys = { "EMOTE429_CMD" },
 		aliases = { "shifty" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2333,6 +2663,7 @@ ns.Commands = {
 	},
 	{
 		name = "shimmy",
+		keys = { "EMOTE128_CMD" },
 		aliases = { "shimmy" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2340,6 +2671,7 @@ ns.Commands = {
 	},
 	{
 		name = "shiver",
+		keys = { "EMOTE129_CMD" },
 		aliases = { "shiver" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2347,6 +2679,7 @@ ns.Commands = {
 	},
 	{
 		name = "shoo",
+		keys = { "EMOTE130_CMD" },
 		aliases = { "shoo", "pest" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2354,6 +2687,7 @@ ns.Commands = {
 	},
 	{
 		name = "shrug",
+		keys = { "EMOTE84_CMD" },
 		aliases = { "shrug" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2361,6 +2695,7 @@ ns.Commands = {
 	},
 	{
 		name = "shudder",
+		keys = { "EMOTE430_CMD" },
 		aliases = { "shudder" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2368,6 +2703,7 @@ ns.Commands = {
 	},
 	{
 		name = "shy",
+		keys = { "EMOTE85_CMD" },
 		aliases = { "shy" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2375,6 +2711,7 @@ ns.Commands = {
 	},
 	{
 		name = "sigh",
+		keys = { "EMOTE86_CMD" },
 		aliases = { "sigh" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2382,6 +2719,7 @@ ns.Commands = {
 	},
 	{
 		name = "signal",
+		keys = { "EMOTE431_CMD" },
 		aliases = { "signal" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2389,6 +2727,7 @@ ns.Commands = {
 	},
 	{
 		name = "silence",
+		keys = { "EMOTE432_CMD" },
 		aliases = { "silence", "shush" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2396,6 +2735,7 @@ ns.Commands = {
 	},
 	{
 		name = "silly",
+		keys = { "EMOTE167_CMD" },
 		aliases = { "silly" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2403,6 +2743,7 @@ ns.Commands = {
 	},
 	{
 		name = "sing",
+		keys = { "EMOTE433_CMD" },
 		aliases = { "sing" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2410,6 +2751,7 @@ ns.Commands = {
 	},
 	{
 		name = "sit",
+		keys = { "EMOTE87_CMD" },
 		aliases = { "sit" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2417,6 +2759,7 @@ ns.Commands = {
 	},
 	{
 		name = "slap",
+		keys = { "EMOTE131_CMD" },
 		aliases = { "slap" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2424,6 +2767,7 @@ ns.Commands = {
 	},
 	{
 		name = "sleep",
+		keys = { "EMOTE88_CMD" },
 		aliases = { "sleep" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2431,6 +2775,7 @@ ns.Commands = {
 	},
 	{
 		name = "smack",
+		keys = { "EMOTE434_CMD" },
 		aliases = { "smack" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2438,6 +2783,7 @@ ns.Commands = {
 	},
 	{
 		name = "smile",
+		keys = { "EMOTE145_CMD" },
 		aliases = { "smile" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2445,6 +2791,7 @@ ns.Commands = {
 	},
 	{
 		name = "smirk",
+		keys = { "EMOTE132_CMD" },
 		aliases = { "smirk" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2452,6 +2799,7 @@ ns.Commands = {
 	},
 	{
 		name = "snap",
+		keys = { "EMOTE445_CMD" },
 		aliases = { "snap" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2459,6 +2807,7 @@ ns.Commands = {
 	},
 	{
 		name = "snarl",
+		keys = { "EMOTE89_CMD" },
 		aliases = { "snarl" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2466,6 +2815,7 @@ ns.Commands = {
 	},
 	{
 		name = "sneak",
+		keys = { "EMOTE435_CMD" },
 		aliases = { "sneak" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2473,6 +2823,7 @@ ns.Commands = {
 	},
 	{
 		name = "sneeze",
+		keys = { "EMOTE436_CMD" },
 		aliases = { "sneeze" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2480,6 +2831,7 @@ ns.Commands = {
 	},
 	{
 		name = "snicker",
+		keys = { "EMOTE141_CMD" },
 		aliases = { "snicker" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2487,6 +2839,7 @@ ns.Commands = {
 	},
 	{
 		name = "sniff",
+		keys = { "EMOTE133_CMD" },
 		aliases = { "sniff" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2494,6 +2847,7 @@ ns.Commands = {
 	},
 	{
 		name = "snort",
+		keys = { "EMOTE437_CMD" },
 		aliases = { "snort" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2501,6 +2855,7 @@ ns.Commands = {
 	},
 	{
 		name = "snub",
+		keys = { "EMOTE134_CMD" },
 		aliases = { "snub" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2508,6 +2863,7 @@ ns.Commands = {
 	},
 	{
 		name = "soloshufflewargame",
+		keys = { "SLASH_SOLOSHUFFLE_WARGAME" },
 		aliases = { "soloshufflewargame", "sswg" },
 		kind = "command",
 		category = "PVP",
@@ -2515,6 +2871,7 @@ ns.Commands = {
 	},
 	{
 		name = "soothe",
+		keys = { "EMOTE135_CMD" },
 		aliases = { "soothe" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2522,6 +2879,7 @@ ns.Commands = {
 	},
 	{
 		name = "spit",
+		keys = { "EMOTE90_CMD" },
 		aliases = { "spit" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2529,6 +2887,7 @@ ns.Commands = {
 	},
 	{
 		name = "squeal",
+		keys = { "EMOTE438_CMD" },
 		aliases = { "squeal" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2536,6 +2895,7 @@ ns.Commands = {
 	},
 	{
 		name = "stand",
+		keys = { "EMOTE143_CMD" },
 		aliases = { "stand" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2543,6 +2903,7 @@ ns.Commands = {
 	},
 	{
 		name = "stare",
+		keys = { "EMOTE91_CMD" },
 		aliases = { "stare" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2550,6 +2911,7 @@ ns.Commands = {
 	},
 	{
 		name = "startattack",
+		keys = { "SLASH_STARTATTACK" },
 		aliases = { "startattack" },
 		kind = "secure",
 		category = "COMBAT",
@@ -2557,6 +2919,7 @@ ns.Commands = {
 	},
 	{
 		name = "stink",
+		keys = { "EMOTE136_CMD" },
 		aliases = { "stink", "smell" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2564,6 +2927,7 @@ ns.Commands = {
 	},
 	{
 		name = "stopattack",
+		keys = { "SLASH_STOPATTACK" },
 		aliases = { "stopattack" },
 		kind = "secure",
 		category = "COMBAT",
@@ -2571,6 +2935,7 @@ ns.Commands = {
 	},
 	{
 		name = "stopcasting",
+		keys = { "SLASH_STOPCASTING" },
 		aliases = { "stopcasting" },
 		kind = "secure",
 		category = "COMBAT",
@@ -2578,6 +2943,7 @@ ns.Commands = {
 	},
 	{
 		name = "stopmacro",
+		keys = { "SLASH_STOPMACRO" },
 		aliases = { "stopmacro" },
 		kind = "secure",
 		category = "COMBAT",
@@ -2585,6 +2951,7 @@ ns.Commands = {
 	},
 	{
 		name = "stopspelltarget",
+		keys = { "SLASH_STOPSPELLTARGET" },
 		aliases = { "stopspelltarget" },
 		kind = "secure",
 		category = "COMBAT",
@@ -2592,6 +2959,7 @@ ns.Commands = {
 	},
 	{
 		name = "stopwatch",
+		keys = { "SLASH_STOPWATCH" },
 		aliases = { "stopwatch", "sw", "timer" },
 		kind = "command",
 		category = "CHAT_COMMAND",
@@ -2599,6 +2967,7 @@ ns.Commands = {
 	},
 	{
 		name = "summonpet",
+		keys = { "SLASH_SUMMON_BATTLE_PET" },
 		aliases = { "summonpet", "sp" },
 		kind = "command",
 		category = "PET_BATTLE",
@@ -2606,6 +2975,7 @@ ns.Commands = {
 	},
 	{
 		name = "surprised",
+		keys = { "EMOTE92_CMD" },
 		aliases = { "surprised" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2613,6 +2983,7 @@ ns.Commands = {
 	},
 	{
 		name = "surrender",
+		keys = { "EMOTE93_CMD" },
 		aliases = { "surrender" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2620,6 +2991,7 @@ ns.Commands = {
 	},
 	{
 		name = "suspicious",
+		keys = { "EMOTE440_CMD" },
 		aliases = { "suspicious" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2627,6 +2999,7 @@ ns.Commands = {
 	},
 	{
 		name = "swapactionbar",
+		keys = { "SLASH_SWAPACTIONBAR" },
 		aliases = { "swapactionbar" },
 		kind = "secure",
 		category = "ACTION_BAR",
@@ -2634,6 +3007,7 @@ ns.Commands = {
 	},
 	{
 		name = "sweat",
+		keys = { "EMOTE451_CMD" },
 		aliases = { "sweat" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2641,6 +3015,7 @@ ns.Commands = {
 	},
 	{
 		name = "tableinspect",
+		keys = { "SLASH_TABLEINSPECT" },
 		aliases = { "tableinspect", "tinspect" },
 		kind = "command",
 		category = "DEBUG_COMMAND",
@@ -2648,6 +3023,7 @@ ns.Commands = {
 	},
 	{
 		name = "talk",
+		keys = { "EMOTE94_CMD" },
 		aliases = { "talk" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2655,6 +3031,7 @@ ns.Commands = {
 	},
 	{
 		name = "talkex",
+		keys = { "EMOTE95_CMD" },
 		aliases = { "talkex", "excited" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2662,6 +3039,7 @@ ns.Commands = {
 	},
 	{
 		name = "talkq",
+		keys = { "EMOTE96_CMD" },
 		aliases = { "talkq", "question" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2669,6 +3047,7 @@ ns.Commands = {
 	},
 	{
 		name = "tap",
+		keys = { "EMOTE97_CMD" },
 		aliases = { "tap" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2676,6 +3055,7 @@ ns.Commands = {
 	},
 	{
 		name = "target",
+		keys = { "SLASH_TARGET" },
 		aliases = { "target", "tar" },
 		kind = "secure",
 		category = "TARGETING",
@@ -2684,6 +3064,7 @@ ns.Commands = {
 	},
 	{
 		name = "targetenemy",
+		keys = { "SLASH_TARGET_NEAREST_ENEMY" },
 		aliases = { "targetenemy" },
 		kind = "secure",
 		category = "TARGETING",
@@ -2691,6 +3072,7 @@ ns.Commands = {
 	},
 	{
 		name = "targetenemyplayer",
+		keys = { "SLASH_TARGET_NEAREST_ENEMY_PLAYER" },
 		aliases = { "targetenemyplayer" },
 		kind = "secure",
 		category = "TARGETING",
@@ -2698,6 +3080,7 @@ ns.Commands = {
 	},
 	{
 		name = "targetexact",
+		keys = { "SLASH_TARGET_EXACT" },
 		aliases = { "targetexact" },
 		kind = "secure",
 		category = "TARGETING",
@@ -2705,6 +3088,7 @@ ns.Commands = {
 	},
 	{
 		name = "targetfriend",
+		keys = { "SLASH_TARGET_NEAREST_FRIEND" },
 		aliases = { "targetfriend" },
 		kind = "secure",
 		category = "TARGETING",
@@ -2712,6 +3096,7 @@ ns.Commands = {
 	},
 	{
 		name = "targetfriendplayer",
+		keys = { "SLASH_TARGET_NEAREST_FRIEND_PLAYER" },
 		aliases = { "targetfriendplayer" },
 		kind = "secure",
 		category = "TARGETING",
@@ -2719,6 +3104,7 @@ ns.Commands = {
 	},
 	{
 		name = "targetlastenemy",
+		keys = { "SLASH_TARGET_LAST_ENEMY" },
 		aliases = { "targetlastenemy" },
 		kind = "secure",
 		category = "TARGETING",
@@ -2726,6 +3112,7 @@ ns.Commands = {
 	},
 	{
 		name = "targetlastfriend",
+		keys = { "SLASH_TARGET_LAST_FRIEND" },
 		aliases = { "targetlastfriend" },
 		kind = "secure",
 		category = "TARGETING",
@@ -2733,6 +3120,7 @@ ns.Commands = {
 	},
 	{
 		name = "targetlasttarget",
+		keys = { "SLASH_TARGET_LAST_TARGET" },
 		aliases = { "targetlasttarget" },
 		kind = "secure",
 		category = "TARGETING",
@@ -2740,6 +3128,7 @@ ns.Commands = {
 	},
 	{
 		name = "targetparty",
+		keys = { "SLASH_TARGET_NEAREST_PARTY" },
 		aliases = { "targetparty" },
 		kind = "secure",
 		category = "TARGETING",
@@ -2747,6 +3136,7 @@ ns.Commands = {
 	},
 	{
 		name = "targetraid",
+		keys = { "SLASH_TARGET_NEAREST_RAID" },
 		aliases = { "targetraid" },
 		kind = "secure",
 		category = "TARGETING",
@@ -2754,6 +3144,7 @@ ns.Commands = {
 	},
 	{
 		name = "taunt",
+		keys = { "EMOTE137_CMD" },
 		aliases = { "taunt" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2761,6 +3152,7 @@ ns.Commands = {
 	},
 	{
 		name = "tease",
+		keys = { "EMOTE138_CMD" },
 		aliases = { "tease" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2768,6 +3160,7 @@ ns.Commands = {
 	},
 	{
 		name = "texelvis",
+		keys = { "SLASH_TEXELVIS" },
 		aliases = { "texelvis", "tvis" },
 		kind = "command",
 		category = "DEBUG_COMMAND",
@@ -2775,6 +3168,7 @@ ns.Commands = {
 	},
 	{
 		name = "thank",
+		keys = { "EMOTE98_CMD" },
 		aliases = { "thank", "thanks", "ty" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2782,6 +3176,7 @@ ns.Commands = {
 	},
 	{
 		name = "think",
+		keys = { "EMOTE441_CMD" },
 		aliases = { "think" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2789,6 +3184,7 @@ ns.Commands = {
 	},
 	{
 		name = "thirsty",
+		keys = { "EMOTE139_CMD" },
 		aliases = { "thirsty" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2796,6 +3192,7 @@ ns.Commands = {
 	},
 	{
 		name = "threaten",
+		keys = { "EMOTE99_CMD" },
 		aliases = { "threaten", "doom", "threat", "wrath" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2803,6 +3200,7 @@ ns.Commands = {
 	},
 	{
 		name = "tickle",
+		keys = { "EMOTE142_CMD" },
 		aliases = { "tickle" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2810,6 +3208,7 @@ ns.Commands = {
 	},
 	{
 		name = "time",
+		keys = { "SLASH_TIME" },
 		aliases = { "time" },
 		kind = "command",
 		category = "CHAT_COMMAND",
@@ -2817,6 +3216,7 @@ ns.Commands = {
 	},
 	{
 		name = "timetest",
+		keys = { "SLASH_BENCHMARK" },
 		aliases = { "timetest" },
 		kind = "command",
 		category = "DEBUG_COMMAND",
@@ -2824,6 +3224,7 @@ ns.Commands = {
 	},
 	{
 		name = "tired",
+		keys = { "EMOTE100_CMD" },
 		aliases = { "tired" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2831,6 +3232,7 @@ ns.Commands = {
 	},
 	{
 		name = "tm",
+		keys = { "SLASH_TARGET_MARKER" },
 		aliases = { "tm", "targetmarker" },
 		kind = "command",
 		category = "TARGET_MARKER",
@@ -2838,6 +3240,7 @@ ns.Commands = {
 	},
 	{
 		name = "trade",
+		keys = { "SLASH_TRADE" },
 		aliases = { "trade", "tr" },
 		kind = "command",
 		category = "PLAYER_INTERACTION",
@@ -2845,6 +3248,7 @@ ns.Commands = {
 	},
 	{
 		name = "train",
+		keys = { "EMOTE155_CMD" },
 		aliases = { "train" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2852,6 +3256,7 @@ ns.Commands = {
 	},
 	{
 		name = "truce",
+		keys = { "EMOTE442_CMD" },
 		aliases = { "truce" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2859,6 +3264,7 @@ ns.Commands = {
 	},
 	{
 		name = "tts",
+		keys = { "SLASH_TEXTTOSPEECH" },
 		aliases = { "tts" },
 		kind = "command",
 		category = "VOICE_CHAT",
@@ -2866,6 +3272,7 @@ ns.Commands = {
 	},
 	{
 		name = "ttscombat",
+		keys = { "SLASH_CAA" },
 		aliases = { "ttscombat" },
 		kind = "command",
 		category = "VOICE_CHAT",
@@ -2873,6 +3280,7 @@ ns.Commands = {
 	},
 	{
 		name = "twiddle",
+		keys = { "EMOTE443_CMD" },
 		aliases = { "twiddle" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2880,6 +3288,7 @@ ns.Commands = {
 	},
 	{
 		name = "ui_errors_off",
+		keys = { "SLASH_UI_ERRORS_OFF" },
 		aliases = {},
 		kind = "command",
 		category = "CHAT_COMMAND",
@@ -2888,6 +3297,7 @@ ns.Commands = {
 	},
 	{
 		name = "ui_errors_on",
+		keys = { "SLASH_UI_ERRORS_ON" },
 		aliases = {},
 		kind = "command",
 		category = "CHAT_COMMAND",
@@ -2895,6 +3305,7 @@ ns.Commands = {
 	},
 	{
 		name = "unban",
+		keys = { "SLASH_CHAT_UNBAN" },
 		aliases = { "unban" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -2902,6 +3313,7 @@ ns.Commands = {
 	},
 	{
 		name = "unignore",
+		keys = { "SLASH_UNIGNORE" },
 		aliases = { "unignore" },
 		kind = "command",
 		category = "SOCIAL",
@@ -2909,6 +3321,7 @@ ns.Commands = {
 	},
 	{
 		name = "uninvite",
+		keys = { "SLASH_UNINVITE" },
 		aliases = { "uninvite", "kick", "u", "un", "votekick" },
 		kind = "command",
 		category = "GROUP_COMMAND",
@@ -2916,6 +3329,7 @@ ns.Commands = {
 	},
 	{
 		name = "unmod",
+		keys = { "SLASH_CHAT_UNMODERATOR" },
 		aliases = { "unmod", "unmoderator" },
 		kind = "command",
 		category = "CHAT_CHANNEL",
@@ -2923,6 +3337,7 @@ ns.Commands = {
 	},
 	{
 		name = "unused",
+		keys = { "EMOTE27_CMD" },
 		aliases = { "unused" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2930,6 +3345,7 @@ ns.Commands = {
 	},
 	{
 		name = "use",
+		keys = { "SLASH_USE" },
 		aliases = { "use" },
 		kind = "secure",
 		category = "COMBAT",
@@ -2937,6 +3353,7 @@ ns.Commands = {
 	},
 	{
 		name = "usetoy",
+		keys = { "SLASH_USE_TOY" },
 		aliases = { "usetoy" },
 		kind = "secure",
 		category = "TOY",
@@ -2944,6 +3361,7 @@ ns.Commands = {
 	},
 	{
 		name = "veto",
+		keys = { "EMOTE140_CMD" },
 		aliases = { "veto" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2951,6 +3369,7 @@ ns.Commands = {
 	},
 	{
 		name = "victory",
+		keys = { "EMOTE101_CMD" },
 		aliases = { "victory" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2958,6 +3377,7 @@ ns.Commands = {
 	},
 	{
 		name = "violin",
+		keys = { "EMOTE144_CMD" },
 		aliases = { "violin" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2965,6 +3385,7 @@ ns.Commands = {
 	},
 	{
 		name = "voice",
+		keys = { "SLASH_VOICECHAT" },
 		aliases = { "voice" },
 		kind = "command",
 		category = "VOICE_CHAT",
@@ -2972,6 +3393,7 @@ ns.Commands = {
 	},
 	{
 		name = "vt",
+		keys = { "SLASH_VOICE_TEXT" },
 		aliases = { "vt" },
 		kind = "chat",
 		category = "CHAT",
@@ -2979,6 +3401,7 @@ ns.Commands = {
 	},
 	{
 		name = "w",
+		keys = { "SLASH_SMART_WHISPER" },
 		aliases = { "w", "send", "t", "tell", "whisper" },
 		kind = "chat",
 		category = "CHAT",
@@ -2987,6 +3410,7 @@ ns.Commands = {
 	},
 	{
 		name = "wait",
+		keys = { "EMOTE164_CMD" },
 		aliases = { "wait" },
 		kind = "emote",
 		category = "EMOTE",
@@ -2994,6 +3418,7 @@ ns.Commands = {
 	},
 	{
 		name = "wargame",
+		keys = { "SLASH_WARGAME" },
 		aliases = { "wargame", "wg" },
 		kind = "command",
 		category = "PVP",
@@ -3001,6 +3426,7 @@ ns.Commands = {
 	},
 	{
 		name = "warn",
+		keys = { "EMOTE444_CMD" },
 		aliases = { "warn" },
 		kind = "emote",
 		category = "EMOTE",
@@ -3008,6 +3434,7 @@ ns.Commands = {
 	},
 	{
 		name = "wave",
+		keys = { "EMOTE102_CMD" },
 		aliases = { "wave" },
 		kind = "emote",
 		category = "EMOTE",
@@ -3015,6 +3442,7 @@ ns.Commands = {
 	},
 	{
 		name = "welcome",
+		keys = { "EMOTE103_CMD" },
 		aliases = { "welcome" },
 		kind = "emote",
 		category = "EMOTE",
@@ -3022,6 +3450,7 @@ ns.Commands = {
 	},
 	{
 		name = "whine",
+		keys = { "EMOTE104_CMD" },
 		aliases = { "whine" },
 		kind = "emote",
 		category = "EMOTE",
@@ -3029,6 +3458,7 @@ ns.Commands = {
 	},
 	{
 		name = "whistle",
+		keys = { "EMOTE105_CMD" },
 		aliases = { "whistle" },
 		kind = "emote",
 		category = "EMOTE",
@@ -3036,6 +3466,7 @@ ns.Commands = {
 	},
 	{
 		name = "who",
+		keys = { "SLASH_WHO" },
 		aliases = { "who" },
 		kind = "command",
 		category = "SOCIAL",
@@ -3043,6 +3474,7 @@ ns.Commands = {
 	},
 	{
 		name = "whoa",
+		keys = { "EMOTE517_CMD" },
 		aliases = { "whoa" },
 		kind = "emote",
 		category = "EMOTE",
@@ -3050,6 +3482,7 @@ ns.Commands = {
 	},
 	{
 		name = "wince",
+		keys = { "EMOTE623_CMD" },
 		aliases = { "wince" },
 		kind = "emote",
 		category = "EMOTE",
@@ -3057,6 +3490,7 @@ ns.Commands = {
 	},
 	{
 		name = "wink",
+		keys = { "EMOTE168_CMD" },
 		aliases = { "wink" },
 		kind = "emote",
 		category = "EMOTE",
@@ -3064,6 +3498,7 @@ ns.Commands = {
 	},
 	{
 		name = "wm",
+		keys = { "SLASH_WORLD_MARKER" },
 		aliases = { "wm", "worldmarker" },
 		kind = "secure",
 		category = "WORLD_MARKER",
@@ -3071,6 +3506,7 @@ ns.Commands = {
 	},
 	{
 		name = "work",
+		keys = { "EMOTE106_CMD" },
 		aliases = { "work" },
 		kind = "emote",
 		category = "EMOTE",
@@ -3078,6 +3514,7 @@ ns.Commands = {
 	},
 	{
 		name = "yawn",
+		keys = { "EMOTE107_CMD" },
 		aliases = { "yawn" },
 		kind = "emote",
 		category = "EMOTE",
@@ -3085,6 +3522,7 @@ ns.Commands = {
 	},
 	{
 		name = "yell",
+		keys = { "SLASH_YELL" },
 		aliases = { "yell", "sh", "shout", "y" },
 		kind = "chat",
 		category = "CHAT",
@@ -3092,6 +3530,7 @@ ns.Commands = {
 	},
 	{
 		name = "yield",
+		keys = { "SLASH_DUEL_CANCEL" },
 		aliases = { "yield", "concede", "forfeit" },
 		kind = "secure",
 		category = "PLAYER_INTERACTION",
@@ -3099,6 +3538,7 @@ ns.Commands = {
 	},
 	{
 		name = "yw",
+		keys = { "EMOTE452_CMD" },
 		aliases = { "yw" },
 		kind = "emote",
 		category = "EMOTE",
