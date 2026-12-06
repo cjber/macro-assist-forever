@@ -323,14 +323,30 @@ def canonical(pool: dict[str, int], preferred: str) -> str | None:
     return min(pool, key=lambda value: (pool[value], value))
 
 
+def slash_families(inputs: Inputs, family: str) -> list[str]:
+    """The `SLASH_<KEY>` global prefixes the client registers for one command handler.
+
+    `inputs.same` names a second `SecureCmdList` entry for the same handler. The aliases live under those client keys.
+    """
+    families = {family}
+    for alias_key, target in inputs.same.items():
+        if target == family:
+            families.add(alias_key)
+        if alias_key == family:
+            families.add(target)
+    return [f"SLASH_{name}" for name in sorted(families)]
+
+
 def build_entries(inputs: Inputs) -> list[dict]:
     candidates: list[dict] = []
 
     for registration in sorted(inputs.registrations, key=lambda item: item.key):
         value = inputs.commands.get(registration.key, registration.key)
         pool = alias_pool(inputs, value)
+        family = value
         if not pool and value != registration.key:
             pool = alias_pool(inputs, registration.key)
+            family = registration.key
         name = canonical(pool, registration.key.lower())
         aliases = []
         if name:
@@ -341,6 +357,7 @@ def build_entries(inputs: Inputs) -> list[dict]:
         conditions = registration.kind == "secure"
         entry = {
             "name": name,
+            "keys": slash_families(inputs, family),
             "aliases": aliases,
             "kind": registration.kind,
             "category": registration.category,
@@ -363,6 +380,7 @@ def build_entries(inputs: Inputs) -> list[dict]:
         aliases = [name] + sorted(alias for alias in pool if alias != name)
         entry = {
             "name": name,
+            "keys": [f"SLASH_{key}"],
             "aliases": aliases,
             "kind": "chat",
             "category": "CHAT",
@@ -381,6 +399,7 @@ def build_entries(inputs: Inputs) -> list[dict]:
         candidates.append(
             {
                 "name": name,
+                "keys": [f"EMOTE{emote}_CMD"],
                 "aliases": aliases,
                 "kind": "emote",
                 "category": "EMOTE",
@@ -425,6 +444,7 @@ def render(entries: list[dict]) -> str:
         "---A slash command the client knows.",
         "---@class MacroAssistCommand",
         "---@field name string the canonical text without the leading slash",
+        "---@field keys string[] the client's SLASH_<KEY> and EMOTE<id>_CMD global prefixes",
         "---@field aliases string[] every usable text without the slash, canonical first",
         '---@field kind "secure"|"command"|"chat"|"emote"',
         "---@field category string the client's slash-command category, or CHAT/EMOTE",
@@ -439,6 +459,7 @@ def render(entries: list[dict]) -> str:
     for entry in entries:
         lines.append("\t{")
         lines.append(f"\t\tname = {lua_string(entry['name'])},")
+        lines.append(f"\t\tkeys = {lua_list(entry['keys'])},")
         lines.append(f"\t\taliases = {lua_list(entry['aliases'])},")
         lines.append(f"\t\tkind = {lua_string(entry['kind'])},")
         lines.append(f"\t\tcategory = {lua_string(entry['category'])},")
@@ -534,7 +555,7 @@ def validate_shape(text: str) -> list[str]:
             problems.append(f"entry {entries + 1}, body line {number}: not a field: {line}")
             continue
         key, value = field.group(1), field.group(2)
-        if key not in {"name", "aliases", "kind", "category", "conditions", "list", "player", "description"}:
+        if key not in {"name", "keys", "aliases", "kind", "category", "conditions", "list", "player", "description"}:
             problems.append(f"entry {entries + 1}: unknown field {key}")
         else:
             current[key] = value

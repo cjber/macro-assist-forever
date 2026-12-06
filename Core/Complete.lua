@@ -441,12 +441,17 @@ local function Complete(text, cursor, ctx)
 		return { from = from, to = to, items = Finish(items) }
 	end
 
-	-- A command after the slash at the start of the line.
-	local commandLead, slashAt, commandWord = prefix:match("^(%s*)!?()/([%w_]*)$")
-	if commandLead then
-		from = line.from + slashAt - 1
-		to = WordEnd(text, cursor)
-		typed = commandWord
+	-- The parser's byte range includes localized command words and the portion after the caret.
+	local commandToken = line.command
+	if
+		commandToken
+		and commandToken.nameFrom == commandToken.from + 1
+		and cursor >= commandToken.nameFrom
+		and cursor <= commandToken.nameTo + 1
+	then
+		from = commandToken.from
+		to = commandToken.nameTo
+		typed = text:sub(commandToken.nameFrom, cursor - 1)
 		for _, command in ipairs(ns.Commands) do
 			local detail = command.description or ns.CommandCategoryLabels[command.category]
 			for _, alias in ipairs(command.aliases) do

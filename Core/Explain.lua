@@ -123,11 +123,9 @@ local TARGET_CONDITIONS = {
 -- Commands whose clauses name an action, with an optional target: the /cast and /use family.
 local ACTION_COMMANDS = {
 	cast = true,
-	spell = true,
 	use = true,
 	castsequence = true,
 	castrandom = true,
-	userandom = true,
 	usetoy = true,
 }
 
@@ -225,7 +223,8 @@ local function ClauseText(clause, line)
 		return table.concat(names, ", ")
 	end
 	if line.command and line.command.nameLower ~= "" then
-		local phrase = COMMAND_PHRASES[line.command.nameLower]
+		local command = ns.CommandAliases[line.command.nameLower]
+		local phrase = command and COMMAND_PHRASES[command.name]
 		if phrase then
 			return phrase
 		end
@@ -501,7 +500,8 @@ local function ExplainCases(body)
 	end
 
 	for _, line in ipairs(parsed.lines) do
-		local command = line.kind == "command" and line.command and line.command.nameLower or nil
+		local entry = line.kind == "command" and line.command and ns.CommandAliases[line.command.nameLower]
+		local command = entry and entry.name
 		if command and ACTION_COMMANDS[command] then
 			for _, clause in ipairs(line.clauses) do
 				local action = ClauseAction(clause)

@@ -43,6 +43,8 @@ def scene():
                 "UI/Shorten.lua",
                 "UI/Context.lua",
                 "Core/Explain.lua",
+                "Core/ClientCommands.lua",
+                "Core/Icons.lua",
                 "Core/Highlight.lua",
                 "Core/Check.lua",
                 "Core/Complete.lua",
