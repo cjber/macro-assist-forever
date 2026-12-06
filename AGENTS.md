@@ -50,6 +50,19 @@ the release commit edits `CHANGELOG.md` (`python3 tools/changelog.py release X.Y
 - Render every player-facing UI scene and inspect the PNG at full size; keep the render reproducible.
 - Before cleanup, dead-code or refactoring work, read the live roots and settled shapes in `.sloppatrol/instructions.md`.
 
+## Core flows
+
+The flows players rely on, each walked by a scenario that must stay green (WFA-41). A change to
+how one behaves ships as a CurseForge beta first.
+
+- Type `/macro` or `/m` and the macro window opens, closes with Escape or X, and stays open in combat: `tests/sim/macro_window_scenario.lua`
+- Type `/macroassist` or use the addon compartment and the window opens on its own: `tests/sim/macro_window_scenario.lua`
+- Click a macro in the list or search it by name, then edit, complete and Save it: `tests/sim/macro_window_scenario.lua`
+- Press New, Rename or Delete to add, rename or remove a macro: `tests/sim/macro_window_scenario.lua`
+- Press Import, paste a macro and create it: `tests/sim/macro_window_scenario.lua`
+- Press History, pick an earlier version and Restore it: `tests/sim/macro_window_scenario.lua`
+- Press Characters to copy a macro from another character: `tests/sim/macro_window_scenario.lua`
+
 ## Standards
 
 - `wow-forever-addon`: https://github.com/cjber/forever-core/tree/main/.agents/skills/wow-forever-addon (the WFA-*
