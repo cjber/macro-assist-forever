@@ -111,11 +111,11 @@ local client = {
 	rowStarts = clientRowStarts,
 }
 
--- A FontString stand-in for the editor's hidden measure. It answers the span API from the same client model, one
--- rect per queried character, with row k's bottom at -k * LINE_HEIGHT. `wrapSpace` says what a space at the end of a
--- wrapped row reports: "nil" or "empty".
+-- A FontString stand-in for the editor's hidden measure. It answers the span API from the same client model over the
+-- half-open byte range [left, right), with row k's bottom at -k * LINE_HEIGHT. `wrapSpace` says what a space at the
+-- end of a wrapped row reports: "nil" or "empty".
 local function areaMeasure(wrapSpace)
-	local value = { text = "", width = 0, queried = {}, emptySpaces = 0 }
+	local value = { text = "", width = 0, spans = {}, emptySpaces = 0 }
 	function value:SetText(text)
 		self.text = text or ""
 	end
@@ -126,9 +126,10 @@ local function areaMeasure(wrapSpace)
 		self.wordWrap = not not on
 	end
 	function value:CalculateScreenAreaFromCharacterSpan(left, right)
-		assert(left == right, "the measure queries one character at a time")
-		self.queried[#self.queried + 1] = left
-		local bounds = characterStarts(self.text)
+		self.spans[#self.spans + 1] = { left, right }
+		if right <= left then
+			return nil
+		end
 		local rows = clientRowStarts(self.text, self.width)
 		local function rowOf(byte)
 			local row = 0
@@ -139,16 +140,9 @@ local function areaMeasure(wrapSpace)
 			end
 			return row
 		end
-		local nextByte = #self.text + 1
-		for _, boundary in ipairs(bounds) do
-			if boundary > left then
-				nextByte = boundary
-				break
-			end
-		end
-		local char = self.text:sub(left, nextByte - 1)
+		local char = self.text:sub(left, right - 1)
 		local row = rowOf(left)
-		if char == " " and nextByte <= #self.text and rowOf(nextByte) > row then
+		if char == " " and right <= #self.text and rowOf(right) > row then
 			self.emptySpaces = self.emptySpaces + 1
 			if wrapSpace == "nil" then
 				return nil
@@ -366,22 +360,46 @@ for _, kind in ipairs({ "nil", "empty" }) do
 	equal(measure.text, "", ("%s wrap space: the measure is cleared afterwards"):format(kind))
 end
 
--- The measured wrap on the reporter's line puts the second row start exactly where the client put it.
+-- The measured wrap on the reporter's line puts the second row start exactly where the client put it. The line is
+-- 770 units wide at the editor's 630, so the two rows prove every span covers complete characters rather than an
+-- empty byte, byte range that reports no rect and leaves the line as one row.
 local measure = areaMeasure("nil")
 local measuredStarts = ns.Editor.MeasureRowStarts(measure, reportedLine, 63 * ADVANCE)
-equal(#measuredStarts, 2, "the measured condition line wraps twice")
-equal(measuredStarts[1], 1, "the measured first row starts at 1")
-equal(measuredStarts[2], 37, "the measured second row starts at the next condition")
+equal(#measuredStarts, 2, "#348: the measured condition line wraps into two rows")
+equal(measuredStarts[1], 1, "#348: the measured first row starts at 1")
+equal(measuredStarts[2], 37, "#348: the measured second row starts at the next condition")
 equal(measure.text, "", "the measured condition line is cleared afterwards")
+local layoutMeasure = areaMeasure("nil")
+local measuredRows = ns.Editor.LayoutRows(reported, 63 * ADVANCE, LINE_HEIGHT, {
+	width = widths.width,
+	rowStarts = function(line, width)
+		return ns.Editor.MeasureRowStarts(layoutMeasure, line, width)
+	end,
+})
+equal(#measuredRows, 3, "#348: the macro lays out as three complete rows")
+equal(measuredRows[1].text, "#showtooltip", "#348: the first line is complete")
+equal(measuredRows[2].text, "/cast [mod:shift,stance:1]Overpower;", "#348: the first cast row is complete")
+equal(measuredRows[3].text, "[mod:shift,stance:2]Revenge;Heroic Strike", "#348: the second cast row is complete")
 
--- The measure queries only character starts, so a continuation byte can never begin a row.
+-- The measure asks for each complete character span, so a continuation byte never begins or ends a row.
 local utf8Measure = areaMeasure("nil")
 local measuredUtf8Starts = ns.Editor.MeasureRowStarts(utf8Measure, utf8Line, 70)
 equal(#measuredUtf8Starts > 1, true, "the measured multibyte line wraps")
-for _, index in ipairs(utf8Measure.queried) do
-	local byte = utf8Line:byte(index)
-	equal(byte < 128 or byte >= 192, true, ("byte %d queried is a UTF-8 continuation byte"):format(index))
+local utf8Bounds = characterStarts(utf8Line)
+local nextBoundary = {}
+for index = 1, #utf8Bounds - 1 do
+	nextBoundary[utf8Bounds[index]] = utf8Bounds[index + 1]
 end
+local multibyteSpans = 0
+for _, span in ipairs(utf8Measure.spans) do
+	local left, right = span[1], span[2]
+	equal(nextBoundary[left] ~= nil, true, ("byte %d queried is not a character start"):format(left))
+	equal(right, nextBoundary[left], ("byte %d's span does not end at the next character boundary"):format(left))
+	if right - left > 1 then
+		multibyteSpans = multibyteSpans + 1
+	end
+end
+equal(multibyteSpans > 0, true, "the measured line queried a complete multibyte character")
 equal(utf8Measure.text, "", "the measured multibyte line is cleared afterwards")
 
 -- An ordinary word that does not fit the rest of the row but does fit a fresh row still moves whole.

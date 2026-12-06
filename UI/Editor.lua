@@ -190,9 +190,11 @@ end
 
 -- The byte index (1-based) where each visual row of one logical line starts, as the client's own wrap placed them.
 -- The hidden measure is given the line at the edit's width with word wrap on, and each character's reported rect
--- says which visual row it landed on. A character without a rect, such as a space a wrap consumed, stays on the row
--- it followed. Reading the client's wrap is the only way to match it: a condition list can break after a semicolon,
--- which no width search over the text can infer.
+-- says which visual row it landed on. The span API takes a half-open byte range, as Blizzard's own
+-- ScrollingMessageFrame passes 1, #text + 1 for a whole line, so each character is asked for as bounds[index] to
+-- bounds[index + 1]. A character without a rect, such as a space a wrap consumed, stays on the row it followed.
+-- Reading the client's wrap is the only way to match it: a condition list can break after a semicolon, which no
+-- width search over the text can infer.
 ---@param measure FontString
 ---@param line string
 ---@param width number
@@ -206,7 +208,7 @@ function Editor.MeasureRowStarts(measure, line, width)
 	measure:SetText(line)
 	for index = 1, #bounds - 1 do
 		local byte = bounds[index]
-		local areas = measure:CalculateScreenAreaFromCharacterSpan(byte, byte)
+		local areas = measure:CalculateScreenAreaFromCharacterSpan(byte, bounds[index + 1])
 		local area = areas and areas[1]
 		local bottom = area and area.bottom
 		if type(bottom) == "number" then
