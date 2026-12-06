@@ -2587,3 +2587,70 @@ scenario("a macro panel loaded but never shown does not take our window off scre
 	_, anchor = window:GetPoint(1)
 	check(anchor == sim.G.MacroFrame, "the game's own macro path did not move our window over its panel")
 end)
+
+-- The everyday edit loop on both interfaces: pick a macro in the list, change it with a completion, Save, restore the
+-- earlier text from History, and Import a pasted macro. Each flow has its own scenario above on the mouse interface;
+-- this one walks them back to back with the controller on, so a change to any step's click path goes red there.
+for _, gamepad in ipairs({ false, true }) do
+	scenario("pick, complete, save, restore and import, gamepad " .. (gamepad and "on" or "off"), function(sim)
+		world.install(sim)
+		sim:login()
+		sim:setGamepad(gamepad)
+		local window = open(sim)
+		sim:gamepadNavigate()
+		characterTab(sim, window)
+		local arcane = rowNamed(window, "Arcane")
+		check(arcane, "the character tab does not list the Arcane macro")
+		sim:click(arcane)
+		sim:advance(0.1)
+		equal(selectedRow(window).Name:GetText(), "Arcane", "the row the player pressed is not selected")
+		local original = textOf(window)
+
+		-- A completion, then Save: the macro store holds what the player sees.
+		local editor = window.editor
+		setText(sim, window, "/cast Arc", true)
+		sim:input(function()
+			editor:RefreshCompletions()
+		end)
+		check(editor.popup:IsShown(), "completion did not open for /cast Arc")
+		check(editor.edit:GetScript("OnEnterPressed")(editor.edit), "Enter did not insert the completion")
+		local saved = textOf(window)
+		check(saved:find("^/cast Arcane Shot"), "the completion is not the spell the player typed: " .. saved)
+		window.editor.onEdited()
+		sim:click(window.saveButton)
+		sim:advance(0.1)
+		equal(select(3, sim.G.GetMacroInfo(121)), saved, "Save did not write what the editor shows")
+
+		-- History keeps what Save replaced, and Restore puts it back.
+		sim:click(window.historyButton)
+		sim:advance(0.1)
+		check(window.history:IsShown(), "History did not open")
+		local entry = historyEntry(window, "Line 1 changed")
+		check(entry, "History does not keep the text Save replaced")
+		sim:click(entry)
+		sim:advance(0.1)
+		sim:click(window.history.restoreButton)
+		sim:advance(0.1)
+		equal(select(3, sim.G.GetMacroInfo(121)), original, "Restore did not write the earlier text")
+		equal(textOf(window), original, "the editor did not follow the restored text")
+		sim:click(window.history.CloseButton)
+		sim:advance(0.1)
+
+		-- Import takes pasted text and makes a new macro.
+		local before = select(2, sim.G.GetNumMacros())
+		sim:click(window.importButton)
+		sim:advance(0.1)
+		paste(sim, window.importPanel, "/cast Wing Clip")
+		sim:click(window.importPanel.importButton)
+		sim:advance(0.2)
+		equal(select(2, sim.G.GetNumMacros()), before + 1, "Import did not create a macro")
+		equal(
+			select(3, sim.G.GetMacroInfo(sim.G.GetMacroIndexByName("New macro"))),
+			"/cast Wing Clip",
+			"Import did not keep the pasted text"
+		)
+		sim:gamepadNavigate()
+		sim:expectNoErrors(ADDON)
+		sim:expectNoGamepadTaint(ADDON)
+	end)
+end
