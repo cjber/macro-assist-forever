@@ -112,10 +112,11 @@ scene({
 	equal(ns.Shorten("/say Hola").text, "/s Hola", "English shortening keeps the active alias")
 end)
 
--- Synthetic, contiguous single-alias registration: a client that registers only SAY1=/decir and no other SAY word.
+-- Synthetic registration with a hole: the client reads SAY1=/decir and stops before SAY3.
 -- This is a synthetic case, not a shipped locale; it proves the producer never falls back to a generated word.
 scene({
 	SLASH_SAY1 = "/decir",
+	SLASH_SAY3 = "/say",
 }, function(ns)
 	yes(diagnostic(ns, "/say Hola", "unknown-command") ~= nil, "synthetic single alias does not leave /say known")
 	equal(find(ns.Complete("/", 2, {}).items, "insert", "/say"), nil, "cross-locale /say is not offered")

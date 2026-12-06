@@ -62,16 +62,14 @@ end
 local active = false
 local activeWords = {}
 for _, command in ipairs(ns.Commands) do
-	if command.keys and #command.keys > 0 then
-		local words = {}
-		for _, prefix in ipairs(command.keys) do
-			for _, word in ipairs(ActiveWords(prefix)) do
-				words[#words + 1] = word
-			end
+	local words = {}
+	for _, prefix in ipairs(command.keys) do
+		for _, word in ipairs(ActiveWords(prefix)) do
+			words[#words + 1] = word
 		end
-		activeWords[command] = words
-		active = #words > 0 or active
 	end
+	activeWords[command] = words
+	active = #words > 0 or active
 end
 
 if not active then
@@ -94,26 +92,16 @@ table.sort(order, function(left, right)
 	return left.kind < right.kind
 end)
 
-local used = {}
-for _, command in ipairs(order) do
-	if command.keys and #command.keys > 0 then
-		local aliases = {}
-		for _, alias in ipairs(Ordered(command, activeWords[command] or {})) do
-			if not used[alias] then
-				aliases[#aliases + 1] = alias
-				used[alias] = true
-			end
-		end
-		command.aliases = aliases
-	end
-end
-
 ---@type table<string, MacroAssistCommand>
-ns.CommandAliases = {}
-for _, command in ipairs(ns.Commands) do
-	for _, alias in ipairs(command.aliases) do
-		if ns.CommandAliases[alias] == nil then
-			ns.CommandAliases[alias] = command
+local aliasesByWord = {}
+for _, command in ipairs(order) do
+	local aliases = {}
+	for _, alias in ipairs(Ordered(command, activeWords[command])) do
+		if not aliasesByWord[alias] then
+			aliases[#aliases + 1] = alias
+			aliasesByWord[alias] = command
 		end
 	end
+	command.aliases = aliases
 end
+ns.CommandAliases = aliasesByWord

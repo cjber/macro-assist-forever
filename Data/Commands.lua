@@ -10,7 +10,7 @@ end
 ---A slash command the client knows.
 ---@class MacroAssistCommand
 ---@field name string the canonical text without the leading slash
----@field keys string[]? the client's SLASH_<KEY> and EMOTE<id>_CMD global prefixes
+---@field keys string[] the client's SLASH_<KEY> and EMOTE<id>_CMD global prefixes
 ---@field aliases string[] every usable text without the slash, canonical first
 ---@field kind "secure"|"command"|"chat"|"emote"
 ---@field category string the client's slash-command category, or CHAT/EMOTE

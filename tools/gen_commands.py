@@ -444,7 +444,7 @@ def render(entries: list[dict]) -> str:
         "---A slash command the client knows.",
         "---@class MacroAssistCommand",
         "---@field name string the canonical text without the leading slash",
-        "---@field keys string[]? the client's SLASH_<KEY> and EMOTE<id>_CMD global prefixes",
+        "---@field keys string[] the client's SLASH_<KEY> and EMOTE<id>_CMD global prefixes",
         "---@field aliases string[] every usable text without the slash, canonical first",
         '---@field kind "secure"|"command"|"chat"|"emote"',
         "---@field category string the client's slash-command category, or CHAT/EMOTE",
@@ -459,8 +459,7 @@ def render(entries: list[dict]) -> str:
     for entry in entries:
         lines.append("\t{")
         lines.append(f"\t\tname = {lua_string(entry['name'])},")
-        if entry.get("keys"):
-            lines.append(f"\t\tkeys = {lua_list(entry['keys'])},")
+        lines.append(f"\t\tkeys = {lua_list(entry['keys'])},")
         lines.append(f"\t\taliases = {lua_list(entry['aliases'])},")
         lines.append(f"\t\tkind = {lua_string(entry['kind'])},")
         lines.append(f"\t\tcategory = {lua_string(entry['category'])},")
