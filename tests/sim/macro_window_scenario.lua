@@ -991,6 +991,59 @@ scenario("the caret is one measured line, follows the cursor and shows only whil
 	sim:advance(0.2)
 end)
 
+scenario("the editor wraps the reported macro through the client's measured span", function(sim)
+	world.install(sim)
+	local first = "/cast [mod:shift,stance:1]Overpower;[mod:shift,stance:2]Revenge;Heroic "
+	local macro = "#showtooltip\n" .. first .. "Strike"
+	local measuredWrap = false
+	-- Model the reported wrap at "Strike". A span with equal byte offsets returns no rectangles.
+	sim.widgets.methods.FontString.CalculateScreenAreaFromCharacterSpan = function(font, left, right)
+		if right <= left then
+			return nil
+		end
+		local height = font:GetLineHeight()
+		local wrapped = font:GetText():sub(1, #first) == first and left > #first
+		measuredWrap = measuredWrap or wrapped
+		return { { left = 0, bottom = wrapped and -height or 0, width = 1, height = height } }
+	end
+	sim:login()
+	local window = open(sim)
+	characterTab(sim, window)
+	setText(sim, window, macro, false)
+
+	local editor = window.editor
+	check(measuredWrap, "the editor did not read a nonempty span on the second wrapped row")
+	equal(#editor.rows, 3, "rows including #showtooltip")
+	equal(editor.rows[2].text, first, "first wrapped row")
+	equal(editor.rows[3].text, "Strike", "second wrapped row")
+	check(editor.lineFonts[3]:IsShown(), "the second wrapped row is not drawn")
+
+	local row = editor.rows[3]
+	local target = row.from + 2
+	local offset = editor.textMeasure.width("Str")
+	sim:input(function()
+		editor:Focus()
+		reportCursor(editor, target)
+	end)
+	sim:advance(0.05)
+	equal(editor.cursorRow, 3, "caret row")
+
+	sim:input(function()
+		local scale = editor.edit:GetEffectiveScale()
+		sim.mouseX = (editor.edit:GetLeft() + offset) * scale
+		sim.mouseY = (editor.edit:GetTop() - row.y - editor.lineHeight / 2) * scale
+		editor.edit:GetScript("OnMouseDown")(editor.edit, "LeftButton")
+		reportCursor(editor, 0)
+		editor.edit:GetScript("OnMouseUp")(editor.edit, "LeftButton")
+	end)
+	equal(editor.edit:GetCursorPosition(), target, "click in the second wrapped row")
+	sim:input(function()
+		editor.edit:Insert("Z")
+	end)
+	sim:advance(0.05)
+	equal(textOf(window), "#showtooltip\n" .. first .. "StrZike", "typing in the second wrapped row")
+end)
+
 scenario("a 255-character macro fits the code surface without scrolling", function(sim)
 	local window = openNamed(sim)
 	characterTab(sim, window)
