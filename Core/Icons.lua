@@ -77,11 +77,9 @@ local SLOTS = {
 -- Commands whose comma-separated arguments name the spells and items a macro acts on, the same set the summary uses.
 local ACTION_COMMANDS = {
 	cast = true,
-	spell = true,
 	use = true,
 	castsequence = true,
 	castrandom = true,
-	userandom = true,
 	usetoy = true,
 }
 
@@ -171,7 +169,8 @@ function Icons.Actions(body, resolve)
 		return out
 	end
 	for _, line in ipairs(ns.Parser.Parse(body).lines) do
-		if line.kind == "command" and line.command and ACTION_COMMANDS[line.command.nameLower] then
+		local command = line.command and ns.CommandAliases[line.command.nameLower]
+		if line.kind == "command" and command and ACTION_COMMANDS[command.name] then
 			for _, clause in ipairs(line.clauses) do
 				if clause.args then
 					for _, item in ipairs(clause.args.items) do

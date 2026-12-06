@@ -18,6 +18,7 @@ end
 load("Locales/enUS.lua")
 load("Core/Lexer.lua")
 load("Core/Parser.lua")
+load("Data/Commands.lua")
 load("Core/Icons.lua")
 local Icons = ns.Icons
 

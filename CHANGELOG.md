@@ -8,6 +8,7 @@ All notable changes to Macro Assist Forever are documented here. The format is b
 ### Fixed
 
 - **A long wrapped line keeps its real rows.** The editor now measures each character's whole width, so an oversized `/cast` line wraps where the game wraps it instead of drawing as one row, and the caret, typing and clicks stay on the text. Thanks to briped for the report and retests.
+- Macro Assist recognises your client's slash commands, such as `/decir` in Spanish, when checking, completing and shortening macros.
 
 ## [0.8.28] - 2026-12-05
 

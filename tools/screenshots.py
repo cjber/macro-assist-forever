@@ -533,6 +533,7 @@ local ns = {{}}
 for _, file in ipairs({{
     "Locales/enUS.lua",
     "Data/Commands.lua",
+    "Core/ClientCommands.lua",
     "Data/Conditions.lua",
     "Data/Recipes.lua",
     "Core/Lexer.lua",

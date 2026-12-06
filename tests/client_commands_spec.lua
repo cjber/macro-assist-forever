@@ -40,6 +40,8 @@ local function scene(globals, run)
 	load("Core/Check.lua")
 	load("Core/Complete.lua")
 	load("Core/Shorten.lua")
+	load("Core/Icons.lua")
+	load("Core/Explain.lua")
 	run(ns)
 	for name in pairs(globals) do
 		_G[name] = saved[name]
@@ -65,6 +67,12 @@ scene({
 	SLASH_SAY3 = "/s",
 	SLASH_SAY4 = "/decir",
 	EMOTE1_CMD1 = "/vale",
+	SLASH_CAST1 = "/lanzar",
+	SLASH_CAST2 = "/hechizo",
+	SLASH_CAST3 = "/cast",
+	SLASH_CAST4 = "/spell",
+	SLASH_PET_ATTACK1 = "/petattack",
+	SLASH_PET_ATTACK2 = "/mascataque",
 }, function(ns)
 	local say = ns.CommandAliases.say
 	equal(say.kind, "chat", "the resolved command keeps its kind")
@@ -80,6 +88,14 @@ scene({
 	yes(find(ns.Complete("/val", 5, {}).items, "insert", "/vale") ~= nil, "completion offers the Spanish emote")
 	equal(find(ns.Complete("/ag", 4, {}).items, "insert", "/agree"), nil, "the English emote is not offered")
 	equal(ns.Shorten("/agree").text, "/agree", "shortening does not insert an inactive English emote")
+	local action = "/lanzar [@player] Fireball"
+	local icons = ns.Icons.Actions(action, function(name)
+		return { icon = name }
+	end)
+	equal(icons[1] and icons[1].icon, "Fireball", "a localized cast supplies its action icon")
+	local cases = ns.ExplainCases(action)
+	equal(cases[1] and cases[1].text, ns.ExplainCases("/cast [@player] Fireball")[1].text, "localized cast explanation")
+	equal(ns.Explain("/mascataque"), ns.Explain("/petattack"), "localized pet attack summary")
 end)
 
 -- The English client registers /say and /agree. No Spanish word reaches the checker, completion or shortening.
@@ -105,6 +121,18 @@ scene({
 	equal(find(ns.Complete("/", 2, {}).items, "insert", "/say"), nil, "cross-locale /say is not offered")
 	equal(find(ns.Complete("/", 2, {}).items, "insert", "/s"), nil, "cross-locale /s is not offered")
 	equal(ns.Shorten("/decir Hola").text, "/decir Hola", "shortening keeps the only active alias")
+end)
+
+-- Pinned frFR alias with a multibyte character. Completing mid-word replaces the whole existing command.
+scene({
+	SLASH_EQUIP1 = "/equip",
+	SLASH_EQUIP2 = "/eq",
+	SLASH_EQUIP3 = "/équiper",
+	SLASH_EQUIP4 = "/eq",
+}, function(ns)
+	local completion = ns.Complete("/équx Sword", 5, {})
+	yes(find(completion.items, "insert", "/équiper") ~= nil, "completion accepts an accented command prefix")
+	equal(completion.to, 6, "completion replaces the accented command through its end")
 end)
 
 print(("%d checks passed"):format(checks))

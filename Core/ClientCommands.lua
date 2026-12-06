@@ -78,9 +78,8 @@ if not active then
 	return
 end
 
--- The generator gives secure and plain commands alias ownership before chat types, then emotes. Keep that order so an
--- active alias owned by two entries resolves the way the rest of the table already does.
-local precedence = { secure = 0, command = 0, chat = 1, emote = 2 }
+-- ChatFrameEditBoxBaseMixin:ParseText checks secure commands, chat types, slash commands and then emotes.
+local precedence = { secure = 0, chat = 1, command = 2, emote = 3 }
 local order = {}
 for _, command in ipairs(ns.Commands) do
 	order[#order + 1] = command
