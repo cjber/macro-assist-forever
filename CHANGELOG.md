@@ -3,6 +3,12 @@
 All notable changes to Macro Assist Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [0.8.30] - 2026-12-08
+
+### Fixed
+
+- Long macro lines wrap again in the editor instead of ending in an ellipsis. Thanks to kaanvict for the report.
+
 ## [0.8.29] - 2026-12-06
 
 ### Fixed
