@@ -2160,9 +2160,15 @@ function Window:OnHide()
 	frame.editor:ClearFocus()
 	frame.editor:HideCompletion()
 	HideButtonTooltip(frame.CloseButton)
+	HideButtonTooltip(frame.header and frame.header.iconButton)
 	HideButtonTooltip(frame.saveButton)
 	HideButtonTooltip(frame.cancelButton)
 	HideButtonTooltip(frame.deleteButton)
+	if frame.Tabs then
+		for _, tab in ipairs(frame.Tabs) do
+			HideButtonTooltip(tab)
+		end
+	end
 	if MacroFrame and MacroFrame.CloseButton then
 		HideButtonTooltip(MacroFrame.CloseButton)
 	end
