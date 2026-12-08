@@ -79,6 +79,7 @@ local function Attach()
 			end
 			frame:SetAlpha(1)
 		end)
+		ns.MacroWindow.HookCloseTooltip(MacroFrame.CloseButton)
 	end
 	if MacroFrame:IsShown() then
 		Cover(MacroFrame)
