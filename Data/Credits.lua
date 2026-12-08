@@ -17,6 +17,7 @@ ns.Credits = {
 			name = "briped",
 			what = "Reported the editor caret drifting on wrapped lines and problem tooltips that followed the mouse",
 		},
+		{ name = "kaanvict", what = "Reported long macro lines cut off with an ellipsis" },
 	},
 	inspired = {},
 }

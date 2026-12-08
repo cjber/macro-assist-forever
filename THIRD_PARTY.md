@@ -25,6 +25,7 @@
 | carlramrod | Closing macros keeps controller input, and opening them keeps Edit Mode working | Discord; #306, #328 |
 | lansman | Visible separators between macro details on the Russian client | GitHub; #335 |
 | briped | Reported the editor caret drifting on wrapped lines and problem tooltips that followed the mouse | GitHub; #348 |
+| kaanvict | Reported long macro lines cut off with an ellipsis | GitHub; #372 |
 
 ## Inspired by
 
