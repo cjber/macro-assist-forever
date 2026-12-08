@@ -746,17 +746,22 @@ function Editor.Create(parent, statusParent)
 
 	-- The hidden measuring copy of the EditBox's text: same font object, spacing, width and word wrap. Width
 	-- measurements switch its wrap off for one call so a long run reports its whole width. The span API reads the
-	-- client's own wrap row by row, which is the only wrap that matches the EditBox's caret and typing. Non-space
-	-- wrap lets a token wider than a row break at the edge, as the EditBox breaks it. `probe` supplies the font's
-	-- line height and spacing, which MeasurePitch corrects to the client's own row pitch.
+	-- client's own wrap row by row, which is the only wrap that matches the EditBox's caret and typing, and it
+	-- reports nothing for a FontString with no screen position, so both hidden strings are placed on the text area.
+	-- Non-space wrap lets a token wider than a row break at the edge, as the EditBox breaks it. `probe` supplies the
+	-- font's line height and spacing, which MeasurePitch corrects to the client's own row pitch.
 	self.measure = self.textArea:CreateFontString(nil, "ARTWORK", "MacroAssistMono")
 	self.measure:SetJustifyH("LEFT")
+	self.measure:SetJustifyV("TOP")
 	self.measure:SetSpacing(LINE_SPACING)
 	self.measure:SetWordWrap(true)
 	self.measure:SetAlpha(0)
+	self.measure:SetPoint("TOPLEFT", self.textArea, "TOPLEFT", TEXT_INSET_LEFT, -TEXT_INSET_TOP)
 	self.probe = self.textArea:CreateFontString(nil, "ARTWORK", "MacroAssistMono")
+	self.probe:SetJustifyV("TOP")
 	self.probe:SetSpacing(LINE_SPACING)
 	self.probe:SetAlpha(0)
+	self.probe:SetPoint("TOPLEFT", self.textArea, "TOPLEFT", TEXT_INSET_LEFT, -TEXT_INSET_TOP)
 	self.textMeasure = {
 		width = function(value)
 			-- A row prefix is one line by construction; measuring it with wrap off reports the whole run instead
