@@ -265,16 +265,6 @@ local function clientFont()
 	function font:SetWordWrap(on)
 		self.wordWrap = not not on
 	end
-	function font.GetEffectiveScale()
-		return 1
-	end
-	function font:GetStringWidth()
-		local widest = 0
-		for line in (self.text .. "\n"):gmatch("(.-)\n") do
-			widest = math.max(widest, #line)
-		end
-		return widest * CLIENT_ADVANCE
-	end
 	function font:CalculateScreenAreaFromCharacterSpan(left, right)
 		if right <= left then
 			return nil
@@ -336,10 +326,16 @@ equal(
 	"#348: the pre-wrap click on Overpower is unchanged"
 )
 
--- The client's own pitch is 18.8, not the 19 that font size plus spacing gives, so its third row reports row 3.
-equal(math.abs(ns.Editor.MeasurePitch(clientWrap, 19) - CLIENT_PITCH) < 0.001, true, "#348: the pitch is the client's")
-equal(ns.Editor.RowAtY(measuredRows, CLIENT_PITCH, -2 * CLIENT_PITCH), 3, "#348: the client's third row")
-equal(ns.Editor.RowAtY(measuredRows, CLIENT_PITCH, 0), 1, "#348: the client's first row")
+-- The client advances its caret 18.8 a row where font size plus spacing gives 19. The pitch is taken from the
+-- caret itself: its third row at y -37.6 reports 18.8, and the rounded row lookup reports that third row as row 3
+-- even against the 19 estimate, where the old floor reported row 2.
+local learnedPitch = ns.Editor.CaretPitch(3, -2 * CLIENT_PITCH, 19)
+equal(learnedPitch ~= nil and math.abs(learnedPitch - CLIENT_PITCH) < 0.001, true, "#348: the caret pitch is 18.8")
+equal(ns.Editor.CaretPitch(1, 0, 19), nil, "#348: the first row says nothing about the pitch")
+equal(ns.Editor.CaretPitch(2, -200, 19), nil, "#348: a y far from one row advance is ignored")
+equal(ns.Editor.RowAtY(measuredRows, 19, -2 * CLIENT_PITCH), 3, "#348: the third row against the 19 estimate")
+equal(ns.Editor.RowAtY(measuredRows, CLIENT_PITCH, -2 * CLIENT_PITCH), 3, "#348: the third row at the caret pitch")
+equal(ns.Editor.RowAtY(measuredRows, CLIENT_PITCH, 0), 1, "#348: the first row")
 
 -- #372: the four-clause macro stays fully visible when the client provides no wrap measurement. A span API that
 -- answers nothing drops out of the layout, and every word-layout row fits.

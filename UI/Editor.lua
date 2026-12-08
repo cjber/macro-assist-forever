@@ -119,7 +119,6 @@ end
 ---@field overlay Frame
 ---@field edit EditBox
 ---@field measure FontString
----@field probe FontString
 ---@field textMeasure MacroAssistTextMeasure
 ---@field highlight Texture
 ---@field caret MacroAssistCaret
@@ -156,6 +155,7 @@ end
 ---@field resolvingClick boolean?
 ---@field lineHeight number
 ---@field fontHeight number
+---@field learnedPitch number? the EditBox's own row advance, from its caret rows
 ---@field wrapWidth number
 ---@field setting boolean
 ---@field inCombat boolean
@@ -234,62 +234,6 @@ function Editor.MeasureRowStarts(measure, line, width, rowHeight)
 		return nil
 	end
 	return starts
-end
-
--- How many edit units one client span unit covers. The span rects are screen coordinates, so a one-glyph rect is
--- the glyph's advance times the frame's effective scale; at scale 1 the two agree and either reading is the same.
----@param probe FontString
----@param area uiBoundsRect?
----@return number units
-local function SpanUnits(probe, area)
-	local spanWidth = area and area.width
-	local localWidth = probe:GetStringWidth()
-	local scale = probe:GetEffectiveScale()
-	if
-		type(spanWidth) ~= "number"
-		or type(localWidth) ~= "number"
-		or localWidth <= 0
-		or type(scale) ~= "number"
-		or scale <= 0
-	then
-		return 1
-	end
-	local ratio = spanWidth / localWidth
-	if math.abs(ratio - scale) < math.abs(ratio - 1) then
-		return scale
-	end
-	return 1
-end
-
--- The pitch of one editor row as the client lays its text out. The font object's GetLineHeight reports the
--- requested font size (14) rather than the client's line advance, so size plus spacing is a constant that drifts
--- from the client's own rows (18.8 at this font on a live client). The gap between the two lines of a two-line
--- probe is the client's pitch itself, taken at the same font and spacing as the edit box.
----@param probe FontString
----@param fallback number
----@return number pitch
-function Editor.MeasurePitch(probe, fallback)
-	if type(probe.CalculateScreenAreaFromCharacterSpan) ~= "function" then
-		return fallback
-	end
-	probe:SetWordWrap(false)
-	probe:SetText("M\nM")
-	local first = probe:CalculateScreenAreaFromCharacterSpan(1, 2)
-	local second = probe:CalculateScreenAreaFromCharacterSpan(3, 4)
-	local top = first and first[1]
-	local bottom = second and second[1]
-	local units = SpanUnits(probe, top)
-	probe:SetText("")
-	local topY = top and top.bottom
-	local bottomY = bottom and bottom.bottom
-	if type(topY) ~= "number" or type(bottomY) ~= "number" then
-		return fallback
-	end
-	local pitch = math.abs(topY - bottomY) / units
-	if pitch <= 0 then
-		return fallback
-	end
-	return pitch
 end
 
 -- Trim a FontString's text to a width with an ellipsis, as the popup's help column needs when a condition
@@ -747,9 +691,8 @@ function Editor.Create(parent, statusParent)
 	-- The hidden measuring copy of the EditBox's text: same font object, spacing, width and word wrap. Width
 	-- measurements switch its wrap off for one call so a long run reports its whole width. The span API reads the
 	-- client's own wrap row by row, which is the only wrap that matches the EditBox's caret and typing, and it
-	-- reports nothing for a FontString with no screen position, so both hidden strings are placed on the text area.
-	-- Non-space wrap lets a token wider than a row break at the edge, as the EditBox breaks it. `probe` supplies the
-	-- font's line height and spacing, which MeasurePitch corrects to the client's own row pitch.
+	-- reports nothing for a FontString with no screen position, so the measure is placed on the text area.
+	-- Non-space wrap lets a token wider than a row break at the edge, as the EditBox breaks it.
 	self.measure = self.textArea:CreateFontString(nil, "ARTWORK", "MacroAssistMono")
 	self.measure:SetJustifyH("LEFT")
 	self.measure:SetJustifyV("TOP")
@@ -757,11 +700,6 @@ function Editor.Create(parent, statusParent)
 	self.measure:SetWordWrap(true)
 	self.measure:SetAlpha(0)
 	self.measure:SetPoint("TOPLEFT", self.textArea, "TOPLEFT", TEXT_INSET_LEFT, -TEXT_INSET_TOP)
-	self.probe = self.textArea:CreateFontString(nil, "ARTWORK", "MacroAssistMono")
-	self.probe:SetJustifyV("TOP")
-	self.probe:SetSpacing(LINE_SPACING)
-	self.probe:SetAlpha(0)
-	self.probe:SetPoint("TOPLEFT", self.textArea, "TOPLEFT", TEXT_INSET_LEFT, -TEXT_INSET_TOP)
 	self.textMeasure = {
 		width = function(value)
 			-- A row prefix is one line by construction; measuring it with wrap off reports the whole run instead
@@ -1192,19 +1130,63 @@ function Editor:PointerRow(y)
 	return math.floor((top - y) / self.lineHeight) + 1
 end
 
--- One line's pitch from the client. The font object's GetLineHeight is the requested font size, not the client's
--- row advance, so size plus spacing only seeds the fallback; MeasurePitch reads the advance the client actually
--- lays its rows out at. The overlay, gutter, caret, highlight, squiggles and popup read this.
+-- One line's pitch. The font object's GetLineHeight plus the spacing SetSpacing adds is the closest the font API
+-- gets (19 at this font), and it seeds the layout until the EditBox reports where it put its own caret, which is
+-- the pitch the caret, highlight and click rows must match: the live client advances 18.8. The overlay, gutter,
+-- caret, highlight, squiggles and popup read this.
 function Editor:UpdateLineHeight()
-	local height = self.probe:GetLineHeight()
-	local spacing = self.probe:GetSpacing()
+	local height = self.measure:GetLineHeight()
+	local spacing = self.measure:GetSpacing()
 	local fallback = LINE_HEIGHT
 	if type(height) == "number" and height > 0 then
 		self.fontHeight = height
 		fallback = height + (type(spacing) == "number" and spacing or 0)
 	end
-	self.lineHeight = Editor.MeasurePitch(self.probe, fallback)
+	self.lineHeight = self.learnedPitch or fallback
 	self.caret:SetHeight(self.lineHeight)
+end
+
+-- The row pitch one caret rect reports: `row` is the row the caret's cursor position sits on and `y` the offset
+-- the EditBox gave for it, so the first row above it is one pitch per row away. Returns nil for the first row,
+-- which says nothing, and for a y too far from the font's own pitch to be a row advance.
+---@param row integer?
+---@param y number?
+---@param reference number
+---@return number? pitch
+function Editor.CaretPitch(row, y, reference)
+	if not row or row < 2 or type(y) ~= "number" or y >= 0 then
+		return nil
+	end
+	if type(reference) ~= "number" or reference <= 0 then
+		return nil
+	end
+	local pitch = -y / (row - 1)
+	if pitch < reference * 0.8 or pitch > reference * 1.2 then
+		return nil
+	end
+	return pitch
+end
+
+-- Takes the exact row pitch from the first caret rect on a row below the first, and lays the rows out again on
+-- it. The font API cannot give it: a FontString lays its own lines out at a slightly different advance (19.2) than
+-- the EditBox cares at (18.8). The row height learnt from the caret is the pitch the player's eye and the click
+-- both use.
+---@param row integer?
+---@param y number?
+---@return boolean changed
+function Editor:LearnPitch(row, y)
+	if self.learnedPitch then
+		return false
+	end
+	local pitch = Editor.CaretPitch(row, y, self.lineHeight)
+	if not pitch or math.abs(pitch - self.lineHeight) < 0.01 then
+		return false
+	end
+	self.learnedPitch = pitch
+	self.lineHeight = pitch
+	self.caret:SetHeight(pitch)
+	self:RefreshAll()
+	return true
 end
 
 function Editor:UpdateMetrics()
@@ -1226,6 +1208,11 @@ function Editor:OnCursorChanged(x, y, width, height)
 		self.cursorWidth = type(width) == "number" and width or 0
 		self.cursorHeight = type(height) == "number" and height > 0 and height or self.lineHeight
 		self.cursorRow = Editor.RowAtY(self.rows, self.lineHeight, y)
+		-- The first caret rect below the first row replaces the font's estimate with the pitch the EditBox actually
+		-- advances by, so the rows and this cursor rect agree from here on.
+		if self:LearnPitch(self.cursorRow, y) then
+			self.cursorRow = Editor.RowAtY(self.rows, self.lineHeight, y)
+		end
 		row = self.cursorRow
 	end
 	self:UpdateHighlight()
