@@ -7,10 +7,9 @@ end
 -- The macro editor: a real multi-line EditBox draws the caret and takes typing, while every visible string is an
 -- overlay FontString built from ns.Highlight. The EditBox's own text is transparent, so colour codes never count
 -- against its 255 letters. The caret, current-line highlight, gutter numbers, squiggles and popup all use the
--- EditBox's own cursor rect for the caret and the row starts the client reports for its hidden measure FontString,
--- never an average glyph advance or a fixed column count. Reading the client's wrap is what keeps our rows on the
--- same break as the EditBox's caret and typing. Each measured row is drawn by its own FontString so a line wider than
--- the editor never depends on a second, differently shaped wrap.
+-- EditBox's own cursor rect for the caret and a hidden FontString measured at the EditBox's width for every other
+-- row, never an average glyph advance or a fixed column count. Each measured row is drawn by its own FontString so a
+-- line wider than the editor never depends on a second, differently shaped wrap.
 
 local L = ns.L
 
@@ -86,7 +85,7 @@ local function Replace(text, from, to, insert)
 	return text:sub(1, from - 1) .. insert .. text:sub(to + 1)
 end
 
--- One visual row: a logical line, or one of the rows the client wrapped it into. `from` and `to` are absolute byte
+-- One visual row: a logical line, or one of its client word-wrapped pieces. `from` and `to` are absolute byte
 -- offsets in the whole macro; `to` is exclusive, so an empty row has from == to. `y` is the row's top inside the
 -- text area, already multiplied by the measured line height.
 ---@class MacroAssistEditorRow
@@ -99,7 +98,6 @@ end
 
 ---@class MacroAssistTextMeasure
 ---@field width fun(text: string): number
----@field rowStarts? fun(line: string, width: number): integer[] the client's 1-based row start byte for one line
 
 -- A click that is waiting for the EditBox to report where it put the cursor. `row` is the visual row under the
 -- pointer when the button went down, `upRow` the row on release, and `x` the pointer's offset from the edit's left
@@ -186,40 +184,6 @@ local function Boundaries(text)
 		out[#out + 1] = index
 	end
 	return out
-end
-
--- The byte index (1-based) where each visual row of one logical line starts, as the client's own wrap placed them.
--- The hidden measure is given the line at the edit's width with word wrap on, and each character's reported rect
--- says which visual row it landed on. The span API takes a half-open byte range, as Blizzard's own
--- ScrollingMessageFrame passes 1, #text + 1 for a whole line, so each character is asked for as bounds[index] to
--- bounds[index + 1]. A character without a rect, such as a space a wrap consumed, stays on the row it followed.
--- Reading the client's wrap is the only way to match it: a condition list can break after a semicolon, which no
--- width search over the text can infer.
----@param measure FontString
----@param line string
----@param width number
----@return integer[] starts
-function Editor.MeasureRowStarts(measure, line, width)
-	local starts = { 1 }
-	local bounds = Boundaries(line)
-	local previous
-	measure:SetWidth(width)
-	measure:SetWordWrap(true)
-	measure:SetText(line)
-	for index = 1, #bounds - 1 do
-		local byte = bounds[index]
-		local areas = measure:CalculateScreenAreaFromCharacterSpan(byte, bounds[index + 1])
-		local area = areas and areas[1]
-		local bottom = area and area.bottom
-		if type(bottom) == "number" then
-			if previous and previous - bottom > 0.5 then
-				starts[#starts + 1] = byte
-			end
-			previous = bottom
-		end
-	end
-	measure:SetText("")
-	return starts
 end
 
 -- Trim a FontString's text to a width with an ellipsis, as the popup's help column needs when a condition description
@@ -322,20 +286,14 @@ local function BreakRow(line, from, wordStart, wordEnd, width, measure)
 	return finish, finish + 1
 end
 
--- Every visual row of the macro, in drawing order. Two layouts feed it, and which one runs depends on the measure:
---
--- The editor passes a measure with `rowStarts`, which reads the client's own wrap for each logical line. The EditBox
--- draws the caret, places typing and reports the cursor row from that same wrap, so the rows must be the client's,
--- not a guess at its break rules: a condition list can break after a semicolon, and any width search over the text
--- would drift from the caret somewhere.
---
--- A caller with no EditBox to match, such as the Recipes preview, passes no `rowStarts` and gets the greedy word
--- layout: a row takes as many whole words as fit at the measured width; the spaces after its last word stay on that
--- row and the next row starts with a word. When the next word does not fit the current row, it moves whole only if it
--- fits on a fresh row by itself; a word too wide for a fresh row is broken on the current row at the longest
--- measured prefix, and the rest continues on following rows. `indent` narrows every wrapped row after a logical
--- line's first, so a hanging indent leaves the first column for real line starts only. Rows are computed on text or
--- width changes only.
+-- Every visual row of the macro, in drawing order. A row takes as many whole words as fit at the measured width;
+-- the spaces after its last word stay on that row and the next row starts with a word, which is the client's
+-- word-wrap shape. When the next word does not fit the current row, it moves whole only if it fits on a fresh row by
+-- itself; a word too wide for a fresh row is broken on the current row at the longest measured prefix, filling that
+-- row as the client does, and the rest continues on following rows. `indent` narrows every wrapped row after a
+-- logical line's first, so a hanging indent leaves the first column for real line starts only. The alternative,
+-- GetNumLines on a prefix, sees a truncated word as a complete one and can split a word that the full line would
+-- have moved whole, so the width search is used. Rows are computed on text or width changes only.
 ---@param text string
 ---@param width number
 ---@param lineHeight number
@@ -347,7 +305,6 @@ function Editor.LayoutRows(text, width, lineHeight, measure, indent)
 	local rows = {}
 	local y = 0
 	local hanging = indent or 0
-	local rowStarts = measure.rowStarts
 	for lineIndex, line in ipairs(parsed.lines) do
 		local length = #line.text
 		if length == 0 then
@@ -360,20 +317,6 @@ function Editor.LayoutRows(text, width, lineHeight, measure, indent)
 				y = y,
 			}
 			y = y + lineHeight
-		elseif rowStarts then
-			local starts = rowStarts(line.text, width)
-			for rowIndex, start in ipairs(starts) do
-				local nextStart = starts[rowIndex + 1] or (length + 1)
-				rows[#rows + 1] = {
-					line = lineIndex,
-					row = rowIndex - 1,
-					from = line.from + start - 1,
-					to = line.from + nextStart - 1,
-					text = line.text:sub(start, nextStart - 1),
-					y = y,
-				}
-				y = y + lineHeight
-			end
 		else
 			local start = 1
 			local rowIndex = 0
@@ -613,10 +556,8 @@ function Editor.Create(parent, statusParent)
 	off:SetOrder(2)
 
 	-- The hidden measuring copy of the EditBox's text: same font object, spacing, width and word wrap. Width
-	-- measurements switch its wrap off for one call so a long run reports its whole width. `rowStarts` gives it one
-	-- line at the edit's width and reads back the client's own wrap, which is the only wrap that matches the
-	-- EditBox's caret and typing. Non-space wrap lets a token wider than a row break at the edge, as the EditBox
-	-- breaks it. `probe` supplies the font's line height and spacing, which set the pitch.
+	-- measurements switch its wrap off for one call so a long run reports its whole width. `probe` supplies the
+	-- font's line height and spacing, which set the pitch.
 	self.measure = self.textArea:CreateFontString(nil, "ARTWORK", "MacroAssistMono")
 	self.measure:SetJustifyH("LEFT")
 	self.measure:SetSpacing(LINE_SPACING)
@@ -637,16 +578,6 @@ function Editor.Create(parent, statusParent)
 			return type(width) == "number" and width or 0
 		end,
 	}
-	-- The bundled simulator (tools/forever_sim) and the screenshot renderer use FontString stand-ins without these
-	-- methods, so they draw the word layout; the game client has both, so its editor rows come from its wrap.
-	if type(self.measure.SetNonSpaceWrap) == "function" then
-		self.measure:SetNonSpaceWrap(true)
-	end
-	if type(self.measure.CalculateScreenAreaFromCharacterSpan) == "function" then
-		self.textMeasure.rowStarts = function(line, width)
-			return Editor.MeasureRowStarts(self.measure, line, width)
-		end
-	end
 	self.lineHeight = LINE_HEIGHT
 	self:UpdateMetrics()
 
@@ -1158,6 +1089,7 @@ function Editor:RefreshAll()
 	end
 	self:UpdateMetrics()
 	self.wrapWidth = math.max(1, self.textArea:GetWidth() - TEXT_INSET_LEFT - TEXT_INSET_RIGHT)
+	self.measure:SetWidth(self.wrapWidth)
 	local text = self:GetText()
 	local parsed = ns.Parser.Parse(text)
 	self.parsed = parsed
@@ -1189,7 +1121,7 @@ function Editor:LayoutLines(parsed)
 			font = self.overlay:CreateFontString(nil, "ARTWORK", "MacroAssistMono")
 			font:SetJustifyH("LEFT")
 			font:SetSpacing(LINE_SPACING)
-			-- The layout already chose this row's text, so the FontString must not wrap it again.
+			-- The layout already wrapped this row at the measured words, so the FontString must not wrap it again.
 			font:SetWordWrap(false)
 			self.lineFonts[used] = font
 		end
