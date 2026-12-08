@@ -1520,12 +1520,42 @@ scenario("Save, Cancel, New, Rename and Delete", function(sim)
 	check(textOf(window) == "/cast Wing Clip", "Cancel did not revert the editor")
 
 	setText(sim, window, "/cast Hide Save", true)
+	sim:hover(window.saveButton)
+	check(sim.G.GameTooltip:IsOwned(window.saveButton), "hovering Save does not own the tooltip")
+	equal(
+		sim.G.GameTooltip:GetLeftLine(1):GetText(),
+		"Saves your edits now. Closing the window also saves them out of combat.",
+		"Save tooltip does not explain save-on-close"
+	)
+	sim:hover(window.cancelButton)
+	check(sim.G.GameTooltip:IsOwned(window.cancelButton), "hovering Cancel does not own the tooltip")
+	equal(
+		sim.G.GameTooltip:GetLeftLine(1):GetText(),
+		"Discards your unsaved edits. Closing the window or pressing Escape saves them instead.",
+		"Cancel tooltip does not contrast Cancel with closing"
+	)
+	sim:hover(sim.G.MacroFrame.CloseButton)
+	check(sim.G.GameTooltip:IsOwned(sim.G.MacroFrame.CloseButton), "hovering paired X does not own the tooltip")
+	equal(
+		sim.G.GameTooltip:GetLeftLine(1):GetText(),
+		"Closes the window. Edits are saved out of combat; use Cancel to discard them.",
+		"paired close tooltip does not state save-on-close"
+	)
 	clickWindowClose(sim, window)
 	sim:advance(0.2)
+	check(not sim.G.GameTooltip:IsShown(), "closing left the close button tooltip visible")
 	check(select(3, sim.G.GetMacroInfo(121)) == "/cast Hide Save", "hiding the window did not save the edit")
 	window = open(sim)
 	characterTab(sim, window)
 	check(textOf(window) == "/cast Hide Save", "the saved edit did not come back with the window")
+
+	setText(sim, window, "/cast Escape Save", true)
+	pressEscape(sim)
+	check(select(3, sim.G.GetMacroInfo(121)) == "/cast Escape Save", "Escape did not save the edit")
+	window = open(sim)
+	characterTab(sim, window)
+	check(textOf(window) == "/cast Escape Save", "the Escape-saved edit did not come back")
+	sim:expectNoGamepadTaint(ADDON)
 
 	local before = select(2, sim.G.GetNumMacros())
 	sim:click(window.newButton)

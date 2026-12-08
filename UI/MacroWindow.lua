@@ -8,7 +8,7 @@ end
 -- OnHide hooks show and hide this frame, with MacroFrame drawn at alpha 0 underneath. While MacroFrame is hidden the
 -- window stands on its own at the panel manager's left-panel spot. Nothing here calls a
 -- Lua method on MacroFrame, writes one of its fields or hooks one of its methods: the only contact is the engine's
--- own reads and calls (shown, alpha, frame level, points) and the two HookScripts in Core/Core.lua.
+-- own reads and calls (shown, alpha, frame level, points) and the HookScripts attached from Core/Core.lua.
 
 local L = ns.L
 
@@ -254,14 +254,35 @@ local function SelectTabArt(tab, selected)
 	tab:SetChecked(selected)
 end
 
+---@param button Button
+---@param text string
+local function ShowButtonTooltip(button, text)
+	GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
+	GameTooltip:SetText(text, 1, 1, 1, 1, true)
+	GameTooltip:Show()
+end
+
+---@param button Button?
+local function HideButtonTooltip(button)
+	if button and GameTooltip:IsOwned(button) then
+		GameTooltip:Hide()
+	end
+end
+
+---@param button Button
+---@param text string
+local function BindTooltip(button, text)
+	button:SetScript("OnEnter", function(target)
+		ShowButtonTooltip(target, text)
+	end)
+	button:SetScript("OnLeave", HideButtonTooltip)
+end
+
 -- Delete's tooltip reads the armed state. Arming happens on a click while the pointer already rests on the button, so
 -- UpdateButtons repaints an owned tooltip through here instead of leaving the unarmed text until the pointer returns.
 ---@param button Button
 local function ShowDeleteTooltip(button)
-	GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-	local text = Window.deleteArmed and L["Click again to delete"] or L["Deletes this macro"]
-	GameTooltip:SetText(text, 1, 1, 1, 1, true)
-	GameTooltip:Show()
+	ShowButtonTooltip(button, Window.deleteArmed and L["Click again to delete"] or L["Deletes this macro"])
 end
 
 ---@param frame Frame
@@ -321,16 +342,7 @@ local function BuildHeader(frame)
 	button:SetScript("OnClick", function()
 		Window:TogglePicker()
 	end)
-	button:SetScript("OnEnter", function()
-		GameTooltip:SetOwner(button, "ANCHOR_RIGHT")
-		GameTooltip:SetText(L["Drag to your action bars"], 1, 1, 1, 1, true)
-		GameTooltip:Show()
-	end)
-	button:SetScript("OnLeave", function()
-		if GameTooltip:IsOwned(button) then
-			GameTooltip:Hide()
-		end
-	end)
+	BindTooltip(button, L["Drag to your action bars"])
 	return header
 end
 
@@ -432,6 +444,7 @@ function Window.Create()
 	frame.CloseButton:SetScript("OnClick", function()
 		Window.ClosePanel()
 	end)
+	BindTooltip(frame.CloseButton, L["Closes the window. Edits are saved out of combat; use Cancel to discard them."])
 
 	local name = ns.Readable(UnitName("player")) or L["General"]
 	---@type MacroAssistTab[]
@@ -539,11 +552,7 @@ function Window.Create()
 	delete:SetScript("OnEnter", function(button)
 		ShowDeleteTooltip(button)
 	end)
-	delete:SetScript("OnLeave", function(button)
-		if GameTooltip:IsOwned(button) then
-			GameTooltip:Hide()
-		end
-	end)
+	delete:SetScript("OnLeave", HideButtonTooltip)
 	local history = CreateFrame("Button", nil, frame, "SharedButtonSmallTemplate")
 	history:SetSize(HISTORY_WIDTH, BUTTON_HEIGHT)
 	history:SetPoint("LEFT", delete, "RIGHT", FOOTER_GAP, 0)
@@ -564,10 +573,14 @@ function Window.Create()
 	save:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
 	save:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", INSET_RIGHT, 8)
 	save:SetText(L["Save"])
+	save:SetMotionScriptsWhileDisabled(true)
+	BindTooltip(save, L["Saves your edits now. Closing the window also saves them out of combat."])
 	local cancel = CreateFrame("Button", nil, frame, "SharedButtonSmallTemplate")
 	cancel:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
 	cancel:SetPoint("RIGHT", save, "LEFT", -FOOTER_GAP, 0)
 	cancel:SetText(L["Cancel"])
+	cancel:SetMotionScriptsWhileDisabled(true)
+	BindTooltip(cancel, L["Discards your unsaved edits. Closing the window or pressing Escape saves them instead."])
 
 	frame.deleteButton = delete
 	frame.historyButton = history
@@ -1010,6 +1023,24 @@ function Window.AttachToMacroFrame()
 	close:SetIgnoreParentAlpha(true)
 	close:SetFrameStrata(frame:GetFrameStrata())
 	close:SetFrameLevel(frame.CloseButton:GetFrameLevel() + 1)
+end
+
+-- Blizzard's close button stands in for ours while paired, so Core hooks its hover here without touching its click
+-- handler or writing any field on it (WFA-38).
+---@param button Button?
+function Window.HookCloseTooltip(button)
+	if not button or type(button.HookScript) ~= "function" then
+		return
+	end
+	button:HookScript("OnEnter", function(target)
+		if Window.frame and Window.frame:IsShown() then
+			ShowButtonTooltip(
+				target,
+				L["Closes the window. Edits are saved out of combat; use Cancel to discard them."]
+			)
+		end
+	end)
+	button:HookScript("OnLeave", HideButtonTooltip)
 end
 
 -- The character tab is the player's own portrait, drawn by the client into the tab's square icon; UNIT_PORTRAIT_UPDATE
@@ -2128,6 +2159,13 @@ function Window:OnHide()
 	frame:UnregisterEvent("UPDATE_BINDINGS")
 	frame.editor:ClearFocus()
 	frame.editor:HideCompletion()
+	HideButtonTooltip(frame.CloseButton)
+	HideButtonTooltip(frame.saveButton)
+	HideButtonTooltip(frame.cancelButton)
+	HideButtonTooltip(frame.deleteButton)
+	if MacroFrame and MacroFrame.CloseButton then
+		HideButtonTooltip(MacroFrame.CloseButton)
+	end
 	if frame.picker then
 		frame.picker:Close()
 	end
