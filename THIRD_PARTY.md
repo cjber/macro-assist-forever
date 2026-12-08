@@ -18,6 +18,8 @@
 
 | Who | What | Notes |
 |---|---|---|
+| briped | Reported long lines wrapping and the editor's caret drifting | GitHub; #348 |
+| kaanvict | Long macro lines wrap again instead of ending in an ellipsis | GitHub; #372 |
 | zizhengwu | Readable spell names on non-Latin clients | CurseForge thread 8731477; #193 |
 | Kal66 | Insert item and spell names in macros | CurseForge thread 8714679; #174 |
 | Kal66 | Reported long pasted macros running past the editor | CurseForge; #171 |
