@@ -4,6 +4,8 @@ local _, ns = ...
 
 ns.Credits = {
 	players = {
+		{ name = "briped", what = "Reported long lines wrapping and the editor's caret drifting" },
+		{ name = "kaanvict", what = "Long macro lines wrap again instead of ending in an ellipsis" },
 		{ name = "zizhengwu", what = "Readable spell names on non-Latin clients" },
 		{ name = "Kal66", what = "Insert item and spell names in macros" },
 		{ name = "Kal66", what = "Reported long pasted macros running past the editor" },
