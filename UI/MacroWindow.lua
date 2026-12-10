@@ -335,7 +335,8 @@ local function BuildHeader(frame)
 	rename:SetText(L["Rename"])
 	header.rename = rename
 	button:SetScript("OnDragStart", function()
-		if Window.selected then
+		-- PickupMacro is protected in combat, as for the list rows.
+		if Window.selected and not InCombatLockdown() then
 			PickupMacro(Window.selected)
 		end
 	end)
@@ -1088,6 +1089,10 @@ function Window:InitializeRow(row, data)
 		Window:SelectMacro(row.macroIndex)
 	end)
 	row:SetScript("OnDragStart", function()
+		-- PickupMacro is protected: in combat the game blocks the call and reports an action failed.
+		if InCombatLockdown() then
+			return
+		end
 		PickupMacro(row.macroIndex)
 	end)
 	row:SetScript("OnEnter", function()
