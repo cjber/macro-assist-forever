@@ -3,11 +3,17 @@
 All notable changes to Macro Assist Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
-## [0.8.30] - 2026-12-08
+## [0.8.30] - 2026-12-10
+
+### Added
+
+- **Tooltips on Save, Cancel and the close button.** Hovering Save, Cancel or the close button now states that closing the window or pressing Escape saves edits out of combat, matching Blizzard's macro window, and that Cancel discards them.
 
 ### Fixed
 
 - Long macro lines wrap again in the editor instead of ending in an ellipsis. Thanks to kaanvict for the report.
+- The editor's caret, typing and clicks follow the client's own wrapped rows, so a long condition line edits at the character under the pointer and the highlight and line numbers sit on the row the caret is on.
+- Dragging a macro out of the list or from its icon during combat no longer raises the game's "interface action failed" error. Drag it after combat ends.
 
 ## [0.8.29] - 2026-12-06
 
