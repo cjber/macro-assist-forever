@@ -18,6 +18,7 @@ ignore:
   - .speedpatrol
   - .styluaignore
   - AGENTS.md
+  - CLAUDE.md
   - CHANGELOG.md
   - docs
   - media/icon.svg
