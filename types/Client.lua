@@ -5,7 +5,7 @@
 ---@type string[]
 UISpecialFrames = {}
 
--- The annotations declare these two with no argument. Like GetMacroIcons, each appends file names to the table
+-- The annotations declare these two with no argument. Each appends file names to the table
 -- it is given, as Blizzard's IconDataProvider calls them.
 ---@param files (string|number)[]
 function GetLooseMacroIcons(files) end

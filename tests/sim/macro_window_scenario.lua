@@ -1905,32 +1905,39 @@ scenario("the picker's filter menu filters on the controller interface without b
 	sim:expectNoGamepadTaint(ADDON)
 end)
 
-scenario("the picker lists the engine's four icon lists in the client's order", function(sim)
+scenario("the picker lists the loose icons then the shipped client list", function(sim)
 	world.install(sim)
-	for name, file in pairs({
-		GetLooseMacroIcons = "loose_spell",
-		GetMacroIcons = "132204",
-		GetLooseMacroItemIcons = "loose_item",
-		GetMacroItemIcons = "132208",
-	}) do
-		sim.G[name] = function(into)
-			into[#into + 1] = file
+	sim.G.GetLooseMacroIcons = function(into)
+		into[#into + 1] = "loose_spell"
+	end
+	sim.G.GetLooseMacroItemIcons = function(into)
+		into[#into + 1] = "loose_item"
+	end
+	-- The client's macro icon list is fixed per build, so the addon ships it instead of making the client build it,
+	-- which freezes the game for seconds (#403).
+	local called = {}
+	for _, name in ipairs({ "GetMacroIcons", "GetMacroItemIcons" }) do
+		sim.G[name] = function()
+			called[#called + 1] = name
+			error(name .. " builds the client's macro icon list for seconds (#403)")
 		end
 	end
 	sim:login()
 	local window = open(sim)
 	sim:click(window.header.iconButton)
 	sim:advance(0.2)
-	local listed = {}
-	for _, entry in ipairs(window.picker:AllIcons()) do
-		listed[#listed + 1] = tostring(entry.icon)
+	equal(#called, 0, "the picker called " .. table.concat(called, ", "))
+	-- The shipped list is pinned in tools/data/icon_list.txt.
+	local shipped = 27727
+	local icons = window.picker.sections[#window.picker.sections].icons
+	local function iconOf(entry)
+		return type(entry) == "table" and entry.icon or entry
 	end
-	equal(
-		table.concat(listed, " "),
-		[[INTERFACE\ICONS\loose_spell 132204 INTERFACE\ICONS\loose_item 132208]],
-		"the icon list is not the client's"
-	)
-	equal(type(window.picker:AllIcons()[2].icon), "number", "a numeric file name is not a file ID")
+	equal(#icons, 2 + shipped, "the picker does not list the loose icons and the shipped list")
+	equal(iconOf(icons[1]), [[INTERFACE\ICONS\loose_spell]], "the loose spell icon is not first")
+	equal(iconOf(icons[2]), [[INTERFACE\ICONS\loose_item]], "the loose item icon is not second")
+	equal(iconOf(icons[3]), 236285, "the shipped list does not start with the client's first icon")
+	equal(iconOf(icons[#icons]), 237300, "the shipped list does not end with the client's last icon")
 end)
 
 scenario("history keeps a snapshot before a save and restores it", function(sim)

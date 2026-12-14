@@ -29,8 +29,8 @@ load("UI/IconSelector.lua")
 local Icons = assert(ns.Icons)
 local Picker = assert(ns.IconPicker)
 
--- A 27,714-icon client, the size the live provider hands the picker. Every hundredth icon is a Hunter class icon so
--- the kind filter has something to keep.
+-- A 27,714-icon table, near the size the live picker holds. Every hundredth icon is a Hunter class icon so the kind
+-- filter has something to keep.
 local TOTAL = 27714
 local FIRST = 1000001
 local HUNTER_ICONS = math.floor(TOTAL / 100)

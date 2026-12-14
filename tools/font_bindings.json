@@ -753,7 +753,7 @@
     },
     {
       "source": "UI/IconSelector.lua",
-      "sha256": "7615447990365e26d094f395f2a2f359a5978af22fa1984bcb6123e55fa3ef01",
+      "sha256": "5c370022f4a19c62c86a4db043e0cfca0248868120cff6aaca6514593888ea49",
       "review": "Read Create, AddIconButton, InitializeRow, BuildSections, UpdateStatus, FilterText, KindLabel, OpenMenu and MacroWindow.lua callers. keep/statusText explicitly use GameFontHighlightSmall. MacroAssistIconTemplate Label inherits NumberFontNormal; MacroAssistIconRowTemplate Title/Note inherit GameFontNormal/GameFontHighlightSmall in MacroWindow.xml; no later overrides. SearchBoxTemplate inherits InputBoxInstructionsTemplate in pinned Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.xml (client b401e0332adfbf0460d319b06d8ea29279a941f1): Instructions inherits GameFontDisableSmall. Dropdown/menu text, tooltip text, dynamic icon/spell/item names, section notes containing helper results and placeholder values are excluded.",
       "bindings": [
         {

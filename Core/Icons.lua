@@ -109,8 +109,24 @@ function Icons.ReadNames(limit)
 	return from == nil
 end
 
--- One entry of an icon list. The client's own list holds bare file names, and one becomes an entry when it is first
--- needed: making an entry for every client icon at once is a freeze the player sees.
+-- The client's own macro icon list, as FileDataIDs: the first ns.IconListSize lines of ns.IconNameText, in its order.
+-- The first GetMacroIcons or GetMacroItemIcons call in a session freezes the game for seconds while the client builds
+-- that list, so neither is called and the addon ships the list for its build (#403).
+---@param files (table|string|number)[]
+function Icons.AppendList(files)
+	local text, size = ns.IconNameText, ns.IconListSize
+	local index, added = #files, 0
+	for id in text:gmatch("(%d+)=[^\n]*\n") do
+		if added == size then
+			return
+		end
+		added = added + 1
+		files[index + added] = tonumber(id)
+	end
+end
+
+-- One entry of an icon list: a loose list holds paths, the shipped list holds FileDataIDs, and one becomes an entry
+-- when it is first needed: making an entry for every client icon at once is a freeze the player sees.
 ---@param icons (table|string|number)[]
 ---@param index integer
 ---@return table?

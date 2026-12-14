@@ -144,8 +144,6 @@ function M.install(sim)
 		end
 	end
 	G.GetLooseMacroItemIcons = function() end
-	G.GetMacroIcons = function() end
-	G.GetMacroItemIcons = function() end
 
 	local spells = {
 		{ name = "Arcane Shot", rank = 4, id = 3044, icon = 132204 },

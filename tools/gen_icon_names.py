@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Data/IconNames.lua from the client's icon file names.
+"""Generate Data/IconNames.lua from the client's icon file names and its macro icon list.
 
 The client's icon provider hands the picker FileDataIDs, so a search over file names, a tooltip
 and the class/school/slot filters need an ID-to-name table. The names only exist in the client's
@@ -8,12 +8,29 @@ default. Rebuild that snapshot from wago.tools with:
 
     python3 tools/gen_icon_names.py --extract
 
+The first GetMacroIcons or GetMacroItemIcons call in a session freezes the client for seconds
+while it builds its macro icon list, so the addon ships that list instead of calling them. Make a
+dump in the game, in this order:
+
+    for _, name in ipairs({ "GetMacroIcons", "GetMacroItemIcons" }) do
+        local ids = {}
+        _G[name](ids)
+        print(("PICKER LIST %s %d"):format(name, #ids))
+        for first = 1, #ids, 60 do
+            print("PICKER " .. table.concat(ids, " ", first, math.min(first + 59, #ids)))
+        end
+    end
+
+Save the printed lines to a text file and rebuild the pinned list at its client build:
+
+    python3 tools/gen_icon_names.py --list DUMP --build X.Y.Z.NNNNN
+
 Then regenerate the addon data and check it in:
 
     python3 tools/gen_icon_names.py
     python3 tools/gen_icon_names.py --check
 
-`--check` compares the checked-in file with a fresh generation. If the snapshot is not present
+`--check` compares the checked-in file with a fresh generation. If a snapshot is not present
 (for example on a partial CI checkout) it still validates the shape of the checked-in file instead
 of silently passing.
 
@@ -34,6 +51,7 @@ from forever_tools import wago
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "tools" / "data"
 OUTPUT = ROOT / "Data" / "IconNames.lua"
+LIST = DATA / "icon_list.txt"
 CACHE = ROOT / "tools" / ".cache" / "icon-names"
 
 # The data pin every other client table in this repo shares (tools/forever_sim/fetch.py).
@@ -104,11 +122,66 @@ def write_snapshot(path: Path, icons: list[tuple[int, str]]) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def render(icons: list[tuple[int, str]]) -> str:
+def read_list(path: Path) -> list[int] | None:
+    """The client's macro icon list: one FileDataID per line, in the client's order."""
+    if not path.is_file():
+        return None
+    ids: list[int] = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if not line.isdigit():
+            raise ValueError(f"{path}:{number}: expected a numeric FileDataID")
+        ids.append(int(line))
+    return ids
+
+
+def write_list(path: Path, ids: list[int], build: str) -> None:
+    lines = [
+        f"# GetMacroIcons then GetMacroItemIcons, in the order the client returns them, from client build {build}.",
+        "# tools/gen_icon_names.py --list DUMP writes this from a fresh in-game dump. Do not edit by hand.",
+        *(str(file_id) for file_id in ids),
+    ]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def read_dump(path: Path) -> list[int]:
+    """The lines the recipe above prints: IDs after a PICKER prefix, and a LIST header before each list."""
+    ids: list[int] = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        tokens = line.split()
+        if tokens and tokens[0] == "PICKER":
+            tokens = tokens[1:]
+        if not tokens or tokens[0] == "LIST":
+            continue
+        for token in tokens:
+            if not token.isdigit():
+                raise ValueError(f"{path}:{number}: expected a numeric FileDataID, got {token!r}")
+            ids.append(int(token))
+    if not ids:
+        raise ValueError(f"{path}: no FileDataIDs in the dump")
+    return ids
+
+
+def render(icons: list[tuple[int, str]], listed: list[int]) -> str:
     """The Lua data file: one long-string literal, read by Core/Icons.lua."""
-    if any("]]" in name for _, name in icons):
+    if not listed:
+        raise ValueError("the pinned macro icon list is empty")
+    names = dict(icons)
+    seen: set[int] = set()
+    for file_id in listed:
+        if file_id in seen:
+            raise ValueError(f"listed icon {file_id} is listed twice")
+        seen.add(file_id)
+        if file_id not in names:
+            raise ValueError(f"listed icon {file_id} has no name")
+    ordered = [(file_id, names[file_id]) for file_id in listed]
+    ordered.extend(icon for icon in icons if icon[0] not in seen)
+    if any("]]" in name for _, name in ordered):
         raise ValueError("an icon name contains ']]' and cannot live in a long string")
-    body = "\n".join(f"{file_id}={name}" for file_id, name in icons)
+    body = "\n".join(f"{file_id}={name}" for file_id, name in ordered)
     return (
         "local _, ns = ...\n"
         "\n"
@@ -117,8 +190,12 @@ def render(icons: list[tuple[int, str]]) -> str:
         "end\n"
         "\n"
         f"-- {HEADER} from the wago.tools listfile at build {BUILD}.\n"
-        f"-- {len(icons)} interface/icons/ file names, keyed by FileDataID. Do not edit by hand:\n"
-        "-- change the generator or the pinned extraction in tools/data, then regenerate.\n"
+        f"-- {len(ordered)} interface/icons/ file names, keyed by FileDataID. Do not edit by hand:\n"
+        "-- change the generator or the pinned extractions in tools/data, then regenerate.\n"
+        "\n"
+        f"-- The first {len(listed)} lines are the client's own macro icon list, in its order; "
+        "the rest are only named.\n"
+        f"ns.IconListSize = {len(listed)}\n"
         "\n"
         "-- One string, so login reads one constant; Core/Icons.lua reads the names out of it.\n"
         "ns.IconNameText = [==[\n"
@@ -128,7 +205,7 @@ def render(icons: list[tuple[int, str]]) -> str:
 
 
 def validate_shape(text: str) -> list[str]:
-    """Check the checked-in file without the snapshot, for a partial checkout."""
+    """Check the checked-in file without the snapshots, for a partial checkout."""
     problems: list[str] = []
     if "ns.IconNameText = [==[" not in text:
         problems.append("ns.IconNameText is not a long string")
@@ -143,6 +220,11 @@ def validate_shape(text: str) -> list[str]:
         entries += 1
     if entries < 1000:
         problems.append(f"only {entries} icon names")
+    size = re.search(r"^ns\.IconListSize = (\d+)$", text, re.MULTILINE)
+    if size is None:
+        problems.append("ns.IconListSize is missing")
+    elif not 0 < int(size[1]) <= entries:
+        problems.append(f"ns.IconListSize = {size[1]} is not between 1 and {entries}")
     return problems
 
 
@@ -153,7 +235,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--check", action="store_true", help="exit 1 when the checked-in file is stale or malformed")
     parser.add_argument("--extract", action="store_true", help="rebuild the pinned extraction from wago.tools")
     parser.add_argument("--refresh", action="store_true", help="download the listfile again with --extract")
+    parser.add_argument("--list", type=Path, metavar="DUMP", help="rebuild the client's macro icon list from a dump")
+    parser.add_argument("--build", help="the client build a --list dump came from")
     args = parser.parse_args(argv)
+
+    if args.list is not None:
+        if not args.build:
+            parser.error("--list needs --build with the client build the dump came from")
+        try:
+            ids = read_dump(args.list)
+            write_list(LIST, ids, args.build)
+        except ValueError as error:
+            print(error, file=sys.stderr)
+            return 1
+        print(f"Wrote {len(ids)} macro icon FileDataIDs to {LIST}")
+        return 0
+    if args.build:
+        parser.error("--build is only used with --list")
 
     if args.extract:
         data = wago.fetch(
@@ -184,14 +282,20 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     icons = read_snapshot(args.snapshot)
-    if icons is None:
+    listed = read_list(LIST)
+    missing = " and ".join(str(path) for path, data in ((args.snapshot, icons), (LIST, listed)) if data is None)
+    if missing:
         if args.check:
-            print(f"{args.output}: shape is valid; the pinned extraction is unavailable, so it was not regenerated")
+            print(f"{args.output}: shape is valid; {missing} is missing, so it was not regenerated")
             return 0
-        print(f"The pinned extraction {args.snapshot} is missing; run --extract first.", file=sys.stderr)
+        print(f"{missing} is missing; rebuild it with --extract or --list first.", file=sys.stderr)
         return 1
 
-    expected = render(icons)
+    try:
+        expected = render(icons, listed)
+    except ValueError as error:
+        print(f"{args.output}: {error}", file=sys.stderr)
+        return 1
     if args.check:
         if checked_in != expected:
             print(
@@ -199,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
-        print(f"{args.output}: {len(icons)} icon names match the pinned extraction")
+        print(f"{args.output}: {len(icons)} icon names and the {len(listed)} icon list order match the pinned data")
         return 0
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
