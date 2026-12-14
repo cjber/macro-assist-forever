@@ -22,10 +22,12 @@ authorization. A preparation-only request ends before tags or uploads.
    the pinned client extraction in `tools/data/`, `python3 tools/gen_icon_names.py --check`
    reproduces `Data/IconNames.lua` from the pinned icon list, and
    `python3 tools/forever_tools/credits.py --check` reproduces `Data/Credits.lua` and both
-   thanks blocks from `THIRD_PARTY.md`. A failure means regenerate, never hand edit. Confirm
-   `tools/forever-core.txt` and the `.pkgmeta` ForeverCore external name the same core
-   release, and run `python3 -m tools.forever_tools.core_pin --latest`. `Data/Conditions.lua`
-   and `Data/Recipes.lua` are hand-maintained: compare them with the behaviour being released.
+   thanks blocks from `THIRD_PARTY.md`. A new client build needs a fresh in-game icon list
+   dump through `python3 tools/gen_icon_names.py --list DUMP --build BUILD`. A failure means
+   regenerate, never hand edit. Confirm `tools/forever-core.txt` and the `.pkgmeta` ForeverCore
+   external name the same core release, and run `python3 -m tools.forever_tools.core_pin --latest`.
+   `Data/Conditions.lua` and `Data/Recipes.lua` are hand-maintained: compare them with the
+   behaviour being released.
 3. Prepare release changes on a branch from fresh main. Choose a new version from
    the changes since the last tag. Run `python3 tools/changelog.py release X.Y.Z`: it writes `## [X.Y.Z] - YYYY-MM-DD`
    (UTC date) from the `changes/*.md` fragments and deletes them. Keep the TOC version

@@ -6,7 +6,7 @@ end
 
 -- Our icon picker: a grid in the code surface's rectangle, not Blizzard's popup. Clicking the header icon or Rename
 -- swaps the editor for it. The grid is one ScrollBox of rows: a section heading then the icons that belong to it.
--- Every frame and field here is ours; the icon list comes from the engine, filled into our own table.
+-- Every frame and field here is ours; the icon list is the loose icons plus the shipped list, in our table.
 
 local L = ns.L
 local Icons = ns.Icons
@@ -329,17 +329,16 @@ function Picker.ShowTooltip(_, button)
 	GameTooltip:Show()
 end
 
--- The client's entire icon list, spell icons then item icons, filled by the engine into our own table. Blizzard's
--- icon data provider is not used: it writes file state its own pickers read, under our taint (#331).
--- Read the list through Icons.EntryAt.
+-- The client's entire icon list, in the client's own order: the loose icons the player added, then the shipped macro
+-- icon list, because the engine calls that return it freeze the game (Icons.AppendList). Read the list through
+-- Icons.EntryAt.
 ---@return (table|string|number)[]
 function Picker:AllIcons()
 	if not self.allIcons then
 		local files = {}
 		GetLooseMacroIcons(files)
-		GetMacroIcons(files)
 		GetLooseMacroItemIcons(files)
-		GetMacroItemIcons(files)
+		Icons.AppendList(files)
 		self.allIcons = files
 	end
 	return self.allIcons

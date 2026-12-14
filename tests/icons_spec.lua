@@ -48,6 +48,16 @@ yes(not Icons.Same(134400, 132204), "different icons are different")
 yes(Icons.Matches("Ability_Hunter_Pet_Owl", "pet"), "search ignores case")
 yes(not Icons.Matches("Ability_Hunter_Pet_Owl", "pet."), "search is a plain substring, not a pattern")
 
+-- The shipped macro icon list is the first IconListSize lines, as FileDataIDs, in the text's order.
+ns.IconListSize = 2
+ns.IconNameText = "134400=inv_misc_questionmark\n132204=ability_hunter_quickshot\n999999=only_named\n"
+local files = { "Interface\\Icons\\Loose" }
+Icons.AppendList(files)
+equal(#files, 3, "the shipped list did not stop at IconListSize")
+equal(files[1], "Interface\\Icons\\Loose", "the loose icon is not first")
+equal(files[2], 134400, "the first shipped ID is not a number")
+equal(files[3], 132204, "the shipped list is not in the text's order")
+
 -- From this macro: Automatic is added by the picker, then one entry per spell or item the macro casts, in clause order.
 local iconsByName = {
 	["Arcane Shot"] = { icon = 132204, label = "Arcane Shot" },

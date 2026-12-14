@@ -18,7 +18,7 @@ read_globals = {
 	"GetActionInfo", "GetActionText", "GetBindingKey", "GetBindingText",
 	"GetMacroIndexByName", "GetMacroInfo", "GetServerTime",
 	"GetNumMacros", "HideUIPanel", "hooksecurefunc", "IsModifiedClick", "IsShiftKeyDown", "GetCursorInfo", "ClearCursor",
-	"GetLooseMacroIcons", "GetLooseMacroItemIcons", "GetMacroIcons", "GetMacroItemIcons",
+	"GetLooseMacroIcons", "GetLooseMacroItemIcons",
 	"INVSLOT_FIRST_EQUIPPED", "INVSLOT_LAST_EQUIPPED", "MacroFrame",
 	"NUM_BAG_SLOTS", "NORMAL_FONT_COLOR", "BreakUpLargeNumbers",
 	"PickupMacro", "ScrollBoxConstants", "ScrollUtil", "SecureCmdOptionParse", "SetPortraitTexture", "UnitClass",
