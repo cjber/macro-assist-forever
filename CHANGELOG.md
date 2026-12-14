@@ -3,6 +3,12 @@
 All notable changes to Macro Assist Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [0.8.33] - 2026-12-14
+
+### Fixed
+
+- **The icon picker opens without freezing the game.** It no longer prepares every icon in the game before it shows, so opening it, scrolling, and clearing a search are much quicker.
+
 ## [0.8.32] - 2026-12-13
 
 <!-- forever-core-sync -->
