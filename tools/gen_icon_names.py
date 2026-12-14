@@ -148,21 +148,27 @@ def write_list(path: Path, ids: list[int], build: str) -> None:
 
 
 def read_dump(path: Path) -> list[int]:
-    """The lines the recipe above prints: IDs after a PICKER prefix, and a LIST header before each list."""
-    ids: list[int] = []
+    """The lines the recipe above prints: a LIST header with a name and a count, then that list's IDs."""
+    lists: dict[str, list[int]] = {}
+    counts: dict[str, int] = {}
+    name = ""
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-        tokens = line.split()
-        if tokens and tokens[0] == "PICKER":
-            tokens = tokens[1:]
-        if not tokens or tokens[0] == "LIST":
-            continue
-        for token in tokens:
-            if not token.isdigit():
-                raise ValueError(f"{path}:{number}: expected a numeric FileDataID, got {token!r}")
-            ids.append(int(token))
-    if not ids:
-        raise ValueError(f"{path}: no FileDataIDs in the dump")
-    return ids
+        header = re.fullmatch(r"PICKER LIST (\w+) (\d+)", line)
+        if header:
+            name = header[1]
+            if name in lists:
+                raise ValueError(f"{path}:{number}: {name} is in the dump twice")
+            lists[name], counts[name] = [], int(header[2])
+        elif name and re.fullmatch(r"PICKER( \d+)+", line):
+            lists[name].extend(int(token) for token in line.split()[1:])
+        else:
+            raise ValueError(f"{path}:{number}: expected a PICKER LIST header or FileDataIDs after one")
+    for name in ("GetMacroIcons", "GetMacroItemIcons"):
+        if not lists.get(name):
+            raise ValueError(f"{path}: {name} is missing or empty")
+        if len(lists[name]) != counts[name]:
+            raise ValueError(f"{path}: {name} has {len(lists[name])} of its {counts[name]} FileDataIDs")
+    return lists["GetMacroIcons"] + lists["GetMacroItemIcons"]
 
 
 def render(icons: list[tuple[int, str]], listed: list[int]) -> str:

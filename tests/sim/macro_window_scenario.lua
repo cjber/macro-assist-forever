@@ -1927,17 +1927,20 @@ scenario("the picker lists the loose icons then the shipped client list", functi
 	sim:click(window.header.iconButton)
 	sim:advance(0.2)
 	equal(#called, 0, "the picker called " .. table.concat(called, ", "))
-	-- The shipped list is pinned in tools/data/icon_list.txt.
-	local shipped = 27727
+	local shipped = {}
+	for line in io.lines("tools/data/icon_list.txt") do
+		shipped[#shipped + 1] = tonumber(line)
+	end
 	local icons = window.picker.sections[#window.picker.sections].icons
 	local function iconOf(entry)
 		return type(entry) == "table" and entry.icon or entry
 	end
-	equal(#icons, 2 + shipped, "the picker does not list the loose icons and the shipped list")
+	equal(#icons, 2 + #shipped, "the picker does not list the loose icons and the shipped list")
 	equal(iconOf(icons[1]), [[INTERFACE\ICONS\loose_spell]], "the loose spell icon is not first")
 	equal(iconOf(icons[2]), [[INTERFACE\ICONS\loose_item]], "the loose item icon is not second")
-	equal(iconOf(icons[3]), 236285, "the shipped list does not start with the client's first icon")
-	equal(iconOf(icons[#icons]), 237300, "the shipped list does not end with the client's last icon")
+	for index, icon in ipairs(shipped) do
+		equal(iconOf(icons[2 + index]), icon, "shipped icon " .. index .. " is not the client's")
+	end
 end)
 
 scenario("history keeps a snapshot before a save and restores it", function(sim)
