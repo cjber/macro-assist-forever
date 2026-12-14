@@ -3,6 +3,12 @@
 All notable changes to Macro Assist Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [0.8.34] - 2026-12-14
+
+### Fixed
+
+- **The icon picker no longer freezes the game the first time you open it.** The addon now carries the game's icon list, because asking the game for it stopped everything for up to a few seconds.
+
 ## [0.8.33] - 2026-12-14
 
 ### Fixed
