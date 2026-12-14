@@ -15,8 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 REPO_ONLY = {"tests/changelog_spec.lua", "tests/scaffold_spec.lua"}
 POLICY = package.Policy(
     addons=("MacroAssistForever",),
-    # The scenario runs on the simulator, which is tooling and never ships.
-    support=("tests", "tools/forever_sim"),
+    # The scenario runs on the simulator and compares the picker with the pinned icon list; neither ships.
+    support=("tests", "tools/forever_sim", "tools/data/icon_list.txt"),
     specs=tuple(
         spec
         for spec in sorted(path.relative_to(ROOT).as_posix() for path in ROOT.glob("tests/*_spec.lua"))
