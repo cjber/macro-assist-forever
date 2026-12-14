@@ -14,13 +14,12 @@ local Icons = ns.Icons
 local PICKER_PADDING = 12
 local SEARCH_HEIGHT = 20
 local SEARCH_GAP = 10
-local ROW_TOP_GAP = 12
+local ROW_TOP_GAP = 4
 local ICON_SIZE = 36
 local ICON_GAP = 5
 local ICON_PITCH = ICON_SIZE + ICON_GAP
-local ICON_ROW_HEIGHT = ICON_PITCH
-local SECTION_HEIGHT = 24
-local MAX_COLUMNS = 24
+-- Icons made ready for a search per frame after the picker opens, so the first letter finds most of them done.
+local ICONS_PER_FRAME = 1000
 local SCROLL_GAP = 4
 local SCROLL_WIDTH = 18
 local AUTOMATIC_ICON = 134400
@@ -84,6 +83,11 @@ local SLOT_LABELS = {
 ---@field OpenMenu fun(self: MacroAssistFilterDropdown)
 ---@field SetText fun(self: MacroAssistFilterDropdown, text: string)
 
+---@class MacroAssistIconSection
+---@field title string
+---@field note string
+---@field icons (table|string|number)[]
+
 ---@class MacroAssistIconRow : Frame
 ---@field Title FontString
 ---@field Note FontString
@@ -99,9 +103,10 @@ local SLOT_LABELS = {
 ---@field statusText FontString
 ---@field statusKeep FontString
 ---@field selectedIcon any
----@field allIcons table[]?
----@field allRows table<integer, table[]>?
----@field kindCache table<string, { icons: table[], rows: table<integer, table[]> }>?
+---@field allIcons (table|string|number)[]?
+---@field kindCache table<string, table[]>?
+---@field sections MacroAssistIconSection[]
+---@field columns integer?
 ---@field show string
 ---@field kind table?
 ---@field search string
@@ -173,12 +178,11 @@ function Picker.Create(parent, surface, editor)
 	scrollBar:SetPoint("BOTTOMLEFT", scrollBox, "BOTTOMRIGHT", SCROLL_GAP, 0)
 	local view = CreateScrollBoxListLinearView()
 	---@cast view ScrollBoxListLinearViewMixin
-	view:SetElementExtentCalculator(function(_, data)
-		return data.height
-	end)
-	view:SetElementInitializer("MacroAssistIconRowTemplate", function(row, data)
+	-- One height for headings and icons: with mixed heights the view adds up every row above the viewport per scroll.
+	view:SetElementExtent(ICON_PITCH)
+	view:SetElementInitializer("MacroAssistIconRowTemplate", function(row, index)
 		---@cast row MacroAssistIconRow
-		frame:InitializeRow(row, data)
+		frame:InitializeRow(row, index)
 	end)
 	ScrollUtil.InitScrollBoxListWithScrollBar(scrollBox --[[@as ScrollBoxListMixin]], scrollBar, view)
 	frame.scrollBox = scrollBox
@@ -225,63 +229,82 @@ function Picker.Create(parent, surface, editor)
 	return frame
 end
 
+---@param button MacroAssistIconButton
+local function ButtonOnClick(button)
+	if button.entry then
+		button.picker:Pick(button.entry.icon)
+	end
+end
+
+---@param button MacroAssistIconButton
+local function ButtonOnEnter(button)
+	button.Highlight:Show()
+	button.picker:ShowTooltip(button)
+end
+
+---@param button MacroAssistIconButton
+local function ButtonOnLeave(button)
+	button.Highlight:Hide()
+	if GameTooltip:IsOwned(button) then
+		GameTooltip:Hide()
+	end
+end
+
 ---@param row MacroAssistIconRow
----@param data table
-function Picker:InitializeRow(row, data)
-	if not row.buttons then
-		row.buttons = {}
-		for index = 1, MAX_COLUMNS do
-			local button = CreateFrame("Button", nil, row, "MacroAssistIconTemplate") --[[@as MacroAssistIconButton]]
-			button:SetScript("OnClick", function(clicked)
-				---@cast clicked MacroAssistIconButton
-				if clicked.entry then
-					clicked.picker:Pick(clicked.entry.icon)
-				end
-			end)
-			button:SetScript("OnEnter", function(clicked)
-				---@cast clicked MacroAssistIconButton
-				clicked.Highlight:Show()
-				clicked.picker:ShowTooltip(clicked)
-			end)
-			button:SetScript("OnLeave", function(clicked)
-				---@cast clicked MacroAssistIconButton
-				clicked.Highlight:Hide()
-				if GameTooltip:IsOwned(clicked) then
-					GameTooltip:Hide()
-				end
-			end)
-			button.picker = self
-			row.buttons[index] = button
-		end
+---@param column integer
+---@return MacroAssistIconButton
+function Picker:AddIconButton(row, column)
+	local button = CreateFrame("Button", nil, row, "MacroAssistIconTemplate") --[[@as MacroAssistIconButton]]
+	button:SetScript("OnClick", ButtonOnClick)
+	button:SetScript("OnEnter", ButtonOnEnter)
+	button:SetScript("OnLeave", ButtonOnLeave)
+	button:SetPoint("TOPLEFT", row, "TOPLEFT", (column - 1) * ICON_PITCH - 2, 2)
+	button.Icon:SetTexCoord(ns.ICON_TEXCOORD[1], ns.ICON_TEXCOORD[2], ns.ICON_TEXCOORD[3], ns.ICON_TEXCOORD[4])
+	button.picker = self
+	return button
+end
+
+-- What one scroll box row shows: a section's heading, or the icons after `first` in it.
+---@param index integer
+---@return MacroAssistIconSection section
+---@return integer? first
+function Picker:RowAt(index)
+	local position = 1
+	local section = self.sections[position]
+	while index > 1 + math.ceil(#section.icons / self.columns) do
+		index = index - 1 - math.ceil(#section.icons / self.columns)
+		position = position + 1
+		section = self.sections[position]
 	end
-	if data.kind == "header" then
-		row.Title:Show()
-		row.Title:SetText(data.title or "")
-		row.Note:SetShown((data.note or "") ~= "")
-		row.Note:SetText(data.note or "")
-		for _, button in ipairs(row.buttons) do
-			button:Hide()
+	return section, index > 1 and (index - 2) * self.columns or nil
+end
+
+---@param row MacroAssistIconRow
+---@param index integer
+function Picker:InitializeRow(row, index)
+	local section, first = self:RowAt(index)
+	row.buttons = row.buttons or {}
+	row.Title:SetShown(first == nil)
+	row.Title:SetText(section.title)
+	row.Note:SetShown(first == nil and section.note ~= "")
+	row.Note:SetText(section.note)
+	for column = 1, math.max(self.columns, #row.buttons) do
+		local entry = first and column <= self.columns and Icons.EntryAt(section.icons, first + column) or nil
+		local button = row.buttons[column]
+		if entry and not button then
+			button = self:AddIconButton(row, column)
+			row.buttons[column] = button
 		end
-		return
-	end
-	row.Title:Hide()
-	row.Note:Hide()
-	for index, button in ipairs(row.buttons) do
-		local entry = data.icons[index]
-		if entry then
+		if button then
 			button.entry = entry
+			button:SetShown(entry ~= nil)
+		end
+		if entry then
 			button.Icon:SetTexture(entry.icon)
-			button.Icon:SetTexCoord(ns.ICON_TEXCOORD[1], ns.ICON_TEXCOORD[2], ns.ICON_TEXCOORD[3], ns.ICON_TEXCOORD[4])
 			button.Gold:SetShown(Icons.Same(entry.icon, self.selectedIcon))
 			button.Label:SetText(entry.auto and L["Auto"] or "")
 			button.Label:SetShown(entry.auto == true)
-			button:ClearAllPoints()
-			button:SetPoint("TOPLEFT", row, "TOPLEFT", (index - 1) * ICON_PITCH - 2, 2)
 			button.Highlight:Hide()
-			button:Show()
-		else
-			button.entry = nil
-			button:Hide()
 		end
 	end
 end
@@ -306,7 +329,8 @@ end
 
 -- The client's entire icon list, spell icons then item icons, filled by the engine into our own table. Blizzard's
 -- icon data provider is not used: it writes file state its own pickers read, under our taint (#331).
----@return table[]
+-- Read the list through Icons.EntryAt.
+---@return (table|string|number)[]
 function Picker:AllIcons()
 	if not self.allIcons then
 		local files = {}
@@ -314,10 +338,7 @@ function Picker:AllIcons()
 		GetMacroIcons(files)
 		GetLooseMacroItemIcons(files)
 		GetMacroItemIcons(files)
-		self.allIcons = {}
-		for index, file in ipairs(files) do
-			self.allIcons[index] = { icon = tonumber(file) or ([[INTERFACE\ICONS\]] .. file) }
-		end
+		self.allIcons = files
 	end
 	return self.allIcons
 end
@@ -475,7 +496,7 @@ function Picker:UpdateFilterText()
 	self.searchBox:SetWidth(math.max(80, width))
 end
 
----@param icons table[]
+---@param icons (table|string|number)[]
 ---@param kind table?
 ---@return table[]
 function Picker:FilterKind(icons, kind)
@@ -483,8 +504,10 @@ function Picker:FilterKind(icons, kind)
 	if not kind then
 		return icons
 	end
+	Icons.ReadNames()
 	local out = {}
-	for _, entry in ipairs(icons) do
+	for index = 1, #icons do
+		local entry = Icons.EntryAt(icons, index) --[[@as table]]
 		local entryKind, token = Icons.Kind(Icons.FileName(entry.icon))
 		if entryKind == kind.kind and token == kind.token then
 			out[#out + 1] = entry
@@ -493,110 +516,49 @@ function Picker:FilterKind(icons, kind)
 	return out
 end
 
----@param entry table
----@return string?
-function Picker.EntryName(_, entry)
-	if not entry.name then
-		entry.name = Icons.FileName(entry.icon)
-	end
-	return entry.name
-end
-
----@param rows table[]
----@param title string
----@param note string?
-local function AddHeader(rows, title, note)
-	rows[#rows + 1] = { kind = "header", title = title, note = note or "", height = SECTION_HEIGHT }
-end
-
----@param rows table[]
----@param icons table[]
----@param columns integer
-local function AddIconRows(rows, icons, columns)
-	for start = 1, #icons, columns do
-		local slice = {}
-		for index = start, math.min(start + columns - 1, #icons) do
-			slice[#slice + 1] = icons[index]
-		end
-		rows[#rows + 1] = { kind = "icons", icons = slice, height = ICON_ROW_HEIGHT }
-	end
-end
-
--- The All icons section runs to every client icon, and its rows depend only on the column count and kind filter.
--- Building it once and reusing the row tables keeps a reopen from walking the whole icon list again.
----@param columns integer
----@return table[] rows
-function Picker:AllIconRows(columns)
-	self.allRows = self.allRows or {}
-	local rows = self.allRows[columns]
-	if not rows then
-		rows = {}
-		AddIconRows(rows, self:AllIcons(), columns)
-		self.allRows[columns] = rows
-	end
-	return rows
-end
-
--- The kind filter's icon list and rows are cached together: filtering every client icon is the other all-icon walk.
+-- The kind filter's icon list, kept: filtering every client icon is the one walk a filter costs.
 ---@param kind table
----@return { icons: table[], rows: table<integer, table[]> }
+---@return table[]
 function Picker:KindIcons(kind)
 	self.kindCache = self.kindCache or {}
 	local key = kind.kind .. ":" .. kind.token
-	local cached = self.kindCache[key]
-	if not cached then
-		cached = { icons = self:FilterKind(self:AllIcons(), kind), rows = {} }
-		self.kindCache[key] = cached
+	local icons = self.kindCache[key]
+	if not icons then
+		icons = self:FilterKind(self:AllIcons(), kind)
+		self.kindCache[key] = icons
 	end
-	return cached
+	return icons
 end
 
----@param columns integer
----@param kind table
----@return table[] rows
----@return integer count
-function Picker:KindIconRows(columns, kind)
-	local cached = self:KindIcons(kind)
-	local rows = cached.rows[columns]
-	if not rows then
-		rows = {}
-		AddIconRows(rows, cached.icons, columns)
-		cached.rows[columns] = rows
-	end
-	return rows, #cached.icons
+---@param title string
+---@param note string
+---@param icons (table|string|number)[]
+---@return MacroAssistIconSection
+local function Section(title, note, icons)
+	return { title = title, note = note, icons = icons }
 end
 
--- The row list for the current search and filter: the search's own spells first, then the source's name matches;
--- without a search, the three sections the picker opens with, or just the chosen source. Only the All icons rows
--- are cached; the macro and spellbook sections stay small and are rebuilt from the current macro.
----@return table[]
-function Picker:BuildRows()
-	local rows = {}
-	local columns = self.columns or 1
-	local search = self.search
-	if search ~= "" then
-		local spellbook = self:SpellbookIcons()
+-- The sections for the current search and filter: the search's own spells first, then the source's name matches;
+-- without a search, the three sections the picker opens with, or just the chosen source.
+---@return MacroAssistIconSection[]
+function Picker:BuildSections()
+	local spellbook = self:SpellbookIcons()
+	local source
+	if self.show == "macro" then
+		source = self:FilterKind(self.macroIcons or {})
+	elseif self.show == "spellbook" then
+		source = self:FilterKind(spellbook)
+	elseif self.show == "equipped" then
+		source = self:FilterKind(self:EquippedIcons())
+	elseif self.kind ~= nil then
+		source = self:KindIcons(self.kind)
+	else
+		source = self:AllIcons()
+	end
+	if self.search ~= "" then
 		local known = self:Known(spellbook)
 		self:Remember(known)
-		local source
-		if self.show == "macro" then
-			source = self.macroIcons or {}
-		elseif self.show == "spellbook" then
-			source = spellbook
-		elseif self.show == "equipped" then
-			source = self:EquippedIcons()
-		elseif self.kind ~= nil then
-			source = self:KindIcons(self.kind).icons
-		else
-			source = self:AllIcons()
-		end
-		if self.show ~= "all" then
-			source = self:FilterKind(source)
-		end
-		for _, entry in ipairs(source) do
-			self:EntryName(entry)
-		end
-		local spells, matches = Icons.Search(known, source, search)
+		local spells, matches = Icons.Search(known, source, self.search)
 		local labels = {}
 		for _, entry in ipairs(spells) do
 			labels[#labels + 1] = entry.label or ""
@@ -605,52 +567,26 @@ function Picker:BuildRows()
 		if #labels > 3 then
 			note = L["%s +%d"]:format(table.concat(labels, ", ", 1, 3), #labels - 3)
 		end
-		AddHeader(rows, L["Your spells"], note)
-		AddIconRows(rows, spells, columns)
 		local count = #matches
 		local countText = count == 1 and L["%d match"]:format(count) or L["%d matches"]:format(count)
-		AddHeader(rows, self:SourceTitle(), countText)
-		AddIconRows(rows, matches, columns)
-		return rows
+		return { Section(L["Your spells"], note, spells), Section(self:SourceTitle(), countText, matches) }
 	end
 	if self.show == "all" and self.kind == nil then
-		local spellbook = self:SpellbookIcons()
 		self:Remember(spellbook)
 		local fromMacro = { { icon = AUTOMATIC_ICON, label = L["Automatic"], auto = true } }
 		for _, entry in ipairs(self.macroIcons or {}) do
 			fromMacro[#fromMacro + 1] = entry
 		end
-		AddHeader(rows, L["From this macro"])
-		AddIconRows(rows, fromMacro, columns)
-		AddHeader(rows, L["Spellbook"], ns.Readable(self.className) or "")
-		AddIconRows(rows, spellbook, columns)
-		AddHeader(rows, L["All icons"], BreakUpLargeNumbers(#self:AllIcons()))
-		for _, row in ipairs(self:AllIconRows(columns)) do
-			rows[#rows + 1] = row
-		end
-		return rows
+		return {
+			Section(L["From this macro"], "", fromMacro),
+			Section(L["Spellbook"], ns.Readable(self.className) or "", spellbook),
+			Section(L["All icons"], BreakUpLargeNumbers(#source), source),
+		}
 	end
-	if self.show == "all" then
-		local iconRows, count = self:KindIconRows(columns, self.kind)
-		AddHeader(rows, self:SourceTitle(), BreakUpLargeNumbers(count))
-		for _, row in ipairs(iconRows) do
-			rows[#rows + 1] = row
-		end
-		return rows
+	if self.show ~= "all" then
+		self:Remember(source)
 	end
-	local source
-	if self.show == "macro" then
-		source = self.macroIcons or {}
-	elseif self.show == "spellbook" then
-		source = self:SpellbookIcons()
-	else
-		source = self:EquippedIcons()
-	end
-	source = self:FilterKind(source)
-	self:Remember(source)
-	AddHeader(rows, self:SourceTitle(), BreakUpLargeNumbers(#source))
-	AddIconRows(rows, source, columns)
-	return rows
+	return { Section(self:SourceTitle(), BreakUpLargeNumbers(#source), source) }
 end
 
 ---@return string
@@ -674,13 +610,13 @@ function Picker:Refresh()
 		width = (self:GetWidth() or 1) - PICKER_PADDING * 2 - (SCROLL_WIDTH + SCROLL_GAP)
 	end
 	self.columns = math.max(1, math.floor((width + ICON_GAP) / ICON_PITCH))
-	local rows = self:BuildRows()
-	self.rows = rows
-	local provider = CreateDataProvider() --[[@as DataProviderMixin]]
-	for _, row in ipairs(rows) do
-		provider:Insert(row)
+	self.sections = self:BuildSections()
+	local rows = 0
+	for _, section in ipairs(self.sections) do
+		rows = rows + 1 + math.ceil(#section.icons / self.columns)
 	end
-	self.scrollBox:SetDataProvider(provider)
+	-- The rows are only numbers: RowAt finds what one shows when it scrolls into view.
+	self.scrollBox:SetDataProvider(CreateIndexRangeDataProvider(rows))
 	self.scrollBox:ScrollToBegin(true)
 	self:UpdateFilterText()
 	self:UpdateStatus()
@@ -727,6 +663,7 @@ end
 
 ---@param icon any
 function Picker:SetSelected(icon)
+	icon = Icons.FileID(icon)
 	self.selectedIcon = icon
 	self.scrollBox:ForEachFrame(function(row)
 		---@cast row MacroAssistIconRow
@@ -757,7 +694,8 @@ function Picker:Open(icon, body, className)
 	self.search = ""
 	self.show = "all"
 	self.kind = nil
-	self.selectedIcon = icon
+	-- As a FileDataID, which most buttons hold too, so marking the selected one needs no name for each button.
+	self.selectedIcon = Icons.FileID(icon)
 	-- Only the player's own spells and this macro's actions are remembered up front; the All icons labels are read
 	-- when a button is shown, hovered or searched, never by walking the whole client list on open.
 	self.labels = {}
@@ -767,6 +705,17 @@ function Picker:Open(icon, body, className)
 	self:Show()
 	self:Refresh()
 	self.searchBox:SetFocus()
+	local icons, ready = self:AllIcons(), 0
+	self:SetScript("OnUpdate", function()
+		local last = math.min(ready + ICONS_PER_FRAME, #icons)
+		for index = ready + 1, last do
+			Icons.EntryAt(icons, index)
+		end
+		ready = last
+		if Icons.ReadNames(ICONS_PER_FRAME) and ready == #icons then
+			self:SetScript("OnUpdate", nil)
+		end
+	end)
 end
 
 function Picker:Close()

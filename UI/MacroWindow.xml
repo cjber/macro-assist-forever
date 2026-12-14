@@ -189,18 +189,18 @@
 	<!-- One row of the picker's scroll box: a section heading, or one row of icon buttons. The row owns its headings;
 	     the picker creates and hides the icon buttons as the column count changes. -->
 	<Frame name="MacroAssistIconRowTemplate" virtual="true">
-		<Size y="24"/>
+		<Size y="41"/>
 		<Layers>
 			<Layer level="ARTWORK">
 				<FontString parentKey="Title" inherits="GameFontNormal" justifyH="LEFT" wordwrap="false">
 					<Anchors>
-						<Anchor point="TOPLEFT"/>
-						<Anchor point="RIGHT" x="-6" y="0"/>
+						<Anchor point="TOPLEFT" x="0" y="-17"/>
+						<Anchor point="BOTTOMRIGHT" x="-6" y="0"/>
 					</Anchors>
 				</FontString>
 				<FontString parentKey="Note" inherits="GameFontHighlightSmall" justifyH="RIGHT" wordwrap="false">
 					<Anchors>
-						<Anchor point="TOPRIGHT" x="0" y="1"/>
+						<Anchor point="TOPRIGHT" x="0" y="-16"/>
 					</Anchors>
 				</FontString>
 			</Layer>
