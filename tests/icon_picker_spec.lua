@@ -97,10 +97,15 @@ local picker = setmetatable({
 	macroIcons = {},
 	show = "all",
 	search = "",
+	ready = 0,
 	className = "Hunter",
 }, { __index = Picker })
 function picker:Show()
 	self.shown = true
+	-- A list resized while hidden redraws the rows it had as soon as it is shown.
+	if self.sections then
+		self:RowAt(1)
+	end
 end
 function picker:Hide()
 	self.shown = false
@@ -144,11 +149,15 @@ for index = 1, TOTAL do
 end
 ns.IconNameText = table.concat(lines, "\n") .. "\n"
 picker:Open(134400, "", "Hunter")
-picker.OnUpdate()
+picker:OnUpdate()
 yes(Icons.nextName, "one frame read the whole name table")
+_G.GameTooltip = { Hide = function() end }
+picker:Close()
+equal(picker.OnUpdate, nil, "closing the picker left its frame handler running")
+picker:Open(134400, "", "Hunter")
 local frames = 1
 while picker.OnUpdate do
-	picker.OnUpdate()
+	picker:OnUpdate()
 	frames = frames + 1
 end
 yes(frames <= 35, ("getting ready for a search took %d frames"):format(frames))

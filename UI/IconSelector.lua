@@ -107,6 +107,7 @@ local SLOT_LABELS = {
 ---@field kindCache table<string, table[]>?
 ---@field sections MacroAssistIconSection[]
 ---@field columns integer?
+---@field ready integer how many of allIcons are entries
 ---@field show string
 ---@field kind table?
 ---@field search string
@@ -131,6 +132,7 @@ function Picker.Create(parent, surface, editor)
 	frame:SetFrameLevel(surface:GetFrameLevel() + 2)
 	frame.show = "all"
 	frame.search = ""
+	frame.ready = 0
 	frame.editor = editor
 
 	local searchBox = CreateFrame("EditBox", nil, frame, "SearchBoxTemplate") --[[@as MacroAssistSearchBox]]
@@ -684,6 +686,19 @@ function Picker:Pick(icon)
 	end
 end
 
+-- Makes the next icons ready for a search. Runs per frame from Open until every icon is ready or the picker closes.
+function Picker:Prepare()
+	local icons = self:AllIcons()
+	local last = math.min(self.ready + ICONS_PER_FRAME, #icons)
+	for index = self.ready + 1, last do
+		Icons.EntryAt(icons, index)
+	end
+	self.ready = last
+	if Icons.ReadNames(ICONS_PER_FRAME) and last == #icons then
+		self:SetScript("OnUpdate", nil)
+	end
+end
+
 ---@param icon any
 ---@param body string?
 ---@param className string?
@@ -696,30 +711,20 @@ function Picker:Open(icon, body, className)
 	self.kind = nil
 	-- As a FileDataID, which most buttons hold too, so marking the selected one needs no name for each button.
 	self.selectedIcon = Icons.FileID(icon)
-	-- Only the player's own spells and this macro's actions are remembered up front; the All icons labels are read
-	-- when a button is shown, hovered or searched, never by walking the whole client list on open.
+	-- Only the player's own spells and this macro's actions are remembered up front. Any other icon's label is read
+	-- when the player hovers or picks it.
 	self.labels = {}
 	self:Remember(self:Known())
 	self.searchBox:SetText("")
-	self.columns = nil
 	self:Show()
 	self:Refresh()
 	self.searchBox:SetFocus()
-	local icons, ready = self:AllIcons(), 0
-	self:SetScript("OnUpdate", function()
-		local last = math.min(ready + ICONS_PER_FRAME, #icons)
-		for index = ready + 1, last do
-			Icons.EntryAt(icons, index)
-		end
-		ready = last
-		if Icons.ReadNames(ICONS_PER_FRAME) and ready == #icons then
-			self:SetScript("OnUpdate", nil)
-		end
-	end)
+	self:SetScript("OnUpdate", self.Prepare)
 end
 
 function Picker:Close()
 	self.body = nil
+	self:SetScript("OnUpdate", nil)
 	GameTooltip:Hide()
 	self:Hide()
 end

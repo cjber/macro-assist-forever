@@ -133,7 +133,7 @@ function Icons.FileName(icon)
 		local name = Icons.names[icon]
 		if not name and Icons.nextName then
 			-- Not read yet: find this one line instead of reading the table up to it. The plain find is what makes it
-			-- cheap; the text has no line break before its first line.
+			-- cheap. Only the first line has no line break before it.
 			local text, line = ns.IconNameText, icon .. "="
 			local _, last = text:find("\n" .. line, 1, true)
 			if not last and text:sub(1, #line) == line then

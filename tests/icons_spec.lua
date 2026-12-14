@@ -28,7 +28,6 @@ ns.IconNameText = "134400=inv_misc_questionmark\nnot a row\n132204=ability_hunte
 yes(not Icons.ReadNames(1), "one name of two is not the whole table")
 equal(Icons.names[134400], "inv_misc_questionmark", "the question mark is keyed by its FileDataID")
 equal(Icons.names[132204], nil, "reading went past its limit")
-equal(Icons.FileName(132204), "ability_hunter_quickshot", "a name not read yet has no answer")
 yes(Icons.ReadNames(), "reading without a limit did not finish")
 equal(Icons.names[132204], "ability_hunter_quickshot", "the second row is keyed by its FileDataID")
 equal(Icons.FileName(999999), nil, "an unknown FileDataID has no name once all are read")
@@ -37,6 +36,7 @@ equal(Icons.FileName(999999), nil, "an unknown FileDataID has no name once all a
 ns.IconNameText = "134400=inv_misc_questionmark\n132204=ability_hunter_quickshot\n"
 Icons.names, Icons.nextName = {}, 1
 equal(Icons.FileName(134400), "inv_misc_questionmark", "a FileDataID resolves through the table")
+equal(Icons.FileName(132204), "ability_hunter_quickshot", "a name not read yet was not found")
 equal(Icons.FileName("Interface\\Icons\\Ability_Hunter_Quickshot"), "ability_hunter_quickshot", "a path is its name")
 equal(Icons.FileName("INV_Misc_QuestionMark.blp"), "inv_misc_questionmark", "a bare file name keeps no suffix")
 equal(Icons.FileName(999999), nil, "an unknown FileDataID has no name")
