@@ -192,7 +192,6 @@ PICKER_ROW_TOP_GAP = number("ROW_TOP_GAP", PICKER)
 ICON_SIZE = number("ICON_SIZE", PICKER)
 ICON_GAP = number("ICON_GAP", PICKER)
 ICON_PITCH = ICON_SIZE + ICON_GAP
-SECTION_HEIGHT = number("SECTION_HEIGHT", PICKER)
 PICKER_SCROLL_GAP = number("SCROLL_GAP", PICKER)
 PICKER_SCROLL_WIDTH = number("SCROLL_WIDTH", PICKER)
 
@@ -1133,10 +1132,11 @@ def picker_icon(canvas, name, x, y, selected=False, label=None):
 
 
 def picker_section(canvas, x, y, w, title, note=""):
-    canvas.text(x, y + 3, title, FONTS["GameFontNormal"])
+    # As MacroAssistIconRowTemplate: a heading's row is as tall as an icon row, its text in the bottom 24 units.
+    canvas.text(x, y + 20, title, FONTS["GameFontNormal"])
     if note:
-        canvas.text(x, y + 4, note, FONTS["GameFontHighlightSmall"], MUTED, justify="RIGHT", width=w)
-    return y + SECTION_HEIGHT
+        canvas.text(x, y + 21, note, FONTS["GameFontHighlightSmall"], MUTED, justify="RIGHT", width=w)
+    return y + ICON_PITCH
 
 
 def picker_grid(canvas, names, x, y, w, bottom, selected=None, labels=None):

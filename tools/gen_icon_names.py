@@ -17,8 +17,8 @@ Then regenerate the addon data and check it in:
 (for example on a partial CI checkout) it still validates the shape of the checked-in file instead
 of silently passing.
 
-The addon keeps the table as one long-string literal and parses it on the first lookup, so opening
-the picker, not logging in, pays for it.
+The addon keeps the table as one long-string literal and reads names out of it only when the picker
+needs them, so logging in does not pay for it.
 """
 
 from __future__ import annotations
@@ -105,7 +105,7 @@ def write_snapshot(path: Path, icons: list[tuple[int, str]]) -> None:
 
 
 def render(icons: list[tuple[int, str]]) -> str:
-    """The Lua data file: one long-string literal, parsed lazily by Core/Icons.lua."""
+    """The Lua data file: one long-string literal, read by Core/Icons.lua."""
     if any("]]" in name for _, name in icons):
         raise ValueError("an icon name contains ']]' and cannot live in a long string")
     body = "\n".join(f"{file_id}={name}" for file_id, name in icons)
@@ -120,7 +120,7 @@ def render(icons: list[tuple[int, str]]) -> str:
         f"-- {len(icons)} interface/icons/ file names, keyed by FileDataID. Do not edit by hand:\n"
         "-- change the generator or the pinned extraction in tools/data, then regenerate.\n"
         "\n"
-        "-- One string, so login reads one constant and the first icon lookup parses it.\n"
+        "-- One string, so login reads one constant; Core/Icons.lua reads the names out of it.\n"
         "ns.IconNameText = [==[\n"
         f"{body}\n"
         "]==]\n"

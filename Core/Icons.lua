@@ -83,31 +83,45 @@ local ACTION_COMMANDS = {
 	usetoy = true,
 }
 
----@param text string
----@return table<number, string> byID
----@return integer count
-function Icons.Parse(text)
-	local byID = {}
-	local count = 0
-	for line in tostring(text or ""):gmatch("[^\r\n]+") do
-		local id, name = line:match("^(%d+)=(.*)$")
-		local number = id and tonumber(id)
-		if number and name and name ~= "" then
-			byID[number] = name
-			count = count + 1
+-- The client's file names by FileDataID, read out of ns.IconNameText by ReadNames. nextName is where the reading
+-- stopped in that text, and nil once every name is read.
+---@type table<number, string>
+Icons.names = {}
+---@type integer?
+Icons.nextName = 1
+
+-- Reads the next names, or all that are left without a limit, so the picker can spread the whole table over frames.
+---@param limit integer?
+---@return boolean done
+function Icons.ReadNames(limit)
+	local text, names = ns.IconNameText, Icons.names
+	local from = Icons.nextName
+	local left = limit or math.huge
+	while from and left > 0 do
+		local _, last, id, name = text:find("(%d+)=([^\r\n]+)", from)
+		if last then
+			names[tonumber(id)] = name
 		end
+		from = last and last + 1
+		left = left - 1
 	end
-	return byID, count
+	Icons.nextName = from
+	return from == nil
 end
 
--- The parsed client table, built the first time an icon needs its name. Login reads one string; opening the picker
--- and hovering an icon pays for the parse once.
----@return table<number, string>
-function Icons.Names()
-	if not Icons.names then
-		Icons.names = Icons.Parse(ns.IconNameText)
+-- One entry of an icon list. The client's own list holds bare file names, and one becomes an entry when it is first
+-- needed: making an entry for every client icon at once is a freeze the player sees.
+---@param icons (table|string|number)[]
+---@param index integer
+---@return table?
+function Icons.EntryAt(icons, index)
+	local file = icons[index]
+	if file == nil or type(file) == "table" then
+		return file
 	end
-	return Icons.names
+	local entry = { icon = tonumber(file) or ([[INTERFACE\ICONS\]] .. file) }
+	icons[index] = entry
+	return entry
 end
 
 -- An icon as the client hands it over: a FileDataID for most entries, or a path for the loose icon lists. Both become
@@ -116,7 +130,19 @@ end
 ---@return string?
 function Icons.FileName(icon)
 	if type(icon) == "number" then
-		return Icons.Names()[icon]
+		local name = Icons.names[icon]
+		if not name and Icons.nextName then
+			-- Not read yet: find this one line instead of reading the table up to it. The plain find is what makes it
+			-- cheap. Only the first line has no line break before it.
+			local text, line = ns.IconNameText, icon .. "="
+			local _, last = text:find("\n" .. line, 1, true)
+			if not last and text:sub(1, #line) == line then
+				last = #line
+			end
+			name = last and text:match("^[^\r\n]+", last + 1)
+			Icons.names[icon] = name
+		end
+		return name
 	end
 	if type(icon) == "string" and icon ~= "" then
 		local name = icon:match("([^\\/]+)$") or icon
@@ -124,6 +150,17 @@ function Icons.FileName(icon)
 		name = name:lower()
 		return name ~= "" and name or nil
 	end
+end
+
+-- The FileDataID of an icon the client handed over as a path, or the icon itself when the table has no such file.
+---@param icon any
+---@return any
+function Icons.FileID(icon)
+	if type(icon) ~= "string" then
+		return icon
+	end
+	local start = ns.IconNameText:find("=" .. (Icons.FileName(icon) or "") .. "\n", 1, true)
+	return start and tonumber(ns.IconNameText:sub(math.max(1, start - 12), start - 1):match("%d+$")) or icon
 end
 
 ---@param text string?
@@ -216,7 +253,7 @@ end
 -- Search results: the player's own spells and items whose name matches come first, then every icon whose file name
 -- holds the text, in the client's own order. Both lists are case-insensitive plain substrings.
 ---@param known table[]
----@param icons table[]
+---@param icons (table|string|number)[]
 ---@param needle string
 ---@return table[] spells
 ---@return table[] matches
@@ -234,11 +271,14 @@ function Icons.Search(known, icons, needle)
 			spells[#spells + 1] = entry
 		end
 	end
-	-- The icon list runs to every client icon. Its names are Icons.FileName's lowercase file names, so only the
-	-- needle is lowered, once, rather than both strings for every icon on every keystroke.
-	for _, entry in ipairs(icons) do
-		local name = entry.name
-		if type(name) == "string" and name:find(lowered, 1, true) then
+	-- The icon list runs to every client icon. File names are lowercase already, so only the needle is lowered, once,
+	-- rather than both strings for every icon on every keystroke.
+	Icons.ReadNames()
+	local names = Icons.names
+	for index = 1, #icons do
+		local entry = Icons.EntryAt(icons, index) --[[@as table]]
+		local name = names[entry.icon] or Icons.FileName(entry.icon)
+		if name and name:find(lowered, 1, true) then
 			matches[#matches + 1] = entry
 		end
 	end

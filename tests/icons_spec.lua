@@ -23,20 +23,27 @@ load("Core/Icons.lua")
 local Icons = ns.Icons
 
 -- The generated file is one long string of `FileDataID=name` lines; a malformed line is ignored, not fatal.
-local byID, count = Icons.Parse("134400=inv_misc_questionmark\n132204=ability_hunter_quickshot\nnot a row\n")
-equal(count, 2, "two valid rows are counted")
-equal(byID[134400], "inv_misc_questionmark", "the question mark is keyed by its FileDataID")
-equal(byID[132204], "ability_hunter_quickshot", "the second row is keyed by its FileDataID")
-equal(byID[1], nil, "a malformed row adds nothing")
+-- Reading stops at its limit and carries on from there.
+ns.IconNameText = "134400=inv_misc_questionmark\nnot a row\n132204=ability_hunter_quickshot\n"
+yes(not Icons.ReadNames(1), "one name of two is not the whole table")
+equal(Icons.names[134400], "inv_misc_questionmark", "the question mark is keyed by its FileDataID")
+equal(Icons.names[132204], nil, "reading went past its limit")
+yes(Icons.ReadNames(), "reading without a limit did not finish")
+equal(Icons.names[132204], "ability_hunter_quickshot", "the second row is keyed by its FileDataID")
+equal(Icons.FileName(999999), nil, "an unknown FileDataID has no name once all are read")
 
 -- The client hands either a FileDataID or a loose path, and both answer the same lowercase file name.
 ns.IconNameText = "134400=inv_misc_questionmark\n132204=ability_hunter_quickshot\n"
-Icons.names = nil
+Icons.names, Icons.nextName = {}, 1
 equal(Icons.FileName(134400), "inv_misc_questionmark", "a FileDataID resolves through the table")
+equal(Icons.FileName(132204), "ability_hunter_quickshot", "a name not read yet was not found")
 equal(Icons.FileName("Interface\\Icons\\Ability_Hunter_Quickshot"), "ability_hunter_quickshot", "a path is its name")
 equal(Icons.FileName("INV_Misc_QuestionMark.blp"), "inv_misc_questionmark", "a bare file name keeps no suffix")
 equal(Icons.FileName(999999), nil, "an unknown FileDataID has no name")
 yes(Icons.Same(134400, "Interface\\Icons\\INV_Misc_QuestionMark"), "a FileDataID and its path are one icon")
+equal(Icons.FileID("Interface\\Icons\\INV_Misc_QuestionMark"), 134400, "the first line's path has no FileDataID")
+equal(Icons.FileID("Interface\\Icons\\Ability_Hunter_Quickshot"), 132204, "a path has no FileDataID")
+equal(Icons.FileID("Interface\\Icons\\Not_A_File"), "Interface\\Icons\\Not_A_File", "an unknown path was changed")
 yes(not Icons.Same(134400, 132204), "different icons are different")
 yes(Icons.Matches("Ability_Hunter_Pet_Owl", "pet"), "search ignores case")
 yes(not Icons.Matches("Ability_Hunter_Pet_Owl", "pet."), "search is a plain substring, not a pattern")
@@ -77,20 +84,25 @@ local known = {
 	{ icon = 132180, label = "Call Pet" },
 	{ icon = 132204, label = "Arcane Shot" },
 }
+Icons.names = {
+	[2] = "inv_misc_food_19",
+	[3] = "achievement_pet_01",
+	[132179] = "ability_hunter_mendpet",
+}
 local all = {
-	{ icon = 1, name = "ability_hunter_pet_owl" },
-	{ icon = 2, name = "inv_misc_food_19" },
-	{ icon = 132179, name = "ability_hunter_mendpet" },
-	{ icon = 3, name = "achievement_pet_01" },
+	{ icon = "Interface\\Icons\\Ability_Hunter_Pet_Owl" },
+	{ icon = 2 },
+	{ icon = 132179 },
+	{ icon = 3 },
 }
 local spells, matches = Icons.Search(known, all, "pet")
 equal(#spells, 2, "two known spells match pet")
 equal(spells[1].label, "Mend Pet", "the spellbook order puts Mend Pet first")
 equal(spells[2].label, "Call Pet", "Call Pet follows")
 equal(#matches, 3, "three file names match pet")
-equal(matches[1].name, "ability_hunter_pet_owl", "file-name matches keep the client's order")
-equal(matches[2].name, "ability_hunter_mendpet", "the second match follows")
-equal(matches[3].name, "achievement_pet_01", "the third match follows")
+equal(matches[1], all[1], "file-name matches keep the client's order")
+equal(matches[2], all[3], "the second match follows")
+equal(matches[3], all[4], "the third match follows")
 local noneSpells, noneMatches = Icons.Search(known, all, "")
 equal(#noneSpells, 0, "an empty search has no spells")
 equal(#noneMatches, 0, "an empty search has no icons")

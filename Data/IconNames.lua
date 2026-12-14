@@ -8,7 +8,7 @@ end
 -- 30523 interface/icons/ file names, keyed by FileDataID. Do not edit by hand:
 -- change the generator or the pinned extraction in tools/data, then regenerate.
 
--- One string, so login reads one constant and the first icon lookup parses it.
+-- One string, so login reads one constant; Core/Icons.lua reads the names out of it.
 ns.IconNameText = [==[
 132089=ability_ambush
 132090=ability_backstab

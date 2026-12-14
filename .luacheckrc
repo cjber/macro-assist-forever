@@ -10,7 +10,7 @@ read_globals = {
 	"date", "InCombatLockdown",
 	"UIParent", "UISpecialFrames",
 	-- The macro window and editor.
-	"canaccessvalue", "Constants", "CreateDataProvider", "CreateFont",
+	"canaccessvalue", "Constants", "CreateDataProvider", "CreateIndexRangeDataProvider", "CreateFont",
 	"CreateMacro", "CreateScrollBoxListLinearView", "C_Container", "C_Item", "C_Macro", "C_Spell", "C_SpellBook",
 	"DeleteMacro", "EditMacro",
 	"Enum", "EventRegistry", "FONT_COLOR_CODE_CLOSE", "GameFontHighlightSmall", "GameTooltip", "GetCursorPosition", "GetFlyoutInfo",

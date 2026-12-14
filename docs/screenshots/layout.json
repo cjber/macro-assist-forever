@@ -457,9 +457,9 @@
           "name": "picker-list",
           "role": "list",
           "x": 308,
-          "y": 140,
+          "y": 132,
           "w": 532,
-          "h": 308
+          "h": 316
         },
         {
           "name": "picker-status",

@@ -1764,9 +1764,10 @@ scenario("the icon picker previews, searches and keeps a pick through Save", fun
 	equal(window.header.rename:GetText(), "Back to code", "Rename does not become Back to code")
 
 	-- From this macro starts with Automatic, then the icons of what the macro casts, in order.
-	equal(window.picker.rows[1].title, "From this macro", "the first section is not From this macro")
-	equal(window.picker.rows[2].icons[1].icon, 134400, "Automatic is not the first icon")
-	equal(window.picker.rows[2].icons[2].icon, 132204, "the first cast's icon is not second")
+	local fromMacro = window.picker.sections[1]
+	equal(fromMacro.title, "From this macro", "the first section is not From this macro")
+	equal(fromMacro.icons[1].icon, 134400, "Automatic is not the first icon")
+	equal(fromMacro.icons[2].icon, 132204, "the first cast's icon is not second")
 
 	-- Automatic names the action the client would run now, not a guess from the macro's first cast.
 	window.picker:Pick(134400)
@@ -1808,19 +1809,12 @@ scenario("the icon picker previews, searches and keeps a pick through Save", fun
 	sim:advance(0.2)
 	window.picker.searchBox:SetText("pet")
 	sim:advance(0.1)
-	equal(window.picker.rows[1].title, "Your spells", "search does not start with Your spells")
-	equal(window.picker.rows[2].icons[1].label, "Mend Pet", "Mend Pet is not the first search result")
-	check(window.picker.rows[3].title == "All icons", "search does not follow with All icons")
-	check(#window.picker.rows[3].note > 0, "the icon matches have no count")
-	local matchRow
-	for index = 3, #window.picker.rows do
-		if window.picker.rows[index].icons then
-			matchRow = window.picker.rows[index]
-			break
-		end
-	end
-	check(matchRow, "the file-name matches have no icon row")
-	equal(matchRow.icons[1].name, "ability_hunter_pet_wolf", "the file-name match is listed")
+	local spells, matches = unpack(window.picker.sections)
+	equal(spells.title, "Your spells", "search does not start with Your spells")
+	equal(spells.icons[1].label, "Mend Pet", "Mend Pet is not the first search result")
+	equal(matches.title, "All icons", "search does not follow with All icons")
+	check(#matches.note > 0, "the icon matches have no count")
+	equal(matches.icons[1].icon, [[INTERFACE\ICONS\Ability_Hunter_Pet_Wolf]], "the file-name match is not listed")
 	sim:click(window.header.rename)
 	sim:advance(0.1)
 	sim:click(window.cancelButton)
