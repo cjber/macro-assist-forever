@@ -5,7 +5,7 @@ The Blizzard files are only on a developer machine, never on CI, so the generato
 extraction in tools/data/ by default. Rebuild that snapshot from a WoW Forever UI dump with:
 
     python3 tools/gen_commands.py --extract \
-        --blizzard-root ~/drive/proj/wow/wow-handoff/blizzard-ui \
+        --blizzard-root ~/drive/mods/wow/wow-handoff/blizzard-ui \
         --global-strings-csv ~/.cache/wowmock/1.60.1.69913/GlobalStrings.csv
 
 Then regenerate the addon data and check it in:
