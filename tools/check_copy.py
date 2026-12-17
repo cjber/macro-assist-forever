@@ -75,9 +75,9 @@ TAG = re.compile(r"<[^>]+>")
 
 def stacked(path: Path) -> list[str]:
     """Two screenshots with no words between them (WFA-25), one above the other or in one row. A screenshot
-    is an image whose src contains docs/screenshots/, the game client captures, given both as a relative
-    path and as a raw GitHub URL. A row that belongs together is one image; badges and support buttons are
-    not screenshots."""
+    is an image whose src contains docs/screenshots/, which tools/screenshots.py writes both as a relative
+    path and as a raw GitHub URL. A row that belongs together is one image composed by tools/screenshots.py;
+    badges and support buttons are not screenshots."""
     found = []
     last_image = 0  # line of the last screenshot since any words
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
