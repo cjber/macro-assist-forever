@@ -1642,8 +1642,8 @@ function Window:WriteMacro(index, name, icon, body)
 	-- macro moved into it. A result with no live index is a refused write, not a success on the old index, and the
 	-- snapshot taken before it is rolled back so a refusal leaves no history entry.
 	local tab = self:TabForIndex(index)
-	local renamed = name and oldName and name ~= oldName
-	local before = renamed and self:TabMacros(tab)
+	-- A rename moves the macro in the client's order; the tab's macros from before it let the list order follow.
+	local before = name and oldName and name ~= oldName and self:TabMacros(tab) or nil
 	local actual = EditMacro(index, name, icon, body)
 	if type(actual) ~= "number" or actual <= 0 then
 		if oldName and snapshot then
@@ -1651,7 +1651,7 @@ function Window:WriteMacro(index, name, icon, body)
 		end
 		return false
 	end
-	if renamed then
+	if before then
 		ns.History.Rename(MacroAssistForeverDB, oldName, name)
 		local base = tab == 1 and 0 or MAX_ACCOUNT
 		self:FollowOrder(tab, before, index - base, actual - base)
