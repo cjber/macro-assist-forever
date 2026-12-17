@@ -28,8 +28,11 @@
 | lansman | Visible separators between macro details on the Russian client | GitHub; #335 |
 | briped | Reported the editor caret drifting on wrapped lines and problem tooltips that followed the mouse | GitHub; #348 |
 | kaanvict | Reported long macro lines cut off with an ellipsis | GitHub; #372 |
+| eisn | Reorder and hide macros in the list | CurseForge thread 100025006; #336 |
 
 ## Inspired by
 
 | Who | What | Notes |
 |---|---|---|
+| [MacroToolkit](https://www.curseforge.com/wow/addons/macro-toolkit) | A macro window you can move and resize | The idea only, no code copied; #230 |
+| [ImprovedMacroFrame](https://www.curseforge.com/wow/addons/improved-macro-frame) | A larger, resizable macro window | The idea only, no code copied; #230 |

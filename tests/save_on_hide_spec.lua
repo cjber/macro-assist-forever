@@ -162,6 +162,11 @@ _G.UnitName = function()
 	return "Syrberus"
 end
 _G.SetPortraitTexture = function() end
+_G.ForeverCore = {
+	CharacterKey = function()
+		return "Syrberus-1"
+	end,
+}
 _G.GetNumMacros = function()
 	return #macros, 0
 end
@@ -273,6 +278,7 @@ load("Locales/enUS.lua")
 load("Core/Length.lua")
 load("Core/History.lua")
 load("Core/CharacterMacros.lua")
+load("Core/MacroOrder.lua")
 ns.CharacterMacros.CaptureCurrent = function()
 	return "Syrberus-Forever"
 end

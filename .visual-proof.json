@@ -1,23 +1,58 @@
 {
-  "input_digest": "5ddabae4aceba58eaa24bd19f6eb1cea1961b5cc1ab6fa40d12d98bfec8132ed",
-  "runtime_sha256": "5ddabae4aceba58eaa24bd19f6eb1cea1961b5cc1ab6fa40d12d98bfec8132ed",
-  "candidate": "aaeb355e7b7f06c7c390b91d4d73a59905d620fc1b3eb9b004a9ceb9c26eeef8",
-  "client_build": "1.60.1.70959 (Interface 16001)",
+  "input_digest": "301ddc9ecc35a6d2667618dd062fb59153320f327a5299e1fd60ce666433c218",
+  "runtime_sha256": "301ddc9ecc35a6d2667618dd062fb59153320f327a5299e1fd60ce666433c218",
+  "candidate": "1e3a5ebb08428ad2040ed3cf6ccd3a72a0037de00a93c56cbb59cc2f701b40b9",
+  "client_build": "1.60.1.71427 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "d826aca422add55407980f3caa4040cc1ed9a2a5",
+  "source_commit": "64eaf2b817f8856db9b338e4037df88c593deb78",
   "flows": [
     {
-      "name": "macro-window",
+      "name": "window",
       "steps": [
-        "/macroassist"
+        "/m"
+      ],
+      "inputs": [
+        {
+          "click": [
+            912,
+            270
+          ]
+        }
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "resize",
+      "steps": [
+        "/m"
+      ],
+      "inputs": [
+        {
+          "click": [
+            912,
+            270
+          ]
+        },
+        {
+          "drag": [
+            867,
+            601,
+            1060,
+            700
+          ]
+        }
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/4be4415483c06af7369e0b1976791e83/raw/4f4085079b34c793e763b58cb0b311a1991027fe/1-macro-window.png",
-      "sha256": "18621e0b1985cb3616a9a93b2379f367d0fa23ba4ddd198b3a8af872c788ef85"
+      "url": "https://gist.githubusercontent.com/cjber/46bc5689fbdf5fed918377ec41e4a104/raw/3f14ba5cee63fd81b324b5c23eeacc70e8e598ce/1-window.png",
+      "sha256": "e10157120a27561fe74078e0e8c0bd1b1a29dab9482293a0255d13b0c89dd9e8"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/46bc5689fbdf5fed918377ec41e4a104/raw/3f14ba5cee63fd81b324b5c23eeacc70e8e598ce/2-resize.png",
+      "sha256": "85062cdd8542195925b12955eb3ff704e3fd6b1b8625f5acabd4c0f40915c8f2"
     }
   ]
 }

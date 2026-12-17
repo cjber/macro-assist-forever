@@ -65,9 +65,28 @@ jobs:
       # Checks the screenshot renderer's editor layout; Pillow comes from tools/pyproject.toml's dev group.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv run --project tools --frozen --group dev python tools/screenshots_test.py
-      # A screenshot older than the code it is drawn from (docs/screenshots/scenes/<image>.sha256).
+      # A screenshot older than the code it is drawn from (docs/previews/scenes/<image>.sha256).
       - run: python3 tools/check_screenshots.py
       - run: python3 tools/visual_audit.py
+
+  # Data/Commands.lua, Data/IconNames.lua and Locales/phrases.txt are generated from pinned input; the cache keeps
+  # each generator's inputs so a partial checkout still compares the checked-in files.
+  generated:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: tools/.cache
+          key: regeneration-${{ runner.os }}-${{ hashFiles('tools/gen_*.py') }}
+          restore-keys: regeneration-${{ runner.os }}-
+      - run: python3 tools/gen_commands.py --check
+      - run: python3 tools/gen_icon_names.py --check
+      - run: python3 -m tools.phrases --check
 
   python:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
@@ -81,8 +100,6 @@ jobs:
       # The Python tools are tools/pyproject.toml's dev group, resolved in tools/uv.lock.
       - run: uv run --project tools --frozen --group dev ruff check tools
       - run: uv run --project tools --frozen --group dev ruff format --check tools
-      - run: python3 tools/gen_commands.py --check
-      - run: python3 tools/gen_icon_names.py --check
 
   typecheck:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft

@@ -302,6 +302,7 @@ function Picker:InitializeRow(row, index)
 			button:SetShown(entry ~= nil)
 		end
 		if entry then
+			-- art-ok: a square icon file in the square picker button
 			button.Icon:SetTexture(entry.icon)
 			button.Gold:SetShown(Icons.Same(entry.icon, self.selectedIcon))
 			button.Label:SetText(entry.auto and L["Auto"] or "")

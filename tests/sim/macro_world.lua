@@ -151,9 +151,9 @@ function M.install(sim)
 		{ name = "Raptor Strike", rank = 5, id = 2973, icon = 132212 },
 		{ name = "Mend Pet", id = 136, icon = 132179 },
 		{ name = "Revive Pet", id = 982, icon = 136081 },
-		{ name = "Feign Death", id = 5384, icon = 136145 },
+		{ name = "Feign Death", id = 5384, icon = 136145, noRange = true },
 		{ name = "Hunter's Mark", id = 1130, icon = 132212 },
-		{ name = "Aspect of the Cheetah", id = 5118, icon = 132242 },
+		{ name = "Aspect of the Cheetah", id = 5118, icon = 132242, noRange = true },
 		{ name = "Serpent Sting", id = 1978, icon = 132208 },
 		{ name = "Concussive Shot", id = 5116, icon = 135860 },
 	}
@@ -170,7 +170,7 @@ function M.install(sim)
 			id = 42,
 			name = "Pet Utilities",
 			slots = {
-				{ name = "Call Pet", id = 883, known = true },
+				{ name = "Call Pet", id = 883, known = true, noRange = true },
 				{ name = "Feed Pet", id = 6991, known = false },
 			},
 		},
@@ -299,6 +299,11 @@ function M.install(sim)
 	sim.impl["C_Spell.GetSpellTexture"] = function(spellID)
 		local spell = spellByID[spellID]
 		return spell and spell.icon or 134400
+	end
+	-- A self-cast spell (noRange) has no range, as the client answers it, so "What it does" names no target for it.
+	sim.impl["C_Spell.SpellHasRange"] = function(name)
+		local spell = type(name) == "number" and spellByID[name] or spellByName[tostring(name):lower()]
+		return spell ~= nil and not spell.noRange
 	end
 	sim.impl["C_Spell.GetSpellInfo"] = function(name)
 		if type(name) == "number" and sim.spellNameHidden and sim.spellNameHidden[name] then

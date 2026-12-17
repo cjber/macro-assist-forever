@@ -87,6 +87,7 @@ function Panel.Create(parent, onApply)
 	frame:SetToplevel(true)
 	frame:EnableMouse(true)
 	frame.TitleContainer.TitleText:SetText(L["Shorten macro"])
+	-- art-ok: the addon's square icon file in the template's round portrait, as Blizzard's portraits take one
 	frame.PortraitContainer.portrait:SetTexture(ns.Icon)
 	frame.Inset:Hide()
 	frame.CloseButton:SetScript("OnClick", function()

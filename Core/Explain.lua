@@ -424,6 +424,28 @@ local function ClauseAction(clause)
 	return table.concat(names, ", ")
 end
 
+-- Whether every action the clause names is known to take no target, by the caller's `takesTarget(name)`: false for
+-- a spell such as Call Pet or an Aspect, true for one with a range, nil when it cannot tell. Without the predicate, or
+-- for any action it cannot tell, the clause keeps its target phrase.
+---@param clause MacroAssistClause
+---@param takesTarget (fun(name: string): boolean?)?
+---@return boolean
+local function TakesNoTarget(clause, takesTarget)
+	if not takesTarget or not clause.args then
+		return false
+	end
+	local any = false
+	for _, item in ipairs(clause.args.items) do
+		if item.name and item.name ~= "" then
+			if takesTarget(item.name) ~= false then
+				return false
+			end
+			any = true
+		end
+	end
+	return any
+end
+
 -- The row key a clause belongs to: its modifier, or Click when it has none. An unsupported modifier skips the clause.
 ---@param clause MacroAssistClause
 ---@return string? key
@@ -466,8 +488,9 @@ end
 ---@field count? integer the number of actions joined into these cases
 
 ---@param body string?
+---@param takesTarget (fun(name: string): boolean?)? says whether a spell takes a target, from the client's data
 ---@return MacroAssistExplainCases
-local function ExplainCases(body)
+local function ExplainCases(body, takesTarget)
 	if type(body) ~= "string" or body == "" then
 		return {} --[[@as MacroAssistExplainCases]]
 	end
@@ -508,7 +531,7 @@ local function ExplainCases(body)
 				local key, understood = ClauseKey(clause)
 				local target = ClauseTarget(clause)
 				if action and understood and target then
-					local text = action .. " " .. target
+					local text = TakesNoTarget(clause, takesTarget) and action or (action .. " " .. target)
 					local extra = ClauseExtra(clause)
 					if extra then
 						text = text .. " " .. extra

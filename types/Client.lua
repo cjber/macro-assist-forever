@@ -25,6 +25,8 @@ C_InputInterfaceStyle = nil
 ---@field history table<string, MacroAssistHistoryRecord>
 ---@field characters? table<string, table>
 ---@field position? { x: number, y: number } The macro window's top left, from UIParent's top left, once moved
+---@field size? { width?: number, height?: number } The macro window's size, once resized
+---@field order? table The macro list's order and hidden set per tab (Core/MacroOrder.lua)
 ---@type MacroAssistSaved
 MacroAssistForeverDB = nil
 

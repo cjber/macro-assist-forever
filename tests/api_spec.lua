@@ -98,6 +98,10 @@ _G.ForeverCore = {
 }
 
 local ns = {}
+-- The translations return early on any locale but their own.
+_G.GetLocale = function()
+	return "enUS"
+end
 local toc = assert(io.open("MacroAssistForever.toc", "r"))
 for line in toc:lines() do
 	local entry = line:match("^%s*([^#%s].*)$")

@@ -19,7 +19,6 @@ local INSET_RIGHT = -10
 local LIST_LEFT = INSET_LEFT
 local LIST_TOP = -60
 local LIST_WIDTH = 250
-local LIST_HEIGHT = 398
 -- LargeSideTabButtonTemplate's art hangs off the window's right edge, as the game's spellbook, Professions,
 -- Collections and Housing windows anchor theirs: the tab's TOPLEFT on the frame's TOPRIGHT at x 0 (the spellbook
 -- reaches -2), then each later tab below the last.
@@ -66,6 +65,14 @@ local SCROLL_WIDTH = 18
 -- (Blizzard_UIParentPanelManager/Shared/UIPanelLayoutFrame.lua: LEFT_OFFSET and TOP_OFFSET).
 local LEFT_PANEL_X = 16
 local LEFT_PANEL_Y = -116
+-- The resize grip in the bottom-right corner: the client's square window-resize atlas at twice its 8 units, inside the
+-- frame's border, taking the mouse 4 units past its art on every side so it is easy to catch. Save moves left to
+-- clear it. The window never grows past the screen less this margin, so its title bar, grip and side tabs stay in
+-- reach.
+local GRIP = { size = 16, inset = 7, reach = 4, screenMargin = 60 }
+GRIP.footerRight = -(GRIP.inset + GRIP.size + GRIP.reach + FOOTER_GAP)
+-- A hidden macro's row when the list shows hidden macros.
+local HIDDEN_ALPHA = 0.5
 
 local WHITE_ICON_FRAME = "Interface\\Common\\WhiteIconFrame"
 local MUTED = { 0.55, 0.55, 0.55 }
@@ -182,6 +189,7 @@ local ACTION_SLOTS = 180
 ---@field searchBox MacroAssistSearchBox
 ---@field count FontString
 ---@field listInset Frame
+---@field resizeGrip Button
 ---@field charactersButton Button
 ---@field charactersPanel Frame
 ---@field currentCharacter? string
@@ -227,7 +235,10 @@ local ACTION_SLOTS = 180
 ---@field count integer?
 ---@field base integer?
 ---@field maximum integer?
----@field desiredPosition integer?
+---@field desiredPosition integer? the list position to select on the next refresh
+---@field shown MacroAssistOrderEntry[]? the list as last drawn, in the player's order
+---@field showHidden boolean? whether the list shows hidden macros, for this session
+---@field unnamedOrder MacroAssistOrderRecord? the character tab's order before the client names the character
 local Window = {}
 ns.MacroWindow = Window
 
@@ -297,6 +308,7 @@ local function BuildHeader(frame)
 	header.iconButton = button
 	local border = button:CreateTexture(nil, "ARTWORK")
 	border:SetAllPoints(button)
+	-- art-ok: a square icon frame on the square icon button
 	border:SetTexture(WHITE_ICON_FRAME)
 	border:SetVertexColor(NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b, 1)
 	local icon = button:CreateTexture(nil, "ARTWORK")
@@ -404,6 +416,92 @@ local function Place(frame)
 	end
 end
 
+-- The window's resize limits: never smaller than its own layout, never larger than the screen less a margin. Given
+-- the placed window, a drag also stops at the screen's right and bottom edges, so the grip never leaves the screen
+-- and the drop keeps the top-left where Place puts it.
+---@param frame Frame?
+---@return number minWidth
+---@return number minHeight
+---@return number maxWidth
+---@return number maxHeight
+local function SizeBounds(frame)
+	local screenWidth = UIParent:GetWidth() or WINDOW_WIDTH
+	local width = math.floor(screenWidth - GRIP.screenMargin)
+	local height = math.floor((UIParent:GetHeight() or WINDOW_HEIGHT) - GRIP.screenMargin)
+	local left, top = frame and frame:GetLeft(), frame and frame:GetTop()
+	if left and top then
+		width = math.min(width, math.floor(screenWidth - left))
+		height = math.min(height, math.floor(top))
+	end
+	return WINDOW_WIDTH, WINDOW_HEIGHT, math.max(WINDOW_WIDTH, width), math.max(WINDOW_HEIGHT, height)
+end
+
+-- The size the player last left the window at, kept in the saved variables and clamped to the bounds, so a smaller
+-- screen or a larger UI scale never opens it past the edge. A missing or malformed size is the window's own.
+---@param frame Frame
+local function Resize(frame)
+	local minWidth, minHeight, maxWidth, maxHeight = SizeBounds()
+	frame:SetResizeBounds(minWidth, minHeight, maxWidth, maxHeight)
+	local db = type(MacroAssistForeverDB) == "table" and MacroAssistForeverDB or nil
+	local saved = db and type(db.size) == "table" and db.size or {}
+	local width = type(saved.width) == "number" and saved.width or WINDOW_WIDTH
+	local height = type(saved.height) == "number" and saved.height or WINDOW_HEIGHT
+	frame:SetSize(math.min(maxWidth, math.max(minWidth, width)), math.min(maxHeight, math.max(minHeight, height)))
+end
+
+-- The grip in the bottom-right corner. A left drag sizes the window from that corner and the drop is saved; a
+-- right-click goes back to the window's own size. Everything inside is anchored on both sides, so it follows.
+---@param frame Frame
+---@return Button
+local function BuildGrip(frame)
+	local grip = CreateFrame("Button", nil, frame)
+	grip:SetSize(GRIP.size, GRIP.size)
+	grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -GRIP.inset, GRIP.inset)
+	grip:SetHitRectInsets(-GRIP.reach, -GRIP.reach, -GRIP.reach, -GRIP.reach)
+	-- The set's plain state is a dark navy triangle that vanishes on the frame, so the grip rests on its light-edged
+	-- state and hovering adds the same art on top, as the game's chat grip brightens on hover.
+	-- art-ok: the square 8x8 atlas filling the square button at twice its size
+	grip:SetNormalAtlas("uitools-icon-window-resize-over")
+	-- art-ok: the same square art, drawn additively over the rest state
+	grip:SetHighlightAtlas("uitools-icon-window-resize-over", "ADD")
+	-- art-ok: the same set's square pressed state, as above
+	grip:SetPushedAtlas("uitools-icon-window-resize-down")
+	grip:RegisterForClicks("RightButtonUp")
+	grip:SetScript("OnMouseDown", function(_, button)
+		if button == "LeftButton" then
+			frame:SetResizeBounds(SizeBounds(frame))
+			frame:StartSizing("BOTTOMRIGHT", true)
+		end
+	end)
+	grip:SetScript("OnMouseUp", function(_, button)
+		if button ~= "LeftButton" then
+			return
+		end
+		frame:StopMovingOrSizing()
+		local width, height = frame:GetSize()
+		if type(MacroAssistForeverDB) == "table" and width and height then
+			MacroAssistForeverDB.size = { width = math.floor(width + 0.5), height = math.floor(height + 0.5) }
+		end
+		-- Sizing from the bottom-right corner leaves the top-left where it was; anchor it back where Place keeps it.
+		Place(frame)
+	end)
+	grip:SetScript("OnClick", function()
+		if type(MacroAssistForeverDB) == "table" then
+			MacroAssistForeverDB.size = {}
+		end
+		Resize(frame)
+		Place(frame)
+	end)
+	grip:SetScript("OnEnter", function(target)
+		ShowButtonTooltip(
+			target,
+			L["Drag to resize the window. Its size is kept for next time. Right-click to go back to the normal size."]
+		)
+	end)
+	grip:SetScript("OnLeave", HideButtonTooltip)
+	return grip
+end
+
 ---@return table
 function Window.Create()
 	if Window.frame then
@@ -415,7 +513,8 @@ function Window.Create()
 	Window.frame = frame
 	-- Escape closes it when it stands alone; over Blizzard's panel, the panel's own close has already hidden it.
 	table.insert(UISpecialFrames, "MacroAssistForeverFrame")
-	frame:SetSize(WINDOW_WIDTH, WINDOW_HEIGHT)
+	frame:SetResizable(true)
+	Resize(frame)
 	frame:SetFrameStrata("HIGH")
 	Place(frame)
 	frame:SetFrameLevel(10)
@@ -440,14 +539,16 @@ function Window.Create()
 		Place(self)
 	end)
 	frame.TitleContainer.TitleText:SetText(L["Macros"])
+	-- art-ok: the addon's square icon file in the template's round portrait, as Blizzard's portraits take one
 	frame.PortraitContainer.portrait:SetTexture(ns.Icon)
 	frame.Inset:Hide()
+	frame.resizeGrip = BuildGrip(frame)
 	frame.CloseButton:SetScript("OnClick", function()
 		Window.ClosePanel()
 	end)
 	BindTooltip(frame.CloseButton, L["Closes the window. Edits are saved out of combat; use Cancel to discard them."])
 
-	local name = ns.Readable(UnitName("player")) or L["General"]
+	local name = ns.Readable(UnitName("player")) or L["General"] -- multi-value: ns.Readable drops the realm
 	---@type MacroAssistTab[]
 	local tabs = {}
 	for index = 1, 2 do
@@ -492,9 +593,26 @@ function Window.Create()
 	count:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
 	frame.count = count
 
+	-- The list keeps its width and grows with the window's height, down to the footer.
 	local listInset = CreateFrame("Frame", nil, frame, "InsetFrameTemplate")
 	listInset:SetPoint("TOPLEFT", frame, "TOPLEFT", LIST_LEFT, LIST_TOP)
-	listInset:SetSize(LIST_WIDTH, LIST_HEIGHT)
+	listInset:SetPoint("BOTTOMLEFT", frame, "BOTTOMLEFT", LIST_LEFT, BOTTOM_OFFSET)
+	listInset:SetWidth(LIST_WIDTH)
+	-- A right-click on the list's empty space opens the list's menu, so hidden macros can be shown even when every
+	-- row is hidden. A left drag there still moves the window, as it did before the list took the mouse.
+	listInset:EnableMouse(true)
+	listInset:SetScript("OnMouseUp", function(_, button)
+		if button == "RightButton" then
+			Window:OpenListMenu(listInset)
+		end
+	end)
+	listInset:RegisterForDrag("LeftButton")
+	listInset:SetScript("OnDragStart", function()
+		frame:GetScript("OnDragStart")(frame)
+	end)
+	listInset:SetScript("OnDragStop", function()
+		frame:GetScript("OnDragStop")(frame)
+	end)
 	frame.listInset = listInset
 
 	local scrollBox = CreateFrame("Frame", nil, listInset, "WowScrollBoxList") --[[@as MacroAssistScrollBox]]
@@ -519,8 +637,8 @@ function Window.Create()
 	frame.scrollBox = scrollBox
 	frame.scrollBar = scrollBar
 	local empty = listInset:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-	empty:SetPoint("CENTER", listInset, "CENTER", 0, 0)
-	empty:SetText(L["No macros yet. Press New to make one."])
+	empty:SetPoint("LEFT", listInset, "LEFT", 12, 0)
+	empty:SetPoint("RIGHT", listInset, "RIGHT", -12, 0)
 	empty:SetTextColor(MUTED[1], MUTED[2], MUTED[3])
 	empty:Hide()
 	frame.empty = empty
@@ -572,7 +690,7 @@ function Window.Create()
 	characters:SetText(L["Characters"])
 	local save = CreateFrame("Button", nil, frame, "SharedButtonSmallTemplate")
 	save:SetSize(BUTTON_WIDTH, BUTTON_HEIGHT)
-	save:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", INSET_RIGHT, 8)
+	save:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", GRIP.footerRight, 8)
 	save:SetText(L["Save"])
 	save:SetMotionScriptsWhileDisabled(true)
 	BindTooltip(save, L["Saves your edits now. Closing the window also saves them out of combat."])
@@ -627,6 +745,7 @@ function Window.Create()
 	characterPanel:SetToplevel(true)
 	characterPanel:EnableMouse(true)
 	characterPanel.TitleContainer.TitleText:SetText(L["Copy from another character"])
+	-- art-ok: the addon's square icon file in the template's round portrait, as Blizzard's portraits take one
 	characterPanel.PortraitContainer.portrait:SetTexture(ns.Icon)
 	characterPanel.Inset:Hide()
 	local selectedSource
@@ -860,7 +979,6 @@ function Window.Create()
 			Window.dirty = false
 			Window.pendingName = nil
 			Window.pendingIcon = nil
-			Window.desiredPosition = created - (Window.base or 0)
 			Window:LoadSelected()
 		elseif replaced then
 			-- Replace edited the selected macro's store but not the editor, and RefreshList has no reason to reload the
@@ -1060,6 +1178,7 @@ end
 ---@param data table
 function Window:InitializeRow(row, data)
 	row.macroIndex = data.index
+	-- art-ok: a square macro icon in the square icon slot
 	row.Icon:SetTexture(data.icon)
 	row.Icon:SetTexCoord(ICON_TEXCOORD[1], ICON_TEXCOORD[2], ICON_TEXCOORD[3], ICON_TEXCOORD[4])
 	row.Name:SetText(data.name or "")
@@ -1068,8 +1187,12 @@ function Window:InitializeRow(row, data)
 	if not slots or #slots == 0 then
 		summary = summary ~= "" and L["%s • Not on a bar"]:format(summary) or L["Not on a bar"]
 	end
+	if data.hidden then
+		summary = L["Hidden • %s"]:format(summary)
+	end
 	row.Summary:SetText(summary)
 	row.Summary:SetTextColor(ROW_MUTED[1], ROW_MUTED[2], ROW_MUTED[3])
+	row:SetAlpha(data.hidden and HIDDEN_ALPHA or 1)
 	local selected = data.index == self.selected
 	row.Selected:SetShown(selected)
 	row.SelectedBar:SetShown(selected)
@@ -1085,8 +1208,13 @@ function Window:InitializeRow(row, data)
 	end
 	row.Highlight:Hide()
 	row:RegisterForDrag("LeftButton")
-	row:SetScript("OnClick", function()
-		Window:SelectMacro(row.macroIndex)
+	row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+	row:SetScript("OnClick", function(_, button)
+		if button == "RightButton" then
+			Window:OpenRowMenu(row, data.key, data.name, data.hidden)
+		else
+			Window:SelectMacro(row.macroIndex)
+		end
 	end)
 	row:SetScript("OnDragStart", function()
 		-- PickupMacro is protected: in combat the game blocks the call and reports an action failed.
@@ -1156,6 +1284,139 @@ function Window:TabBounds()
 	return MAX_ACCOUNT, numCharacter, MAX_CHARACTER
 end
 
+-- One tab's macros in the client's order, each with its live index, as Core/MacroOrder.lua reads them.
+---@param tab integer
+---@return { name: string, index: integer }[]
+function Window.TabMacros(_, tab)
+	local numAccount, numCharacter = GetNumMacros()
+	local base = tab == 1 and 0 or MAX_ACCOUNT
+	local count = (tab == 1 and numAccount or numCharacter) or 0
+	local macros = {}
+	for index = 1, count do
+		macros[index] = { name = GetMacroInfo(base + index) or "", index = base + index }
+	end
+	return macros
+end
+
+-- The tab's saved order and hidden set: the General tab's is shared, a character tab's belongs to this character.
+---@param tab integer
+---@return MacroAssistOrderRecord
+function Window:OrderRecord(tab)
+	local characterKey = ForeverCore.CharacterKey()
+	if tab == 2 and (type(characterKey) ~= "string" or characterKey == "") then
+		-- The client has not named the character yet: keep one unsaved record for the session, so a move or hide
+		-- from the menu lands in the record the list reads.
+		self.unnamedOrder = self.unnamedOrder or ns.MacroOrder.Record({}, 2, nil)
+		return self.unnamedOrder
+	end
+	return ns.MacroOrder.Record(MacroAssistForeverDB, tab, characterKey)
+end
+
+-- Shows the macro at a live index again if the player hid it, for a flow that selects it on purpose.
+---@param index integer
+function Window:Unhide(index)
+	local tab = self:TabForIndex(index)
+	local base = tab == 1 and 0 or MAX_ACCOUNT
+	local key = ns.MacroOrder.Keys(self:TabMacros(tab))[index - base]
+	if key then
+		ns.MacroOrder.SetHidden(self:OrderRecord(tab), key, false)
+	end
+end
+
+-- Carries the tab's order and hidden set across a write that added, removed or renamed one macro, given the tab's
+-- macros from before it and the positions it changed.
+---@param tab integer
+---@param before table[]
+---@param removed integer?
+---@param added integer?
+function Window:FollowOrder(tab, before, removed, added)
+	ns.MacroOrder.Follow(self:OrderRecord(tab), before, self:TabMacros(tab), removed, added)
+end
+
+---@param description ForeverMenuDescription
+---@param text string
+local function MenuTooltip(description, text)
+	description:SetTooltip(function(tooltip)
+		tooltip:AddLine(text, 1, 1, 1, true)
+	end)
+end
+
+-- The entries every list menu ends with: show or leave out hidden macros, and put the tab back in the game's order.
+---@param root ForeverMenuDescription
+function Window.AddListEntries(_, root)
+	MenuTooltip(
+		root:CreateCheckbox(L["Show hidden macros"], function()
+			return Window.showHidden == true
+		end, function()
+			Window.showHidden = not Window.showHidden
+			Window:RefreshList()
+		end),
+		L["Lists hidden macros too, dimmed, so you can unhide them."]
+	)
+	MenuTooltip(
+		root:CreateButton(L["Reset order"], function()
+			ns.MacroOrder.Reset(Window:OrderRecord(Window.tab))
+			Window:RefreshList()
+		end),
+		L["Puts this tab's macros back in the game's order. Hidden macros stay hidden."]
+	)
+end
+
+-- The list's own menu, from a right-click on its empty space.
+---@param owner Region
+function Window.OpenListMenu(_, owner)
+	ForeverCore.ContextMenu(owner, function(_, root)
+		Window:AddListEntries(root)
+	end)
+end
+
+-- A row's menu: move the macro in this list, hide or unhide it, then the list's own entries. Moving and hiding only
+-- change our saved order, never the macro store, so they work in combat too.
+---@param row Frame
+---@param key string
+---@param name string
+---@param hidden boolean?
+function Window:OpenRowMenu(row, key, name, hidden)
+	local tab = self.tab
+	ForeverCore.ContextMenu(row, function(_, root)
+		local record = Window:OrderRecord(tab)
+		local macros = Window:TabMacros(tab)
+		local canUp, canDown = ns.MacroOrder.CanMove(macros, record, key, Window.showHidden)
+		root:CreateTitle(name)
+		for _, move in ipairs({
+			{ L["Move to top"], "top", canUp },
+			{ L["Move up"], "up", canUp },
+			{ L["Move down"], "down", canDown },
+			{ L["Move to bottom"], "bottom", canDown },
+		}) do
+			root:CreateButton(move[1], function()
+				ns.MacroOrder.Move(record, Window:TabMacros(tab), key, move[2], Window.showHidden)
+				Window:RefreshList()
+			end):SetEnabled(move[3])
+		end
+		root:CreateDivider()
+		if hidden then
+			MenuTooltip(
+				root:CreateButton(L["Unhide"], function()
+					ns.MacroOrder.SetHidden(record, key, false)
+					Window:RefreshList()
+				end),
+				L["Shows this macro in the list again."]
+			)
+		else
+			MenuTooltip(
+				root:CreateButton(L["Hide"], function()
+					ns.MacroOrder.SetHidden(record, key, true)
+					Window:RefreshList()
+				end),
+				L["Hides this macro from this list only. It still works on your action bars and key bindings."]
+			)
+		end
+		root:CreateDivider()
+		Window:AddListEntries(root)
+	end)
+end
+
 ---@param keepScrollOffset number? the scroll offset to restore after a tab switch
 function Window:RefreshList(keepScrollOffset)
 	if not self.frame then
@@ -1165,25 +1426,30 @@ function Window:RefreshList(keepScrollOffset)
 	self.count = count
 	self.base = base
 	self.maximum = maximum
-	local position
-	if self.desiredPosition then
-		position = self.desiredPosition
-	elseif self.selected and self.selected > base and self.selected <= base + count then
-		position = self.selected - base
-	elseif self.selected == nil and count > 0 then
-		position = 1
-	end
-	if position and position > count then
-		position = count
-	end
-	if position and position < 1 then
-		position = count > 0 and 1 or nil
-	end
+	-- The list draws in the player's order with hidden macros left out (Core/MacroOrder.lua), so the position kept
+	-- across a refresh is the macro's place in that list. A selected macro the list does not show, such as one just
+	-- hidden, gives way to the first macro it does.
+	local record = self:OrderRecord(self.tab)
+	local shown = ns.MacroOrder.Display(self:TabMacros(self.tab), record, self.showHidden)
+	local position = self.desiredPosition
 	if not position then
-		position = count > 0 and 1 or nil
+		for index, entry in ipairs(shown) do
+			if entry.macro.index == self.selected then
+				position = index
+				break
+			end
+		end
 	end
+	position = position and math.max(1, math.min(position, #shown)) or 1
 	self.desiredPosition = nil
-	if count == 0 then
+	if not shown[position] or shown[position].macro.index ~= self.selected then
+		-- Leaving the selection can save a rename, which moves every index after it, so read the list again after.
+		self:LeaveSelected()
+		shown = ns.MacroOrder.Display(self:TabMacros(self.tab), record, self.showHidden)
+		position = math.max(1, math.min(position, #shown))
+	end
+	self.shown = shown
+	if #shown == 0 then
 		self.deleteArmed = false
 		self.selected = nil
 		self.dirty = false
@@ -1194,23 +1460,22 @@ function Window:RefreshList(keepScrollOffset)
 		end
 		self.frame.editor:SetText("")
 	else
-		local newSelected = base + position
+		local newSelected = shown[position].macro.index
 		if newSelected ~= self.selected then
-			self:LeaveSelected()
 			self.selected = newSelected
 			self:LoadSelected()
 		end
 	end
 
 	local needle = (self.filter or ""):lower()
-	local selectedVisible = false
+	local selectedRow
 	local provider = CreateDataProvider() --[[@as DataProviderMixin]]
 	-- A summary is a pure function of the body, and a refresh (UPDATE_MACROS, a tab switch, a filter)
 	-- otherwise re-parses every macro the player has. Each refresh keeps only the summaries of the
 	-- bodies it listed, so edits and deleted macros do not pile up.
 	local previous, summaries = self.summaryCache or {}, {}
-	for index = 1, count do
-		local actual = base + index
+	for _, entry in ipairs(shown) do
+		local actual = entry.macro.index
 		local name, icon, body = GetMacroInfo(actual)
 		local bodyText = body or ""
 		local summary = name and (summaries[bodyText] or previous[bodyText]) or nil
@@ -1226,18 +1491,24 @@ function Window:RefreshList(keepScrollOffset)
 		if name and (needle == "" or name:lower():find(needle, 1, true) or summary:lower():find(needle, 1, true)) then
 			provider:Insert({
 				index = actual,
+				key = entry.key,
+				hidden = entry.hidden,
 				name = name,
 				icon = icon,
 				summary = summary,
 			})
 			if actual == self.selected then
-				selectedVisible = true
+				selectedRow = provider:GetSize()
 			end
 		end
 	end
 	self.summaryCache = summaries
 	self.frame.scrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)
-	self.frame.empty:SetShown(count == 0)
+	self.frame.empty:SetText(
+		count == 0 and L["No macros yet. Press New to make one."]
+			or L["Every macro on this tab is hidden. Right-click the list to show them."]
+	)
+	self.frame.empty:SetShown(#shown == 0)
 	if self.frame.scrollBox.ForEachFrame then
 		self.frame.scrollBox:ForEachFrame(function(row)
 			---@cast row MacroAssistRow
@@ -1258,8 +1529,8 @@ function Window:RefreshList(keepScrollOffset)
 	end
 	if keepScrollOffset ~= nil and self.frame.scrollBox.ScrollToOffset then
 		self.frame.scrollBox:ScrollToOffset(keepScrollOffset, true)
-	elseif position and selectedVisible and self.frame.scrollBox.ScrollToElementDataIndex then
-		self.frame.scrollBox:ScrollToElementDataIndex(position, ScrollBoxConstants.AlignNearest)
+	elseif selectedRow and self.frame.scrollBox.ScrollToElementDataIndex then
+		self.frame.scrollBox:ScrollToElementDataIndex(selectedRow, ScrollBoxConstants.AlignNearest)
 	elseif needle ~= "" and self.frame.scrollBox.ScrollToBegin then
 		self.frame.scrollBox:ScrollToBegin(true)
 	end
@@ -1372,6 +1643,9 @@ function Window:WriteMacro(index, name, icon, body)
 	-- gets both the write result and the live index, because keeping the old one leaves Save pointing at whichever
 	-- macro moved into it. A result with no live index is a refused write, not a success on the old index, and the
 	-- snapshot taken before it is rolled back so a refusal leaves no history entry.
+	local tab = self:TabForIndex(index)
+	-- A rename moves the macro in the client's order; the tab's macros from before it let the list order follow.
+	local before = name and oldName and name ~= oldName and self:TabMacros(tab) or nil
 	local actual = EditMacro(index, name, icon, body)
 	if type(actual) ~= "number" or actual <= 0 then
 		if oldName and snapshot then
@@ -1379,8 +1653,10 @@ function Window:WriteMacro(index, name, icon, body)
 		end
 		return false
 	end
-	if name and oldName and name ~= oldName then
+	if before then
 		ns.History.Rename(MacroAssistForeverDB, oldName, name)
+		local base = tab == 1 and 0 or MAX_ACCOUNT
+		self:FollowOrder(tab, before, index - base, actual - base)
 	end
 	return true, actual
 end
@@ -1402,12 +1678,15 @@ function Window:WriteCreate(name, icon, body, character)
 		body = body or "",
 		tab = character and 2 or 1,
 	}, self:Now())
+	local tab = character and 2 or 1
+	local before = self:TabMacros(tab)
 	local actual = CreateMacro(name, icon, body, character)
 	-- A full list may refuse with nil or 0 depending on the client; 0 is truthy in Lua, so both mean no macro.
 	if type(actual) ~= "number" or actual <= 0 then
 		ns.History.Remove(db, name, snapshot)
 		return nil
 	end
+	self:FollowOrder(tab, before, nil, actual - (character and MAX_ACCOUNT or 0))
 	return actual
 end
 
@@ -1427,7 +1706,10 @@ function Window:WriteDelete(index)
 			tab = self:TabForIndex(index),
 		}, self:Now())
 	end
+	local tab = self:TabForIndex(index)
+	local before = self:TabMacros(tab)
 	DeleteMacro(index)
+	self:FollowOrder(tab, before, index - (tab == 1 and 0 or MAX_ACCOUNT), nil)
 	return true
 end
 
@@ -1577,6 +1859,7 @@ function Window:UpdateHeader()
 	frame.count:SetText(L["%d/%d"]:format(self.count or 0, self.maximum or 0))
 	header.rename:SetText(self.picking and L["Back to code"] or L["Rename"])
 	if not self.selected then
+		-- art-ok: clears the square header icon
 		header.icon:SetTexture(nil)
 		header.name:SetText(L["No macro selected"])
 		header.nameEdit:Hide()
@@ -1589,6 +1872,7 @@ function Window:UpdateHeader()
 		icon = self.pendingIcon
 	end
 	local shownName = self.pendingName or name or L["No macro selected"]
+	-- art-ok: a square macro icon in the square header slot
 	header.icon:SetTexture(icon)
 	header.name:SetText(shownName)
 	header.meta:SetText(self:BarText(self.selected))
@@ -1632,11 +1916,13 @@ function Window:SetPendingIcon(icon)
 		return
 	end
 	self.pendingIcon = icon
+	-- art-ok: a square macro icon in the square header slot
 	self.frame.header.icon:SetTexture(icon)
 	self.frame.picker:SetSelected(icon)
 	self.frame.scrollBox:ForEachFrame(function(row)
 		---@cast row MacroAssistRow
 		if row.macroIndex == self.selected then
+			-- art-ok: a square macro icon in the square icon slot
 			row.Icon:SetTexture(icon)
 		end
 	end)
@@ -1697,6 +1983,17 @@ function Window:TogglePicker()
 	end
 end
 
+-- Whether a spell the macro names takes a target: a spell with a range does, one without (Call Pet, an Aspect) does
+-- not. nil for a name the client does not know as a spell, such as an item, so the panel keeps its target phrase.
+---@param name string
+---@return boolean?
+local function SpellTakesTarget(name)
+	if not (C_Spell and C_Spell.GetSpellInfo and C_Spell.SpellHasRange) or not C_Spell.GetSpellInfo(name) then
+		return nil
+	end
+	return C_Spell.SpellHasRange(name) == true
+end
+
 -- Fill the "What it does" panel from the current text. No cases means no panel at all, never an empty one. The panel
 -- is anchored to the bottom of the code surface, which keeps the full height of the right column.
 function Window:UpdateExplain()
@@ -1705,7 +2002,7 @@ function Window:UpdateExplain()
 		return
 	end
 	local panel = frame.explainPanel
-	local cases = ns.ExplainCases(frame.editor:GetText())
+	local cases = ns.ExplainCases(frame.editor:GetText(), SpellTakesTarget)
 	if #cases == 0 then
 		panel:Hide()
 		return
@@ -1817,7 +2114,12 @@ function Window:Delete()
 	end
 	-- DeleteMacro fires UPDATE_MACROS synchronously, and the handler may clear or move self.selected before this
 	-- returns: the index captured above keeps the draft bookkeeping on the deleted macro.
-	local oldPosition = index - (self.base or 0)
+	local oldPosition
+	for position, entry in ipairs(self.shown or {}) do
+		if entry.macro.index == index then
+			oldPosition = position
+		end
+	end
 	self:WriteDelete(index)
 	self.drafts[index] = nil
 	self.selected = nil
@@ -1871,7 +2173,6 @@ function Window:New()
 		self:LeavePicker()
 	end
 	self:CloseRecipes()
-	local base = self.base or 0
 	local actual = self:WriteCreate(self:FreeName(), 134400, "", self.tab == 2)
 	if not actual then
 		return
@@ -1879,7 +2180,6 @@ function Window:New()
 	self.drafts[actual] = nil
 	self.selected = actual
 	self.dirty = false
-	self.desiredPosition = actual - base
 	self:LoadSelected()
 	self:RefreshList()
 	self:OpenPicker(true)
@@ -2007,7 +2307,6 @@ function Window:ImportMacro(body)
 	self.drafts[actual] = nil
 	self.selected = actual
 	self.dirty = false
-	self.desiredPosition = actual - (self.base or 0)
 	self:LoadSelected()
 	self:RefreshList()
 	self:OpenPicker(true)
@@ -2103,6 +2402,7 @@ function Window:RestoreSnapshot(key, entry)
 		end
 	end
 	self.drafts[actual] = nil
+	self:Unhide(actual)
 	self.selected = actual
 	self.dirty = false
 	self.deleteArmed = false
@@ -2111,7 +2411,6 @@ function Window:RestoreSnapshot(key, entry)
 	if self.picking then
 		self:LeavePicker()
 	end
-	self.desiredPosition = actual - (tab == 1 and 0 or MAX_ACCOUNT)
 	self:LoadSelected()
 	self:RefreshList()
 end
@@ -2120,6 +2419,9 @@ function Window:OnShow()
 	local frame = self.frame
 	MacroAssistForeverDB = MacroAssistForeverDB or {}
 	frame.currentCharacter = ns.CharacterMacros.CaptureCurrent(MacroAssistForeverDB)
+	for tab = 1, 2 do
+		ns.MacroOrder.Prune(self:OrderRecord(tab), self:TabMacros(tab))
+	end
 	frame:RegisterEvent("UPDATE_MACROS")
 	frame:RegisterEvent("PLAYER_REGEN_DISABLED")
 	frame:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -2169,6 +2471,7 @@ function Window:OnHide()
 	HideButtonTooltip(frame.saveButton)
 	HideButtonTooltip(frame.cancelButton)
 	HideButtonTooltip(frame.deleteButton)
+	HideButtonTooltip(frame.resizeGrip)
 	if frame.Tabs then
 		for _, tab in ipairs(frame.Tabs) do
 			HideButtonTooltip(tab)

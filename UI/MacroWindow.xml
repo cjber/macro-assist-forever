@@ -10,6 +10,7 @@
 		</KeyValues>
 		<Layers>
 			<Layer level="BACKGROUND" textureSubLevel="-5">
+				<!-- art-ok: tiled at its own size, as InsetFrameTemplate's background is -->
 				<Texture file="Interface\FrameGeneral\UI-Background-Marble" horizTile="true" vertTile="true" setAllPoints="true"/>
 			</Layer>
 		</Layers>
@@ -32,9 +33,11 @@
 					</Anchors>
 					<Color r="1" g="0.82" b="0.2" a="1"/>
 				</Texture>
+				<!-- art-ok: a row highlight stretched across the row, as the auction house list stretches it -->
 				<Texture parentKey="Highlight" atlas="auctionhouse-ui-row-highlight" alpha="0.22" alphaMode="ADD" setAllPoints="true" hidden="true"/>
 			</Layer>
 			<Layer level="BORDER">
+				<!-- art-ok: a square icon frame at a square 32x32 -->
 				<Texture parentKey="IconFrame" file="Interface\Common\WhiteIconFrame">
 					<Size x="32" y="32"/>
 					<Anchors>
@@ -83,6 +86,7 @@
 					</Anchors>
 					<Color r="1" g="0.82" b="0.2" a="1"/>
 				</Texture>
+				<!-- art-ok: a row highlight stretched across the row, as the auction house list stretches it -->
 				<Texture parentKey="Highlight" atlas="auctionhouse-ui-row-highlight" alpha="0.22" alphaMode="ADD" setAllPoints="true" hidden="true"/>
 			</Layer>
 			<Layer level="ARTWORK">
@@ -119,6 +123,7 @@
 					</Anchors>
 					<Color r="1" g="0.82" b="0.2" a="1"/>
 				</Texture>
+				<!-- art-ok: a row highlight stretched across the row, as the auction house list stretches it -->
 				<Texture parentKey="Highlight" atlas="auctionhouse-ui-row-highlight" alpha="0.22" alphaMode="ADD" setAllPoints="true" hidden="true"/>
 			</Layer>
 			<Layer level="ARTWORK">
@@ -160,6 +165,7 @@
 		<Size x="40" y="40"/>
 		<Layers>
 			<Layer level="BACKGROUND">
+				<!-- art-ok: a square icon frame on the square 40x40 button -->
 				<Texture parentKey="Gold" file="Interface\Common\WhiteIconFrame" hidden="true" setAllPoints="true"/>
 			</Layer>
 			<Layer level="ARTWORK">
@@ -176,6 +182,7 @@
 				</FontString>
 			</Layer>
 			<Layer level="HIGHLIGHT">
+				<!-- art-ok: a square highlight at a square 36x36 -->
 				<Texture parentKey="Highlight" file="Interface\Buttons\ButtonHilight-Square" alphaMode="ADD" hidden="true">
 					<Size x="36" y="36"/>
 					<Anchors>

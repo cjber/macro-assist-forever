@@ -60,6 +60,10 @@ _G.C_AddOns = {
 	end,
 }
 
+-- The translations return early on any locale but their own.
+_G.GetLocale = function()
+	return "enUS"
+end
 local toc = assert(io.open("MacroAssistForever.toc", "r"))
 local loaded = {}
 for line in toc:lines() do
@@ -83,9 +87,13 @@ equal(metadata["OptionalDeps"], "ForeverCore", "the TOC optionally loads Forever
 for dependency in (metadata["Dependencies"] or ""):gmatch("[^,%s]+") do
 	assert(dependency:lower() ~= "forevercore", "ForeverCore must not be a required TOC dependency")
 end
-equal(loaded[1], "Locales/enUS.lua", "the locale loads first")
-equal(loaded[2], "Core/ForeverRequire.lua", "the shared warning follows it")
-equal(loaded[3], "Core/Require.lua", "the feature check follows that, before any addon code")
+equal(loaded[1], "Locales/enUS.lua", "the English phrases load first")
+local translations = 1
+while loaded[translations + 1]:match("^Locales/") do
+	translations = translations + 1
+end
+equal(loaded[translations + 1], "Core/ForeverRequire.lua", "the shared warning follows the translations")
+equal(loaded[translations + 2], "Core/Require.lua", "the feature check follows that, before any addon code")
 equal(loaded[#loaded], "Core/Core.lua", "the core loads last")
 for _, shared in ipairs({ "Core/SafeCall.lua", "Core/Log.lua", "UI/Report.lua", "UI/ForeverFamily.lua" }) do
 	for _, entry in ipairs(loaded) do

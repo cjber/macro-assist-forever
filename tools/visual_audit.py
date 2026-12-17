@@ -84,7 +84,7 @@ def check_scene(scene):
 
 
 def main():
-    manifest = ROOT / "docs" / "screenshots" / "layout.json"
+    manifest = ROOT / "docs" / "previews" / "layout.json"
     data = json.loads(manifest.read_text(encoding="utf-8"))
     scenes = data.get("scenes", [data])
     widgets = 0

@@ -48,9 +48,13 @@ addon:RegisterEvent("ADDON_LOADED")
 addon:RegisterEvent("PLAYER_LOGIN")
 addon:RegisterEvent("UPDATE_MACROS")
 
--- Every saved key's default. A new option and an old save file agree because the load fills only a missing key.
+-- Every saved key's default. A new option and an old save file agree because the load fills only a missing key. An
+-- empty `size` is the window's own size, and an empty `order` keeps every tab in the client's order with nothing
+-- hidden (Core/MacroOrder.lua).
 ns.DEFAULTS = {
 	history = {},
+	size = {},
+	order = {},
 }
 
 -- Blizzard's panel is open: our window goes over it, and the panel's own X stands in for ours.

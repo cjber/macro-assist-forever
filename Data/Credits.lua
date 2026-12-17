@@ -20,6 +20,10 @@ ns.Credits = {
 			what = "Reported the editor caret drifting on wrapped lines and problem tooltips that followed the mouse",
 		},
 		{ name = "kaanvict", what = "Reported long macro lines cut off with an ellipsis" },
+		{ name = "eisn", what = "Reorder and hide macros in the list" },
 	},
-	inspired = {},
+	inspired = {
+		{ name = "MacroToolkit", what = "A macro window you can move and resize" },
+		{ name = "ImprovedMacroFrame", what = "A larger, resizable macro window" },
+	},
 }
