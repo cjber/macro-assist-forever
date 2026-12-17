@@ -24,6 +24,10 @@ Macro Assist Forever puts every macro in one searchable list beside an editor th
 - **History and other characters.** Every save, rename and delete keeps the previous version, the newest 20 per macro, and Restore puts one back, deleted macros included. Characters copies a macro from another of your characters, showing what differs first.
 - **A window you can move and resize.** Drag the title bar to move it and the corner grip to make it bigger. It opens where you left it, and it stays open in combat with every change switched off until combat ends.
 
+<p align="center"><img src="docs/screenshots/completion.png" alt="The macro editor offering conditions with their current values while a misspelt command is underlined"></p>
+
+<p align="center">Conditions offered as you type with their values right now, and the status bar naming the problem. This image is a generated preview.</p>
+
 <p align="center"><img src="docs/screenshots/window.png" alt="The macro list beside the editor, with the What it does panel under the code"></p>
 
 <p align="center">The list on the left, the selected macro in the editor and the What it does panel explaining each branch under the code.</p>
@@ -31,10 +35,6 @@ Macro Assist Forever puts every macro in one searchable list beside an editor th
 <p align="center"><img src="docs/screenshots/order-menu.png" alt="The right-click menu on a macro row, with Move, Hide, Show hidden macros and Reset order"></p>
 
 <p align="center">Right-click a macro to move it, hide it, show hidden macros or reset the order.</p>
-
-<p align="center"><img src="docs/screenshots/completion.png" alt="Conditions offered with their current values while a problem is underlined"></p>
-
-<p align="center">Conditions offered as you type with their values right now, and the status bar naming the problem.</p>
 
 <p align="center"><img src="docs/screenshots/recipes-popup.png" alt="The Recipes window listing hunter macros beside a full preview"></p>
 
