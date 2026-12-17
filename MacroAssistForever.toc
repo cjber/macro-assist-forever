@@ -42,6 +42,7 @@ Core\API.lua
 Core\Shorten.lua
 Core\Secret.lua
 Core\Roster.lua
+Core\MacroOrder.lua
 UI\Context.lua
 UI\Editor.lua
 UI\IconSelector.lua

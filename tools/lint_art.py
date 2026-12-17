@@ -10,8 +10,8 @@ except ModuleNotFoundError:
     from forever_tools import art
     from typecheck_coverage import RUNTIME_DIRS, runtime_files
 
-# The one file that may set art: every helper in it is under spec (tests/art_spec.lua).
-HELPERS = frozenset({"UI/Art.lua"})
+# No file sets art unchecked here: each call carries its own `art-ok:` reason.
+HELPERS: frozenset[str] = frozenset()
 check = art.check
 
 

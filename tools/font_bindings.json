@@ -3,14 +3,14 @@
   "producers": [
     {
       "source": "UI/MacroWindow.xml",
-      "sha256": "319f3dccfdd2cb7f3db6e1bad12fcf6da781334c4948ab03b4bc3c5a7eb9ab0b",
-      "review": "Read every virtual row template and MacroWindow.lua, History.lua, Recipes.lua and IconSelector.lua initializers. Name/recipe Title/history Summary inherit GameFontHighlight; macro Summary/recipe Note inherit GameFontHighlightSmall; icon row Title/Note inherit GameFontNormal/GameFontHighlightSmall; icon Label inherits NumberFontNormal. No later font setters except diff Text, replaced with MacroAssistMono and excluded. Template declarations contain no locale phrases.",
+      "sha256": "4234c32ba29c76535e1bfb78c9353e693f937d7a2479cec2ed46fa49d17eb456",
+      "review": "Read every virtual row template and MacroWindow.lua, History.lua, Recipes.lua and IconSelector.lua initializers. Name/recipe Title/history Summary inherit GameFontHighlight; macro Summary/recipe Note inherit GameFontHighlightSmall; icon row Title/Note inherit GameFontNormal/GameFontHighlightSmall; icon Label inherits NumberFontNormal. No later font setters except diff Text, replaced with MacroAssistMono and excluded. Template declarations contain no locale phrases. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed.",
       "bindings": []
     },
     {
       "source": "UI/MacroWindow.lua",
-      "sha256": "7bb25ba98287958fa731f2304149582b5e4390d7031bbcbacebd345c527bffe3",
-      "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read BuildHeader, BuildExplainPanel, Build, character copy callbacks, InitializeRow, BarText, RefreshHeader, UpdateButtons, Notice caller, and Save/Cancel/CloseButton hover tooltips. Explicit header name/nameEdit use GameFontNormalLarge; meta, count, empty, explanation rows and copy status use GameFontHighlightSmall; explanation title uses GameFontNormalSmall. MacroAssistRowTemplate Summary inherits GameFontHighlightSmall in MacroWindow.xml. SearchBoxTemplate inherits InputBoxInstructionsTemplate in Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.xml: Instructions is GameFontDisableSmall. Only colour changes follow these assignments. Tooltips, tab tooltips, dynamic names/summaries/source buttons, explanation output and placeholder values are excluded. Copy diff and measurements use MacroAssistMono, a font-file contract excluded here. Notice goes to Editor.lua problem, explicitly GameFontHighlightSmall. Reviewed #376 follow-up: OnHide hides tooltips on header iconButton and side tabs; no font binding changed. Reviewed #386 follow-up: InitializeRow's row OnDragStart and the header icon's OnDragStart skip the protected PickupMacro in combat; no font binding or widget changed.",
+      "sha256": "bb93d08be7c8d108ee884aafc5c84398eace8b9b65da69573950d42e9d8b1a97",
+      "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read BuildHeader, BuildExplainPanel, Build, character copy callbacks, InitializeRow, BarText, RefreshHeader, UpdateButtons, Notice caller, and Save/Cancel/CloseButton hover tooltips. Explicit header name/nameEdit use GameFontNormalLarge; meta, count, empty, explanation rows and copy status use GameFontHighlightSmall; explanation title uses GameFontNormalSmall. MacroAssistRowTemplate Summary inherits GameFontHighlightSmall in MacroWindow.xml. SearchBoxTemplate inherits InputBoxInstructionsTemplate in Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.xml: Instructions is GameFontDisableSmall. Only colour changes follow these assignments. Tooltips, tab tooltips, dynamic names/summaries/source buttons, explanation output and placeholder values are excluded. Copy diff and measurements use MacroAssistMono, a font-file contract excluded here. Notice goes to Editor.lua problem, explicitly GameFontHighlightSmall. Reviewed #376 follow-up: OnHide hides tooltips on header iconButton and side tabs; no font binding changed. Reviewed #386 follow-up: InitializeRow's row OnDragStart and the header icon's OnDragStart skip the protected PickupMacro in combat; no font binding or widget changed. Reviewed #230/#336: the resize grip is a Button with atlas art and a tooltip only; frame.empty gains the all-hidden line in the same GameFontHighlightSmall; row.Summary gains the Hidden prefix; the row and list menus go through ForeverCore.ContextMenu, which tooltips and menus leave uncovered.",
       "bindings": [
         {
           "font": "GameFontNormal",
@@ -240,6 +240,11 @@
         {
           "font": "GameFontHighlightSmall",
           "widget": "frame.empty / count",
+          "phrase": "Every macro on this tab is hidden. Right-click the list to show them."
+        },
+        {
+          "font": "GameFontHighlightSmall",
+          "widget": "frame.empty / count",
           "phrase": "%d/%d"
         },
         {
@@ -289,6 +294,11 @@
         },
         {
           "font": "GameFontHighlightSmall",
+          "widget": "row.Summary",
+          "phrase": "Hidden • %s"
+        },
+        {
+          "font": "GameFontHighlightSmall",
           "widget": "header.meta via BarText",
           "phrase": "General macro"
         },
@@ -321,8 +331,8 @@
     },
     {
       "source": "UI/Import.lua",
-      "sha256": "edd6cf6391777e0a15b12133297df8ad7c1e1eaaf3582c026d04dbfcc2aa0f1a",
-      "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read Panel.Create, Refresh, Open, Close and MacroWindow.lua caller. hint/status/length explicitly use GameFontHighlightSmall with no font overrides; edit uses GameFontHighlight for dynamic pasted text, excluded. Diagnostic text inserted into placeholders is excluded.",
+      "sha256": "eb19a7a2e2bc9db0341a5517181692a6c6d384464f66a3bd4a729051abd7a352",
+      "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read Panel.Create, Refresh, Open, Close and MacroWindow.lua caller. hint/status/length explicitly use GameFontHighlightSmall with no font overrides; edit uses GameFontHighlight for dynamic pasted text, excluded. Diagnostic text inserted into placeholders is excluded. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed.",
       "bindings": [
         {
           "font": "GameFontNormal",
@@ -413,8 +423,8 @@
     },
     {
       "source": "UI/History.lua",
-      "sha256": "1a1553042696b8d5f3be684acfe717b586ca84f30f1cf311743a88011c76634c",
-      "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read Panel.Create, Refresh, InitializeRow, UpdateButtons, Restore and MacroWindow.lua callers. empty/combatText explicitly use GameFontHighlightSmall. MacroAssistHistoryRowTemplate Summary inherits GameFontHighlight in MacroWindow.xml, including headers; only colours and anchors change. Dynamic timestamps, macro names, summary/helper output and placeholder values are excluded.",
+      "sha256": "031d7e597bc9089d6165cee5552635332f95fa0be7336e9fa72ce58af10acee7",
+      "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read Panel.Create, Refresh, InitializeRow, UpdateButtons, Restore and MacroWindow.lua callers. empty/combatText explicitly use GameFontHighlightSmall. MacroAssistHistoryRowTemplate Summary inherits GameFontHighlight in MacroWindow.xml, including headers; only colours and anchors change. Dynamic timestamps, macro names, summary/helper output and placeholder values are excluded. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed.",
       "bindings": [
         {
           "font": "GameFontNormal",
@@ -475,8 +485,8 @@
     },
     {
       "source": "UI/Recipes.lua",
-      "sha256": "f226a72b6b9e817910527b7305a60d33f3569c0ffa69876530408144134fcf5a",
-      "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read Heading, InitializeRow, UpdateButtons, UpdatePreview, Create, Refresh and Context.RecipeStates caller/producer. heading explicitly uses GameFontNormal; hint/empty/status use GameFontHighlightSmall. MacroAssistRecipeRowTemplate Title/Note inherit GameFontHighlight/GameFontHighlightSmall in MacroWindow.xml; no subsequent font setters. Static recipe titles are pinned in Data/Recipes.lua. Dynamic class/spell names and placeholders are excluded. Preview text and measures use MacroAssistMono and are excluded, including the same status phrases when drawn there.",
+      "sha256": "63629af84dbfce02c71d22f9a9644739cf061f3f688215f4e72dc0605a486c84",
+      "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read Heading, InitializeRow, UpdateButtons, UpdatePreview, Create, Refresh and Context.RecipeStates caller/producer. heading explicitly uses GameFontNormal; hint/empty/status use GameFontHighlightSmall. MacroAssistRecipeRowTemplate Title/Note inherit GameFontHighlight/GameFontHighlightSmall in MacroWindow.xml; no subsequent font setters. Static recipe titles are pinned in Data/Recipes.lua. Dynamic class/spell names and placeholders are excluded. Preview text and measures use MacroAssistMono and are excluded, including the same status phrases when drawn there. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed.",
       "bindings": [
         {
           "font": "GameFontNormal",
@@ -639,8 +649,8 @@
     },
     {
       "source": "UI/Shorten.lua",
-      "sha256": "da1d5514e97afce9b7eabfcfd45c5af8f988a2d350e81e3002833af336d25b2a",
-      "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read Panel.Diff, Create, Open and MacroWindow.lua/Editor.lua callers. hint/status explicitly use GameFontHighlightSmall without later font overrides. Diff uses MacroAssistMono, so macro text and No change. are excluded from FontObject phrase coverage.",
+      "sha256": "affcc1e3796ef942a1f367bd2b0824eff7f226e74a72233a65422e2a9a1081ab",
+      "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read Panel.Diff, Create, Open and MacroWindow.lua/Editor.lua callers. hint/status explicitly use GameFontHighlightSmall without later font overrides. Diff uses MacroAssistMono, so macro text and No change. are excluded from FontObject phrase coverage. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed.",
       "bindings": [
         {
           "font": "GameFontNormal",
@@ -691,8 +701,8 @@
     },
     {
       "source": "UI/Editor.lua",
-      "sha256": "c30f33ec28c7df387d65c2b126e9bd3213f3325ba725f8624c4e6b382b0926b6",
-      "review": "Read EnsureFont, EditorFontPath, Create, UpdateStatus, NowText, Notice, UpdatePopup, DrawLines and MacroWindow.lua/Shorten.lua/Recipes.lua consumers. problem/nowLabel/now/length and popup detail/tagText explicitly use GameFontHighlightSmall, shortenLabel uses GameFontNormalSmall; no later font overrides. MacroAssistMono uses bundled JetBrains Mono, or the file returned by ChatFontNormal:GetFont() for zhCN/zhTW/koKR, with editor size/spacing. This file-based font, macro text, completions labels, previews/diffs and hidden measures are excluded from FontObject phrase bindings. Dynamic diagnostic/completion/live-condition output, tooltips, numeric line numbers and placeholder values are excluded.",
+      "sha256": "d702c46b5dbd9d9db15382be8fdcec61005a574d4e8a2b45ac12f06cbc18ede8",
+      "review": "Read EnsureFont, EditorFontPath, Create, UpdateStatus, NowText, Notice, UpdatePopup, DrawLines and MacroWindow.lua/Shorten.lua/Recipes.lua consumers. problem/nowLabel/now/length and popup detail/tagText explicitly use GameFontHighlightSmall, shortenLabel uses GameFontNormalSmall; no later font overrides. MacroAssistMono uses bundled JetBrains Mono, or the file returned by ChatFontNormal:GetFont() for zhCN/zhTW/koKR, with editor size/spacing. This file-based font, macro text, completions labels, previews/diffs and hidden measures are excluded from FontObject phrase bindings. Dynamic diagnostic/completion/live-condition output, tooltips, numeric line numbers and placeholder values are excluded. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed.",
       "bindings": [
         {
           "font": "GameFontNormalSmall",
@@ -753,8 +763,8 @@
     },
     {
       "source": "UI/IconSelector.lua",
-      "sha256": "5c370022f4a19c62c86a4db043e0cfca0248868120cff6aaca6514593888ea49",
-      "review": "Read Create, AddIconButton, InitializeRow, BuildSections, UpdateStatus, FilterText, KindLabel, OpenMenu and MacroWindow.lua callers. keep/statusText explicitly use GameFontHighlightSmall. MacroAssistIconTemplate Label inherits NumberFontNormal; MacroAssistIconRowTemplate Title/Note inherit GameFontNormal/GameFontHighlightSmall in MacroWindow.xml; no later overrides. SearchBoxTemplate inherits InputBoxInstructionsTemplate in pinned Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.xml (client b401e0332adfbf0460d319b06d8ea29279a941f1): Instructions inherits GameFontDisableSmall. Dropdown/menu text, tooltip text, dynamic icon/spell/item names, section notes containing helper results and placeholder values are excluded.",
+      "sha256": "f0baad93dabd241e1f2c8c850bb573c67cfdf21b199229d20b81c07be54a5db6",
+      "review": "Read Create, AddIconButton, InitializeRow, BuildSections, UpdateStatus, FilterText, KindLabel, OpenMenu and MacroWindow.lua callers. keep/statusText explicitly use GameFontHighlightSmall. MacroAssistIconTemplate Label inherits NumberFontNormal; MacroAssistIconRowTemplate Title/Note inherit GameFontNormal/GameFontHighlightSmall in MacroWindow.xml; no later overrides. SearchBoxTemplate inherits InputBoxInstructionsTemplate in pinned Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.xml (client b401e0332adfbf0460d319b06d8ea29279a941f1): Instructions inherits GameFontDisableSmall. Dropdown/menu text, tooltip text, dynamic icon/spell/item names, section notes containing helper results and placeholder values are excluded. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed.",
       "bindings": [
         {
           "font": "GameFontDisableSmall",
@@ -830,8 +840,8 @@
     },
     {
       "source": "UI/Context.lua",
-      "sha256": "bd37eb3a447590a2b2565c3a74c9112b94b5724324cc1bbb16ec8f005152a6bb",
-      "review": "Read AvailableRecipes and RecipeStates and their Recipes.lua/Editor.lua consumers. Passes through static Data/Recipes.lua titles and dynamic client spell/class names; contains no independently bound phrases. Pins the recipe-title path reviewed above. Dynamic game data is excluded.",
+      "sha256": "0d9f2b28e8155a94de41bcfe4800a257ab87b9ead029a983c4db33077731d859",
+      "review": "Read AvailableRecipes and RecipeStates and their Recipes.lua/Editor.lua consumers. Passes through static Data/Recipes.lua titles and dynamic client spell/class names; contains no independently bound phrases. Pins the recipe-title path reviewed above. Dynamic game data is excluded. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed.",
       "bindings": []
     }
   ]

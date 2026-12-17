@@ -17,6 +17,7 @@ local function load(path)
 end
 load("Locales/enUS.lua")
 load("Core/CharacterMacros.lua")
+load("Core/MacroOrder.lua")
 load("UI/MacroWindow.lua")
 
 local Window = assert(ns.MacroWindow, "the macro window is not published")
@@ -32,6 +33,18 @@ ns.History = {
 }
 
 _G.MacroAssistForeverDB = {}
+_G.ForeverCore = {
+	CharacterKey = function()
+		return "Hunter-1"
+	end,
+}
+_G.GetNumMacros = function()
+	local count = 0
+	for _ in pairs(macros) do
+		count = count + 1
+	end
+	return 0, count
+end
 -- The client shows a question mark macro with its cast's icon; only the selected icon is the stored one.
 _G.GetMacroInfo = function(index)
 	local macro = macros[index]
@@ -65,6 +78,8 @@ window = setmetatable({
 	pendingName = "Last",
 	pendingIcon = 132204,
 	picking = false,
+	-- The player moved "Other" (122) above "Last", so the deleted macro is second in the list the player sees.
+	shown = { { macro = { index = 122 } }, { macro = { index = 121 } } },
 }, { __index = Window })
 function window.Now(_)
 	return 1
@@ -79,7 +94,7 @@ Window.Delete(window)
 equal(deleted, 121, "Delete wrote the wrong macro index")
 equal(window.selected, nil, "Delete left a selection after the tab emptied")
 equal(drafts[121], nil, "Delete left the deleted macro's draft")
-equal(window.desiredPosition, 1, "Delete did not keep the deleted position for the list")
+equal(window.desiredPosition, 2, "Delete did not keep the deleted macro's place in the list the player sees")
 equal(window.deleteArmed, false, "Delete stayed armed")
 equal(#snapshots, 1, "Delete did not snapshot the macro before removing it")
 equal(snapshots[1].icon, 134400, "Delete kept the shown icon instead of the stored one")

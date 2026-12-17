@@ -106,6 +106,15 @@ local function rowNamed(window, name)
 	end
 end
 
+-- The list's names in the order it draws them.
+local function listNames(window)
+	local names = {}
+	for index, row in ipairs(rows(window)) do
+		names[index] = row.Name:GetText()
+	end
+	return table.concat(names, ",")
+end
+
 local function selectedRow(window)
 	for _, row in ipairs(rows(window)) do
 		if row.Selected:IsShown() then
@@ -2312,8 +2321,231 @@ scenario("an old saved file still opens the window", function(sim)
 	local window = open(sim)
 	check(sim:savedState().MacroAssistForeverDB.showLineNumbers == false, "the old saved setting was lost")
 	check(window:IsShown(), "the window did not open from the old save file")
+	equal(window:GetWidth(), 860, "an old save file opens the window at its own width")
+	equal(window:GetHeight(), 500, "an old save file opens the window at its own height")
 	characterTab(sim, window)
 	check(#rows(window) == 5, "the old save file broke the character list")
+	equal(listNames(window), "Arcane,FD,Mark,Pet,Trap", "an old save file lists macros in the game's order")
+	clickWindowClose(sim, window)
+	sim:advance(0.2)
+end)
+
+-- The grip's left drag: the client sizes the window from its bottom-right corner while the button is down. The
+-- simulator has no StartSizing, so the drag is the size the window is set to between the press and the release.
+local function dragGrip(sim, window, width, height)
+	local grip = window.resizeGrip
+	sim:input(function()
+		grip:GetScript("OnMouseDown")(grip, "LeftButton")
+		window:SetSize(width, height)
+		grip:GetScript("OnMouseUp")(grip, "LeftButton")
+	end)
+	sim:advance(0.1)
+end
+
+scenario("the grip resizes the window, keeps the size and resets it", function(sim)
+	world.install(sim)
+	sim:login()
+	local window = open(sim)
+	-- The client's StartSizing has no simulator counterpart; our frame's own stand-in records the corner it sizes from.
+	local sizedFrom
+	window.StartSizing = function(_, point)
+		sizedFrom = point
+	end
+	check(window:IsResizable(), "the window cannot be resized")
+	local grip = window.resizeGrip
+	check(grip and grip:IsVisible(), "the window has no resize grip")
+	local listHeight, editorWidth = window.listInset:GetHeight(), window.editorSurface:GetWidth()
+	sim:input(function()
+		grip:GetScript("OnEnter")(grip)
+	end)
+	check(
+		sim.G.GameTooltip:IsShown() and tostring(sim.G.GameTooltipTextLeft1:GetText()):find("Right-click", 1, true),
+		"the grip's tooltip does not say how to reset the size"
+	)
+	sim:input(function()
+		grip:GetScript("OnLeave")(grip)
+	end)
+
+	dragGrip(sim, window, 1000, 620)
+	equal(sizedFrom, "BOTTOMRIGHT", "the grip sizes from the bottom-right corner")
+	equal(window:GetWidth(), 1000, "the dragged width")
+	equal(window:GetHeight(), 620, "the dragged height")
+	local size = sim:savedState().MacroAssistForeverDB.size
+	equal(size.width, 1000, "the saved width")
+	equal(size.height, 620, "the saved height")
+	equal(window.listInset:GetHeight(), listHeight + 120, "the list did not grow with the window")
+	equal(window.listInset:GetWidth(), 250, "the list changed width")
+	equal(window.editorSurface:GetWidth(), editorWidth + 140, "the editor did not grow with the window")
+	check(window.saveButton:GetRight() < grip:GetLeft(), "Save runs under the grip")
+
+	-- The bounds: never smaller than the window's own layout, never past the screen less a margin.
+	local minWidth, minHeight, maxWidth, maxHeight = window:GetResizeBounds()
+	equal(minWidth, 860, "the smallest width")
+	equal(minHeight, 500, "the smallest height")
+	equal(maxWidth, 1366 - 60, "the largest width")
+	equal(maxHeight, 768 - 60, "the largest height")
+
+	clickWindowClose(sim, window)
+	sim:advance(0.2)
+	window = open(sim)
+	equal(window:GetWidth(), 1000, "reopening kept the width")
+	equal(window:GetHeight(), 620, "reopening kept the height")
+
+	sim:click(grip, "RightButton")
+	equal(window:GetWidth(), 860, "a right-click did not reset the width")
+	equal(window:GetHeight(), 500, "a right-click did not reset the height")
+	equal(next(sim:savedState().MacroAssistForeverDB.size), nil, "the reset left a saved size")
+	clickWindowClose(sim, window)
+	sim:advance(0.2)
+end)
+
+scenario("a saved size is used after a reload and clamped to the screen", function(sim)
+	world.install(sim)
+	sim:login({ savedVariables = { MacroAssistForeverDB = { history = {}, size = { width = 1100, height = 640 } } } })
+	local window = open(sim)
+	equal(window:GetWidth(), 1100, "the saved width after a reload")
+	equal(window:GetHeight(), 640, "the saved height after a reload")
+	clickWindowClose(sim, window)
+	sim:advance(0.2)
+end)
+
+scenario("an oversized or malformed saved size opens a window that fits", function(sim)
+	world.install(sim)
+	sim:login({ savedVariables = { MacroAssistForeverDB = { history = {}, size = { width = 5000, height = "tall" } } } })
+	local window = open(sim)
+	equal(window:GetWidth(), 1366 - 60, "an oversized width is clamped to the screen")
+	equal(window:GetHeight(), 500, "a malformed height reads as the window's own")
+	clickWindowClose(sim, window)
+	sim:advance(0.2)
+end)
+
+-- The suite's context menu's row with this text, after a right-click opened it.
+local function menuRow(sim, text)
+	local menu = sim.G.ForeverCoreContextMenu
+	check(menu and menu:IsShown(), "no menu is open")
+	for _, row in ipairs(menu.rows) do
+		if row:IsShown() and row:GetText() == text then
+			return row
+		end
+	end
+	error(("the menu has no %q entry"):format(text), 2)
+end
+
+local function choose(sim, text)
+	local row = menuRow(sim, text)
+	check(row:IsEnabled(), ("the menu's %q entry is disabled"):format(text))
+	sim:input(function()
+		row:GetScript("OnClick")(row)
+	end)
+	sim:advance(0.1)
+end
+
+local function rowMenu(sim, window, name)
+	local row = rowNamed(window, name)
+	check(row, ("the list does not show %s"):format(name))
+	sim:click(row, "RightButton")
+	sim:advance(0.1)
+end
+
+scenario("the row menu moves, hides, shows hidden and resets the list's order", function(sim)
+	world.install(sim)
+	sim:login()
+	local window = open(sim)
+	characterTab(sim, window)
+	equal(listNames(window), "Arcane,FD,Mark,Pet,Trap", "the list starts in the game's order")
+	local selected = selectedRow(window).Name:GetText()
+
+	rowMenu(sim, window, "Trap")
+	equal(selectedRow(window).Name:GetText(), selected, "a right-click changed the selection")
+	check(not menuRow(sim, "Move down"):IsEnabled(), "the last macro offers Move down")
+	choose(sim, "Move to top")
+	equal(listNames(window), "Trap,Arcane,FD,Mark,Pet", "Move to top")
+	rowMenu(sim, window, "Arcane")
+	choose(sim, "Move down")
+	equal(listNames(window), "Trap,FD,Arcane,Mark,Pet", "Move down")
+	rowMenu(sim, window, "Arcane")
+	choose(sim, "Move up")
+	equal(listNames(window), "Trap,Arcane,FD,Mark,Pet", "Move up")
+	rowMenu(sim, window, "Trap")
+	choose(sim, "Move to bottom")
+	equal(listNames(window), "Arcane,FD,Mark,Pet,Trap", "Move to bottom")
+	rowMenu(sim, window, "Pet")
+	choose(sim, "Move to top")
+
+	-- Hiding the selected macro moves the editor to a macro the list shows.
+	sim:click(rowNamed(window, "Mark"))
+	rowMenu(sim, window, "Mark")
+	choose(sim, "Hide")
+	equal(listNames(window), "Pet,Arcane,FD,Trap", "Hide left the macro in the list")
+	equal(window.header.name:GetText(), "Pet", "the editor stayed on the hidden macro")
+	equal(selectedRow(window).Name:GetText(), "Pet", "the first shown macro is selected")
+	-- A rename keeps the macro's place.
+	sim:click(window.header.rename)
+	sim:advance(0.1)
+	typeName(sim, window, "Wolf")
+	sim:click(window.saveButton)
+	sim:advance(0.1)
+	equal(listNames(window), "Wolf,Arcane,FD,Trap", "a rename lost the macro's place")
+
+	rowMenu(sim, window, "Arcane")
+	choose(sim, "Show hidden macros")
+	equal(listNames(window), "Wolf,Arcane,FD,Mark,Trap", "Show hidden macros did not list the hidden one")
+	local mark = rowNamed(window, "Mark")
+	equal(mark:GetAlpha(), 0.5, "the hidden macro is not dimmed")
+	check(mark.Summary:GetText():find("^Hidden") ~= nil, "the hidden macro's row does not say it is hidden")
+	rowMenu(sim, window, "Mark")
+	choose(sim, "Unhide")
+	equal(rowNamed(window, "Mark"):GetAlpha(), 1, "the unhidden macro is still dimmed")
+	rowMenu(sim, window, "Mark")
+	choose(sim, "Show hidden macros")
+	equal(listNames(window), "Wolf,Arcane,FD,Mark,Trap", "the unhidden macro is not back in its place")
+
+	-- The General tab keeps its own order.
+	sim:click(window.Tabs[1])
+	sim:advance(0.1)
+	equal(listNames(window), "General One,General Two", "the character tab's order reached the General tab")
+	characterTab(sim, window)
+	rowMenu(sim, window, "FD")
+	choose(sim, "Reset order")
+	equal(listNames(window), "Arcane,FD,Mark,Trap,Wolf", "Reset order did not put back the game's order")
+
+	-- Moving and hiding write no macro, so they work in combat.
+	sim:enterCombat()
+	rowMenu(sim, window, "Wolf")
+	choose(sim, "Move to top")
+	equal(listNames(window), "Wolf,Arcane,FD,Mark,Trap", "a move in combat")
+	rowMenu(sim, window, "Wolf")
+	choose(sim, "Hide")
+	equal(listNames(window), "Arcane,FD,Mark,Trap", "a hide in combat")
+	sim:expectNoErrors(ADDON)
+	sim:leaveCombat()
+	clickWindowClose(sim, window)
+	sim:advance(0.2)
+	window = open(sim)
+	equal(listNames(window), "Arcane,FD,Mark,Trap", "reopening lost the order and hidden set")
+	clickWindowClose(sim, window)
+	sim:advance(0.2)
+end)
+
+scenario("a tab with every macro hidden says how to show them", function(sim)
+	world.install(sim)
+	sim:login()
+	local window = open(sim)
+	for _, name in ipairs({ "General One", "General Two" }) do
+		rowMenu(sim, window, name)
+		choose(sim, "Hide")
+	end
+	equal(#rows(window), 0, "a hidden macro is still listed")
+	check(window.empty:IsShown(), "the empty list says nothing")
+	check(window.empty:GetText():find("Right-click", 1, true) ~= nil, "the empty list does not say how to show them")
+	equal(window.header.name:GetText(), "No macro selected", "the editor stayed on a hidden macro")
+	equal(textOf(window), "", "the editor still shows a hidden macro's text")
+	sim:input(function()
+		window.listInset:GetScript("OnMouseUp")(window.listInset, "RightButton")
+	end)
+	sim:advance(0.1)
+	choose(sim, "Show hidden macros")
+	equal(listNames(window), "General One,General Two", "the list's own menu did not show hidden macros")
 	clickWindowClose(sim, window)
 	sim:advance(0.2)
 end)

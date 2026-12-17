@@ -310,12 +310,9 @@ function ns.Context.Members()
 			return GetNumGroupMembers()
 		end,
 		realm = GetRealmName,
-		name = function(unit)
-			return UnitFullName(unit)
-		end,
-		class = function(unit)
-			return UnitClass(unit)
-		end,
+		-- Roster.Read reads both of these through ns.Readable.
+		name = UnitFullName,
+		class = UnitClass,
 	})
 	return members
 end

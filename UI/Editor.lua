@@ -737,6 +737,7 @@ function Editor.Create(parent, statusParent)
 	self.statusRule:SetHeight(1)
 
 	self.check = statusParent:CreateTexture(nil, "ARTWORK")
+	-- art-ok: a square atlas in a square box
 	self.check:SetAtlas("common-icon-checkmark")
 	self.check:SetSize(12, 12)
 	self.check:SetPoint("LEFT", statusParent, "LEFT", 8, 0)
@@ -788,11 +789,13 @@ function Editor.Create(parent, statusParent)
 	self.meter:SetPoint("RIGHT", self.length, "LEFT", -8, 0)
 	self.meterTrack = self.meter:CreateTexture(nil, "BACKGROUND")
 	self.meterTrack:SetAllPoints(self.meter)
+	-- art-ok: a bar texture stretched along the meter, as Blizzard's status bars stretch it
 	self.meterTrack:SetAtlas("common-stat-bar-BG")
 	self.meterFill = self.meter:CreateTexture(nil, "ARTWORK")
 	self.meterFill:SetPoint("TOPLEFT", self.meter, "TOPLEFT", 0, 0)
 	self.meterFill:SetPoint("BOTTOMLEFT", self.meter, "BOTTOMLEFT", 0, 0)
 	self.meterFill:Hide()
+	-- art-ok: a bar fill stretched along the meter, as Blizzard's status bars stretch it
 	self.meterFill:SetAtlas("common-stat-bar-white")
 	self.meterFill:SetVertexColor(1, 0.82, 0.2, 0.9)
 
@@ -1414,6 +1417,7 @@ function Editor:LayoutDiagnostics()
 					frame:EnableMouse(false)
 					frame.texture = frame:CreateTexture(nil, "ARTWORK")
 					frame.texture:SetAllPoints(frame)
+					-- art-ok: tiled across at the file's own 16x4 size (SetHorizTile, SQUIGGLE_HEIGHT)
 					frame.texture:SetTexture("Interface\\AddOns\\MacroAssistForever\\media\\squiggle")
 					frame.texture:SetHorizTile(true)
 					self.squiggles[used] = frame
@@ -1523,7 +1527,7 @@ end
 function Editor:NowText()
 	local result, hasCommands, unit = self:NowRaw()
 	if result and unit and unit ~= "" and unit ~= "player" and unit ~= "none" then
-		local name = ns.Readable(UnitName(unit))
+		local name = ns.Readable(UnitName(unit)) -- multi-value: ns.Readable drops the realm
 		if name then
 			result = result .. " " .. L["on %s"]:format(name)
 		end

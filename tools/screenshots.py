@@ -64,7 +64,6 @@ INSET_RIGHT = number("INSET_RIGHT")
 LIST_LEFT = INSET_LEFT
 LIST_TOP = number("LIST_TOP")
 LIST_WIDTH = number("LIST_WIDTH")
-LIST_HEIGHT = number("LIST_HEIGHT")
 SIDE_TAB_X = number("SIDE_TAB_X")
 SIDE_TAB_TOP = number("SIDE_TAB_TOP")
 SIDE_TAB_GAP = number("SIDE_TAB_GAP")
@@ -75,6 +74,8 @@ COLUMN_GAP = number("COLUMN_GAP")
 STATUS_HEIGHT = number("STATUS_HEIGHT")
 STATUS_INSET = number("STATUS_INSET")
 BOTTOM_OFFSET = number("BOTTOM_OFFSET")
+# The list runs from its top down to the footer, as its two anchors hold it at the window's own size.
+LIST_HEIGHT = WINDOW_HEIGHT + LIST_TOP - BOTTOM_OFFSET
 BUTTON_HEIGHT = number("BUTTON_HEIGHT")
 BUTTON_WIDTH = number("BUTTON_WIDTH")
 DELETE_WIDTH = number("DELETE_WIDTH")
@@ -83,6 +84,10 @@ IMPORT_WIDTH = number("IMPORT_WIDTH")
 RECIPES_WIDTH = number("RECIPES_WIDTH")
 CHARACTERS_WIDTH = number("CHARACTERS_WIDTH")
 FOOTER_GAP = number("FOOTER_GAP")
+# The resize grip in the bottom-right corner, and Save moved left to clear the area it takes the mouse in.
+_GRIP = re.search(r"local GRIP = \{ size = (\d+), inset = (\d+), reach = (\d+)", SOURCE)
+GRIP_SIZE, GRIP_INSET, GRIP_REACH = (int(value) for value in _GRIP.groups())
+FOOTER_RIGHT = -(GRIP_INSET + GRIP_SIZE + GRIP_REACH + FOOTER_GAP)
 RENAME_WIDTH = number("RENAME_WIDTH")
 RENAME_HEIGHT = number("RENAME_HEIGHT")
 SEARCH_LEFT = number("SEARCH_LEFT")
@@ -1392,10 +1397,10 @@ def window(ui, *, body, current_line, caret_column, data, completion=None, picke
         "Characters",
         h=BUTTON_HEIGHT,
     )
-    button(canvas, X + WINDOW_WIDTH + INSET_RIGHT - BUTTON_WIDTH, button_y, BUTTON_WIDTH, "Save", h=BUTTON_HEIGHT)
+    button(canvas, X + WINDOW_WIDTH + FOOTER_RIGHT - BUTTON_WIDTH, button_y, BUTTON_WIDTH, "Save", h=BUTTON_HEIGHT)
     button(
         canvas,
-        X + WINDOW_WIDTH + INSET_RIGHT - BUTTON_WIDTH * 2 - FOOTER_GAP,
+        X + WINDOW_WIDTH + FOOTER_RIGHT - BUTTON_WIDTH * 2 - FOOTER_GAP,
         button_y,
         BUTTON_WIDTH,
         "Cancel",
@@ -1403,6 +1408,8 @@ def window(ui, *, body, current_line, caret_column, data, completion=None, picke
     )
     # The metal frame, portrait, title and close button sit over the contents; the side tabs hang off its right edge.
     wowmock.portrait_frame_art(canvas, X, Y, WINDOW_WIDTH, WINDOW_HEIGHT, IDENTITY_ICON, "Macros")
+    grip_x, grip_y = X + WINDOW_WIDTH - GRIP_INSET - GRIP_SIZE, Y + WINDOW_HEIGHT - GRIP_INSET - GRIP_SIZE
+    canvas.draw(canvas.ui.atlas("uitools-icon-window-resize"), grip_x, grip_y, GRIP_SIZE, GRIP_SIZE)
     # As in Blizzard's spellbook and Professions windows, the tabs start at the frame's right edge and run into
     # the margin, leaving the list and editor the whole window width.
     side_tabs(canvas, X + WINDOW_WIDTH + SIDE_TAB_X, Y + SIDE_TAB_TOP, TAB_SELECTED)
@@ -1519,7 +1526,7 @@ def window_layout(ui):
         {
             "name": "cancel",
             "role": "button",
-            "x": X + WINDOW_WIDTH + INSET_RIGHT - BUTTON_WIDTH * 2 - FOOTER_GAP,
+            "x": X + WINDOW_WIDTH + FOOTER_RIGHT - BUTTON_WIDTH * 2 - FOOTER_GAP,
             "y": button_y,
             "w": BUTTON_WIDTH,
             "h": BUTTON_HEIGHT,
@@ -1527,7 +1534,7 @@ def window_layout(ui):
         {
             "name": "save",
             "role": "button",
-            "x": X + WINDOW_WIDTH + INSET_RIGHT - BUTTON_WIDTH,
+            "x": X + WINDOW_WIDTH + FOOTER_RIGHT - BUTTON_WIDTH,
             "y": button_y,
             "w": BUTTON_WIDTH,
             "h": BUTTON_HEIGHT,
@@ -2078,7 +2085,7 @@ def picker_layout(ui):
         {
             "name": "cancel",
             "role": "button",
-            "x": X + WINDOW_WIDTH + INSET_RIGHT - BUTTON_WIDTH * 2 - FOOTER_GAP,
+            "x": X + WINDOW_WIDTH + FOOTER_RIGHT - BUTTON_WIDTH * 2 - FOOTER_GAP,
             "y": button_y,
             "w": BUTTON_WIDTH,
             "h": BUTTON_HEIGHT,
@@ -2086,7 +2093,7 @@ def picker_layout(ui):
         {
             "name": "save",
             "role": "button",
-            "x": X + WINDOW_WIDTH + INSET_RIGHT - BUTTON_WIDTH,
+            "x": X + WINDOW_WIDTH + FOOTER_RIGHT - BUTTON_WIDTH,
             "y": button_y,
             "w": BUTTON_WIDTH,
             "h": BUTTON_HEIGHT,
