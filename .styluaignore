@@ -3,3 +3,6 @@
 .release-notes.md
 tools/.cache/
 forever-core/
+# Translations are one phrase per line, however long.
+Locales/*.lua
+!Locales/enUS.lua

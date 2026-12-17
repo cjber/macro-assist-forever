@@ -30,6 +30,8 @@ ignore:
   - tools
   - types
   - forever-core
+  - Locales/phrases.txt
+  - Locales/README.md
 
 # ForeverCore is embedded under Libs/ForeverCore, so it is listed as an embedded library: the CurseForge app links
 # it on the project page but never installs it as a required dependency.
