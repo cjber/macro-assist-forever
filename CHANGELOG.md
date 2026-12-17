@@ -3,6 +3,20 @@
 All notable changes to Macro Assist Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [0.9.0] - 2026-12-17
+
+<!-- discord-image: docs/screenshots/window.png -->
+
+### Added
+
+- **Drag the grip in the window's bottom-right corner to make it bigger.** The macro list shows more macros and the editor gets wider, the size is kept for next time, and a right-click on the grip puts it back to the normal size.
+- **Right-click a macro in the list to move it up or down, or hide it.** Each tab keeps your own order, so the macros you use most sit at the top, and a hidden macro still works on your action bars and key bindings. Show hidden macros lists them again to unhide, and Reset order puts the game's order back, thanks to eisn for the idea.
+
+### Fixed
+
+- **"What it does" no longer gives a target to spells that take none.** Call Pet or an Aspect reads as the spell alone instead of "Call Pet your target".
+- **Completion now shows yes or no for combat and cursor too**, like every other condition, and the tag works in every client language.
+
 ## [0.8.36] - 2026-12-16
 
 <!-- forever-core-sync -->
