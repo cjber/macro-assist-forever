@@ -2,7 +2,7 @@
 ## OptionalDeps: ForeverCore
 ## X-Forever-Core: v1.18.12
 ## Title: Macro Assist Forever
-## Notes: A macro list and editor with completions, live checks and a bundled mono font.
+## Notes: Lists every macro in one window and edits them with suggestions as you type and a warning when a macro has a problem.
 ## Author: cjber
 ## Version: @project-version@
 ## Category: Interface Enhancements

@@ -29,9 +29,9 @@ These images are captures from the game client.
 ## Features
 
 - **Every macro in one list.** General and character tabs sit on the window's right edge. Each row shows the icon, the name and what the macro mainly does. Search by name or by that summary. Right-click a row to move it up or down or hide it; your order and hidden macros are kept per tab.
-- **An editor made for macros.** JetBrains Mono (your chat font on Chinese and Korean clients), line numbers, the current line highlighted, and colour for commands, conditions, units and spells. A **What it does** panel under the code explains each click and modifier branch in plain words.
-- **Completions as you type.** Type `/` for a command, `[` for a condition, `@` for a unit, or start a spell name. Each suggestion shows its value right now. While you are grouped, the list also offers the other members' names.
-- **Problems with a fix.** A wavy underline marks text the game cannot run. Put the caret on it to read why, and press Tab to apply the fix. The status bar says what the macro would do now and counts your characters out of 255.
+- **An editor made for macros.** JetBrains Mono (your chat font on Chinese and Korean clients), line numbers, the current line highlighted, and colour for commands, conditions, units and spells. A **What it does** panel under the code explains each condition, such as holding Shift or right-clicking, in plain words.
+- **Completions as you type.** Type `/` for a command, `[` for a condition, `@` for a unit, or start a spell name. Each suggestion shows its value right now. In a party or raid, the list also offers the other members' names.
+- **Problems with a fix.** A wavy underline marks text the game cannot run. Put the text cursor on it to read why, and press Tab to apply the fix. The status bar says what the macro would do now and counts your characters out of 255.
 - **Recipes for your class.** Type plain words such as `pet` or `heal mouseover`, or press Recipes, for ready-made macros checked against your spellbook. A recipe whose spell you have not learned is greyed with its level.
 - **Icon picker, Import and Shorten.** Pick an icon from the macro's own spells, your spellbook or every icon in the game. Import checks a pasted macro before creating it. Shorten offers a rewrite that keeps an over-long macro working within 255 characters.
 - **History and other characters.** Every save, rename and delete keeps the previous version, the newest 20 per macro, and Restore puts one back, deleted macros included. Characters copies a macro from another of your characters, showing what differs first.
@@ -41,7 +41,7 @@ The game does not let addons change macros in combat, so every button that write
 
 ## Usage
 
-`/macro`, `/m`, the game menu or your key binding open the macro window as before. `/macroassist` and the addon compartment open it on its own. Right-click a macro to move or hide it, and drag the corner grip to resize the window. Right-click the grip to go back to the normal size.
+`/macro`, `/m`, the game menu or your key binding open this window in place of the game's macro panel. `/macroassist` and the addon compartment open it on its own. Right-click a macro to move or hide it, and drag the corner grip to resize the window. Right-click the grip to go back to the normal size.
 
 For a bug report, paste `/macroassist report`.
 
