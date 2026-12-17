@@ -2378,12 +2378,14 @@ scenario("the grip resizes the window, keeps the size and resets it", function(s
 	equal(window.editorSurface:GetWidth(), editorWidth + 140, "the editor did not grow with the window")
 	check(window.saveButton:GetRight() < grip:GetLeft(), "Save runs under the grip")
 
-	-- The bounds: never smaller than the window's own layout, never past the screen less a margin.
+	-- The bounds: never smaller than the window's own layout, never past the screen less a margin, and a drag stops
+	-- at the screen's bottom edge, so the grip stays on screen.
 	local minWidth, minHeight, maxWidth, maxHeight = window:GetResizeBounds()
 	equal(minWidth, 860, "the smallest width")
 	equal(minHeight, 500, "the smallest height")
-	equal(maxWidth, 1366 - 60, "the largest width")
-	equal(maxHeight, 768 - 60, "the largest height")
+	equal(maxWidth, math.min(1366 - 60, math.floor(1366 - window:GetLeft())), "the largest width")
+	equal(maxHeight, math.floor(window:GetTop()), "the largest height stops at the screen's bottom edge")
+	check(maxHeight < 768 - 60, "the window's top is not below the screen's top margin")
 
 	clickWindowClose(sim, window)
 	sim:advance(0.2)

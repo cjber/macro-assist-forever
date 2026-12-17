@@ -205,6 +205,31 @@ function MacroOrder.Reset(record)
 	Whole(record).order = {}
 end
 
+-- Drops the keys no live macro has, so a macro deleted or renamed outside our window leaves nothing for a later macro
+-- of that name to inherit. Writes through our window keep the record current with Follow instead: the client reports
+-- a write while it runs, before Follow has mapped the old keys, so this runs only when the window opens.
+---@param record MacroAssistOrderRecord
+---@param macros table[]
+function MacroOrder.Prune(record, macros)
+	record = Whole(record)
+	local live = {}
+	for _, key in ipairs(MacroOrder.Keys(macros)) do
+		live[key] = true
+	end
+	local order = {}
+	for _, key in ipairs(record.order) do
+		if live[key] then
+			order[#order + 1] = key
+		end
+	end
+	record.order = order
+	for key in pairs(record.hidden) do
+		if not live[key] then
+			record.hidden[key] = nil
+		end
+	end
+end
+
 -- Carries the record across one write that changed the tab's macro list: a rename (`removed` and `added`), a delete
 -- (`removed` only) or a create (`added` only), each a position in the client's order. A rename keeps the macro's
 -- place and hidden state under its new key. The client keeps the other macros in the same order relative to each

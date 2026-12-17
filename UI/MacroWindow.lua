@@ -238,6 +238,7 @@ local ACTION_SLOTS = 180
 ---@field desiredPosition integer? the list position to select on the next refresh
 ---@field shown MacroAssistOrderEntry[]? the list as last drawn, in the player's order
 ---@field showHidden boolean? whether the list shows hidden macros, for this session
+---@field unnamedOrder MacroAssistOrderRecord? the character tab's order before the client names the character
 local Window = {}
 ns.MacroWindow = Window
 
@@ -415,14 +416,23 @@ local function Place(frame)
 	end
 end
 
--- The window's resize limits: never smaller than its own layout, never larger than the screen less a margin.
+-- The window's resize limits: never smaller than its own layout, never larger than the screen less a margin. Given
+-- the placed window, a drag also stops at the screen's right and bottom edges, so the grip never leaves the screen
+-- and the drop keeps the top-left where Place puts it.
+---@param frame Frame?
 ---@return number minWidth
 ---@return number minHeight
 ---@return number maxWidth
 ---@return number maxHeight
-local function SizeBounds()
-	local width = math.floor((UIParent:GetWidth() or WINDOW_WIDTH) - GRIP.screenMargin)
+local function SizeBounds(frame)
+	local screenWidth = UIParent:GetWidth() or WINDOW_WIDTH
+	local width = math.floor(screenWidth - GRIP.screenMargin)
 	local height = math.floor((UIParent:GetHeight() or WINDOW_HEIGHT) - GRIP.screenMargin)
+	local left, top = frame and frame:GetLeft(), frame and frame:GetTop()
+	if left and top then
+		width = math.min(width, math.floor(screenWidth - left))
+		height = math.min(height, math.floor(top))
+	end
 	return WINDOW_WIDTH, WINDOW_HEIGHT, math.max(WINDOW_WIDTH, width), math.max(WINDOW_HEIGHT, height)
 end
 
@@ -457,7 +467,7 @@ local function BuildGrip(frame)
 	grip:RegisterForClicks("RightButtonUp")
 	grip:SetScript("OnMouseDown", function(_, button)
 		if button == "LeftButton" then
-			frame:SetResizeBounds(SizeBounds())
+			frame:SetResizeBounds(SizeBounds(frame))
 			frame:StartSizing("BOTTOMRIGHT", true)
 		end
 	end)
@@ -1289,8 +1299,26 @@ end
 -- The tab's saved order and hidden set: the General tab's is shared, a character tab's belongs to this character.
 ---@param tab integer
 ---@return MacroAssistOrderRecord
-function Window.OrderRecord(_, tab)
-	return ns.MacroOrder.Record(MacroAssistForeverDB, tab, ForeverCore.CharacterKey())
+function Window:OrderRecord(tab)
+	local characterKey = ForeverCore.CharacterKey()
+	if tab == 2 and (type(characterKey) ~= "string" or characterKey == "") then
+		-- The client has not named the character yet: keep one unsaved record for the session, so a move or hide
+		-- from the menu lands in the record the list reads.
+		self.unnamedOrder = self.unnamedOrder or ns.MacroOrder.Record({}, 2, nil)
+		return self.unnamedOrder
+	end
+	return ns.MacroOrder.Record(MacroAssistForeverDB, tab, characterKey)
+end
+
+-- Shows the macro at a live index again if the player hid it, for a flow that selects it on purpose.
+---@param index integer
+function Window:Unhide(index)
+	local tab = self:TabForIndex(index)
+	local base = tab == 1 and 0 or MAX_ACCOUNT
+	local key = ns.MacroOrder.Keys(self:TabMacros(tab))[index - base]
+	if key then
+		ns.MacroOrder.SetHidden(self:OrderRecord(tab), key, false)
+	end
 end
 
 -- Carries the tab's order and hidden set across a write that added, removed or renamed one macro, given the tab's
@@ -1399,7 +1427,8 @@ function Window:RefreshList(keepScrollOffset)
 	-- The list draws in the player's order with hidden macros left out (Core/MacroOrder.lua), so the position kept
 	-- across a refresh is the macro's place in that list. A selected macro the list does not show, such as one just
 	-- hidden, gives way to the first macro it does.
-	local shown = ns.MacroOrder.Display(self:TabMacros(self.tab), self:OrderRecord(self.tab), self.showHidden)
+	local record = self:OrderRecord(self.tab)
+	local shown = ns.MacroOrder.Display(self:TabMacros(self.tab), record, self.showHidden)
 	local position = self.desiredPosition
 	if not position then
 		for index, entry in ipairs(shown) do
@@ -1411,12 +1440,15 @@ function Window:RefreshList(keepScrollOffset)
 	end
 	position = position and math.max(1, math.min(position, #shown)) or 1
 	self.desiredPosition = nil
+	if not shown[position] or shown[position].macro.index ~= self.selected then
+		-- Leaving the selection can save a rename, which moves every index after it, so read the list again after.
+		self:LeaveSelected()
+		shown = ns.MacroOrder.Display(self:TabMacros(self.tab), record, self.showHidden)
+		position = math.max(1, math.min(position, #shown))
+	end
 	self.shown = shown
 	if #shown == 0 then
 		self.deleteArmed = false
-		if count > 0 then
-			self:LeaveSelected()
-		end
 		self.selected = nil
 		self.dirty = false
 		self.pendingName = nil
@@ -1428,7 +1460,6 @@ function Window:RefreshList(keepScrollOffset)
 	else
 		local newSelected = shown[position].macro.index
 		if newSelected ~= self.selected then
-			self:LeaveSelected()
 			self.selected = newSelected
 			self:LoadSelected()
 		end
@@ -2358,6 +2389,7 @@ function Window:RestoreSnapshot(key, entry)
 		end
 	end
 	self.drafts[actual] = nil
+	self:Unhide(actual)
 	self.selected = actual
 	self.dirty = false
 	self.deleteArmed = false
@@ -2374,6 +2406,9 @@ function Window:OnShow()
 	local frame = self.frame
 	MacroAssistForeverDB = MacroAssistForeverDB or {}
 	frame.currentCharacter = ns.CharacterMacros.CaptureCurrent(MacroAssistForeverDB)
+	for tab = 1, 2 do
+		ns.MacroOrder.Prune(self:OrderRecord(tab), self:TabMacros(tab))
+	end
 	frame:RegisterEvent("UPDATE_MACROS")
 	frame:RegisterEvent("PLAYER_REGEN_DISABLED")
 	frame:RegisterEvent("PLAYER_REGEN_ENABLED")

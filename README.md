@@ -53,7 +53,7 @@ Install it from [CurseForge](https://www.curseforge.com/wow/addons/macro-assist-
 - `/macro`, `/m`, the game menu or your key binding open the macro window as before. `/macroassist` and the addon compartment open it on its own. Escape or X closes it, and closing saves your text out of combat.
 - Click a macro to edit it. Save writes it now, Cancel goes back to the saved text, and Delete asks for a second click.
 - In completions, Tab or Down moves forward, Shift-Tab or Up moves back, and Enter inserts.
-- Right-click a macro for Move up, Move down and Hide. Show hidden macros and Reset order sit in the same menu.
+- Right-click a macro to move it up, down, to the top or to the bottom, or to hide it. The same menu has Show hidden macros, where you can unhide one, and Reset order.
 - Right-click the corner grip to put the window back to its normal size.
 - `/macroassist report` shows a report to paste into a bug report.
 

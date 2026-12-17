@@ -104,6 +104,24 @@ equal(dupes.order[1], "A", "the other copy's place follows it to its new key")
 equal(dupes.hidden.A, true, "the other copy's hidden state follows it to its new key")
 equal(dupes.order[2], "B", "the renamed copy keeps its place")
 
+-- A delete in the middle shifts the later repeated names' counts, and their state follows.
+local middle = { order = { "A\n3", "A\n2" }, hidden = { ["A\n3"] = true } }
+MacroOrder.Follow(middle, Macros("A", "A", "A"), Macros("A", "A"), 1, nil)
+equal(table.concat(middle.order, ","), "A\n2,A", "a delete moves the later copies' order to their new counts")
+equal(middle.hidden["A\n2"], true, "a delete moves the later copies' hidden state to their new counts")
+
+-- A rename to an earlier place keeps the macro's place and state.
+local earlier = { order = { "C", "Z" }, hidden = { Z = true } }
+MacroOrder.Follow(earlier, Macros("C", "Z"), Macros("A", "C"), 2, 1)
+equal(Names(Macros("A", "C"), earlier, true), "C,A*", "a rename to an earlier place keeps its place and state")
+
+-- Prune drops keys no live macro has, so a later macro of that name starts shown and unordered.
+local stale = { order = { "Gone", "B" }, hidden = { Gone = true, B = true } }
+MacroOrder.Prune(stale, Macros("A", "B"))
+equal(table.concat(stale.order, ","), "B", "prune keeps the live keys' order")
+equal(stale.hidden.Gone, nil, "prune drops a deleted macro's hidden state")
+equal(stale.hidden.B, true, "prune keeps a live macro's hidden state")
+
 -- Record: General is shared, each character keeps its own, and a missing key saves nothing.
 local db = { order = "broken" }
 local general = MacroOrder.Record(db, 1, "Hunter-1")

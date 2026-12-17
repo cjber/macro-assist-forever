@@ -41,7 +41,7 @@ The game does not let addons change macros in combat, so every button that write
 
 ## Usage
 
-`/macro`, `/m`, the game menu or your key binding open the macro window as before. `/macroassist` and the addon compartment open it on its own. Right-click a macro to move or hide it, and drag the corner grip to resize the window.
+`/macro`, `/m`, the game menu or your key binding open the macro window as before. `/macroassist` and the addon compartment open it on its own. Right-click a macro to move or hide it, and drag the corner grip to resize the window. Right-click the grip to go back to the normal size.
 
 For a bug report, paste `/macroassist report`.
 
