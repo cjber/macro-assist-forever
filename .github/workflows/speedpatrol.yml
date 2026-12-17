@@ -1,0 +1,49 @@
+name: Speedpatrol
+
+# Times this PR against its base branch in alternating A/B rounds on one runner, comments the table on the PR and
+# fails on a regression. Macro Assist Forever has no bench script, so the spec suite is what is timed.
+on:
+  pull_request:
+    # labeled re-runs the timing when the "speedpatrol: accept" label is added; naming types replaces the defaults.
+    types: [opened, synchronize, reopened, labeled, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  speedpatrol:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      FOREVER_CORE: forever-core
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read the ForeverCore ref
+        id: forever-core
+        run: echo "ref=$(cat tools/forever-core.txt)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: cjber/forever-core
+          ref: ${{ steps.forever-core.outputs.ref }}
+          path: forever-core
+          persist-credentials: false
+      # Every Lua tool version lives in this checkout's tools/toolchain.json; the action installs and verifies the pin.
+      - uses: cjber/forever-core/.github/actions/toolchain@008cd360f0b5972f6b30e0c6a7bd4eed7d299345 # main
+        with:
+          tools: lua
+      - uses: agent-labs-dev/speedpatrol@5d4320e75e7bb42e4c0fca356a4ea8d17684d638 # v0
+        with:
+          benchmarks: gate.specs
+          fail-on-regression: true
+          rounds: 3
+          package: speedpatrol@0.2.0

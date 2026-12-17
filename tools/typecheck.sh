@@ -34,13 +34,22 @@ if ((run_luals)) && [[ "$(lua-language-server --version)" != "$luals" ]]; then
 fi
 
 python3 tools/forever_tools/sync.py check
-python3 tools/check_family.py
-python3 tools/check_store_page.py
+# The stdlib-only tools tests. screenshots_test.py needs Pillow and ForeverCore and already runs under uv in CI's
+# check job, so it stays out of this plain-python3 run.
+python3 -m unittest tools.lint_art_test tools.lint_secret_test
 python3 tools/typecheck_coverage.py
-python3 tools/check_client_load.py
-python3 tools/check_menu_scroll.py
+python3 tools/lint_multivalue.py
+python3 tools/lint_art.py
+python3 tools/lint_secret.py
 python3 tools/lint_client_calls.py
 python3 tools/check_font_glyphs.py
+python3 tools/check_client_load.py
+python3 tools/check_menu_scroll.py
+python3 tools/check_editorconfig.py
+python3 tools/check_locales.py
+python3 tools/check_family.py
+python3 tools/check_store_page.py
+python3 -m tools.phrases --check
 # --no-luals (gate --changed): the checks above run, and the whole-repo LuaLS run is left to CI.
 if ((! run_luals)); then
     echo "typecheck: LuaLS left to CI (--no-luals)"

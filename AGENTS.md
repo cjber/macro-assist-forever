@@ -16,6 +16,7 @@ byte: never edit it, nor `tools/deadcode.py`, `tools/check_client_load.py`, `too
 ```sh
 python3 tools/gate.py               # the fast local gate: format, lint, typecheck, specs, generated data, changelog
 python3 tools/gate.py --changed     # only the steps the diff against origin/main reaches
+python3 tools/doctor.py             # check this machine against every tool pin in ci.yml and typecheck.sh
 python3 tools/screenshots.py && python3 tools/visual_audit.py   # render every UI scene, then audit its layout
 ```
 
