@@ -31,13 +31,16 @@ local function Describe(condition)
 	if type(name) ~= "string" or name == "" then
 		return nil, false, nil
 	end
-	local negated
+	local negated, param
 	if condition.condition ~= nil then
+		-- A completion descriptor: the wrapped entry's `param` is its parameter rule ("none", "required"), never a
+		-- typed value, so only the descriptor's own param counts.
 		negated = condition.no == true
+		param = condition.param
 	else
 		negated = condition.no or node.no
+		param = node.param
 	end
-	local param = condition.param or node.param
 	if type(param) ~= "string" or param == "" then
 		param = nil
 	end

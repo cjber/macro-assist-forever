@@ -1409,7 +1409,7 @@ def window(ui, *, body, current_line, caret_column, data, completion=None, picke
     # The metal frame, portrait, title and close button sit over the contents; the side tabs hang off its right edge.
     wowmock.portrait_frame_art(canvas, X, Y, WINDOW_WIDTH, WINDOW_HEIGHT, IDENTITY_ICON, "Macros")
     grip_x, grip_y = X + WINDOW_WIDTH - GRIP_INSET - GRIP_SIZE, Y + WINDOW_HEIGHT - GRIP_INSET - GRIP_SIZE
-    canvas.draw(canvas.ui.atlas("uitools-icon-window-resize"), grip_x, grip_y, GRIP_SIZE, GRIP_SIZE)
+    canvas.draw(canvas.ui.atlas("uitools-icon-window-resize-over"), grip_x, grip_y, GRIP_SIZE, GRIP_SIZE)
     # As in Blizzard's spellbook and Professions windows, the tabs start at the frame's right edge and run into
     # the margin, leaving the list and editor the whole window width.
     side_tabs(canvas, X + WINDOW_WIDTH + SIDE_TAB_X, Y + SIDE_TAB_TOP, TAB_SELECTED)

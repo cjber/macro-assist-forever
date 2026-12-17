@@ -2354,6 +2354,10 @@ scenario("the grip resizes the window, keeps the size and resets it", function(s
 	check(window:IsResizable(), "the window cannot be resized")
 	local grip = window.resizeGrip
 	check(grip and grip:IsVisible(), "the window has no resize grip")
+	-- Like the game windows' grip, it shows its art at rest, not only on hover.
+	local idle = grip:GetNormalTexture()
+	check(idle and idle:IsVisible(), "the grip has no art until it is hovered")
+	equal(idle:GetAtlas(), "uitools-icon-window-resize-over", "the grip rests on the set's dark state")
 	local listHeight, editorWidth = window.listInset:GetHeight(), window.editorSurface:GetWidth()
 	sim:input(function()
 		grip:GetScript("OnEnter")(grip)

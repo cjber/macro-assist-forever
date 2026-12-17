@@ -92,6 +92,29 @@ equal(#controlCases, 2, "the two modifier clauses make two cases")
 equal(controlCases[1].key, "Ctrl", "a ctrl clause is Ctrl")
 equal(controlCases[2].key, "Alt", "an alt clause is Alt")
 
+-- A spell that takes no target reads as the action alone; one the caller cannot tell about keeps its target.
+local ranged = { ["Arcane Shot"] = true, ["Call Pet"] = false, ["Aspect of the Hawk"] = false }
+local function takesTarget(name)
+	return ranged[name]
+end
+equal(ns.ExplainCases("/cast Call Pet", takesTarget)[1].text, "Call Pet", "a spell with no target names no target")
+equal(
+	ns.ExplainCases("/cast [mod:shift] Aspect of the Hawk; Arcane Shot", takesTarget)[2].text,
+	"Aspect of the Hawk",
+	"a no-target branch beside a targeted one drops only its own target"
+)
+equal(
+	ns.ExplainCases("/cast Arcane Shot", takesTarget)[1].text,
+	"Arcane Shot your target",
+	"a spell with a range keeps its target"
+)
+equal(
+	ns.ExplainCases("/cast Mystery Spell", takesTarget)[1].text,
+	"Mystery Spell your target",
+	"a spell the caller cannot tell about keeps its target"
+)
+equal(ns.ExplainCases("/cast Call Pet")[1].text, "Call Pet your target", "without client data the target stays")
+
 equal(#ns.ExplainCases("/cast [bogus] Fireball"), 1, "a clause with an unknown condition still names its action")
 equal(#ns.ExplainCases("/unknowncommand"), 0, "an unknown command adds no case")
 equal(#ns.ExplainCases("#showtooltip"), 0, "a directive adds no case")

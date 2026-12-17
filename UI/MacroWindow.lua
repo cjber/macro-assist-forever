@@ -458,10 +458,12 @@ local function BuildGrip(frame)
 	grip:SetSize(GRIP.size, GRIP.size)
 	grip:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -GRIP.inset, GRIP.inset)
 	grip:SetHitRectInsets(-GRIP.reach, -GRIP.reach, -GRIP.reach, -GRIP.reach)
+	-- The set's plain state is a dark navy triangle that vanishes on the frame, so the grip rests on its light-edged
+	-- state and hovering adds the same art on top, as the game's chat grip brightens on hover.
 	-- art-ok: the square 8x8 atlas filling the square button at twice its size
-	grip:SetNormalAtlas("uitools-icon-window-resize")
-	-- art-ok: the same set's square hover state, as above
-	grip:SetHighlightAtlas("uitools-icon-window-resize-over")
+	grip:SetNormalAtlas("uitools-icon-window-resize-over")
+	-- art-ok: the same square art, drawn additively over the rest state
+	grip:SetHighlightAtlas("uitools-icon-window-resize-over", "ADD")
 	-- art-ok: the same set's square pressed state, as above
 	grip:SetPushedAtlas("uitools-icon-window-resize-down")
 	grip:RegisterForClicks("RightButtonUp")
@@ -1981,6 +1983,17 @@ function Window:TogglePicker()
 	end
 end
 
+-- Whether a spell the macro names takes a target: a spell with a range does, one without (Call Pet, an Aspect) does
+-- not. nil for a name the client does not know as a spell, such as an item, so the panel keeps its target phrase.
+---@param name string
+---@return boolean?
+local function SpellTakesTarget(name)
+	if not (C_Spell and C_Spell.GetSpellInfo and C_Spell.SpellHasRange) or not C_Spell.GetSpellInfo(name) then
+		return nil
+	end
+	return C_Spell.SpellHasRange(name) == true
+end
+
 -- Fill the "What it does" panel from the current text. No cases means no panel at all, never an empty one. The panel
 -- is anchored to the bottom of the code surface, which keeps the full height of the right column.
 function Window:UpdateExplain()
@@ -1989,7 +2002,7 @@ function Window:UpdateExplain()
 		return
 	end
 	local panel = frame.explainPanel
-	local cases = ns.ExplainCases(frame.editor:GetText())
+	local cases = ns.ExplainCases(frame.editor:GetText(), SpellTakesTarget)
 	if #cases == 0 then
 		panel:Hide()
 		return

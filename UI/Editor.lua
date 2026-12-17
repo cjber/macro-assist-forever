@@ -1790,7 +1790,7 @@ function Editor:RenderCompletion()
 				row.tagBg:Show()
 				row.tagText:Show()
 				row.tagText:SetText(live)
-				if live == "yes" then
+				if live == L["yes"] then
 					row.tagBg:SetColorTexture(0.2, 0.8, 0.4, 0.25)
 					row.tagText:SetTextColor(0.2, 1, 0.6)
 				else
