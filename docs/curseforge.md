@@ -1,9 +1,5 @@
 Macro Assist Forever puts every macro in one searchable list beside an editor that checks the macro as you type. It opens wherever the game's macro panel does, and it never runs a macro for you.
 
-Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help and each day's release notes, [join me on Discord](https://discord.gg/FpHugGxRJY).
-
-[![Join me on Discord](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
-
 ![The macro list beside the editor, with the What it does panel under the code](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/window.png)
 
 The list on the left, the selected macro in the editor and the What it does panel explaining each branch under the code.
@@ -79,6 +75,10 @@ For help, ideas and each day's release notes, join [cjber's Workshop on Discord]
 Thanks to briped, kaanvict, Kal66, zizhengwu, Pinnnnnnnnnn, carlramrod, lansman, eisn and everyone who reported a bug or asked for a feature.
 
 <!-- forever-credits:end -->
+
+Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help and each day's release notes, [join me on Discord](https://discord.gg/FpHugGxRJY).
+
+[![Join me on Discord](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
 
 Source code and issues: [github.com/cjber/macro-assist-forever](https://github.com/cjber/macro-assist-forever). Licence: GPL-3.0-or-later.
 
