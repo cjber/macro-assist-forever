@@ -65,7 +65,7 @@ jobs:
       # Checks the screenshot renderer's editor layout; Pillow comes from tools/pyproject.toml's dev group.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv run --project tools --frozen --group dev python tools/screenshots_test.py
-      # A screenshot older than the code it is drawn from (docs/screenshots/scenes/<image>.sha256).
+      # A screenshot older than the code it is drawn from (docs/previews/scenes/<image>.sha256).
       - run: python3 tools/check_screenshots.py
       - run: python3 tools/visual_audit.py
 

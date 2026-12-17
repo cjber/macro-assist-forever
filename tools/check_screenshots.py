@@ -85,4 +85,4 @@ SCENES = {
 }
 
 if __name__ == "__main__":
-    raise SystemExit(main(ROOT / "docs" / "screenshots", SCENES))
+    raise SystemExit(main(ROOT / "docs" / "previews", SCENES))

@@ -82,7 +82,7 @@ STEPS = (
         (*UV, "python", "tools/screenshots_test.py"),
         LUA + ("media/*", "tools/screenshots*.py"),
     ),
-    Step("visual audit", ("python3", "tools/visual_audit.py"), LUA + ("media/*", "docs/screenshots/*")),
+    Step("visual audit", ("python3", "tools/visual_audit.py"), LUA + ("media/*", "docs/previews/*")),
     Step("icon names", ("python3", "tools/gen_icon_names.py", "--check"), ("Data/*", "Nav/*", "media/*", "Locales/*")),
     Step("commands", ("python3", "tools/gen_commands.py", "--check"), ("*.lua",)),
     Step("phrases", ("python3", "-m", "tools.phrases", "--check"), ("Locales/*",) + LUA),

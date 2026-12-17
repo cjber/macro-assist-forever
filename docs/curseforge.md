@@ -6,25 +6,29 @@ Free, with nothing locked behind it. If it saves you time, you can [sponsor me o
 
 ![The macro list beside the editor, with the What it does panel under the code](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/window.png)
 
-The list on the left, the selected macro in the editor and the What it does panel under the code.
+The list on the left, the selected macro in the editor and the What it does panel explaining each branch under the code.
+
+![The right-click menu on a macro row, with Move, Hide, Show hidden macros and Reset order](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/order-menu.png)
+
+Right-click a macro to move it, hide it, show hidden macros or reset the order.
 
 ![Conditions offered with their current values while a problem is underlined](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/completion.png)
 
-Conditions offered with their values right now, and a wavy underline on a problem.
+Conditions offered as you type with their values right now, and the status bar naming the problem.
 
-![The Recipes window listing class macros beside a full preview](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/recipes-popup.png)
+![The Recipes window listing hunter macros beside a full preview](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/recipes-popup.png)
 
-Recipes lists the general and class macros beside the whole macro.
+Recipes lists macros for your class beside the whole macro, greying one you have not learned yet.
 
 ![The icon picker in place of the code, the macro's own icons first](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/picker.png)
 
-The icon picker opens in place of the code, the macro's own icons first.
+The icon picker opens in place of the code: the macro's own icons, then your spellbook, then every icon.
 
-![The History window listing earlier versions and a deleted macro](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/history.png)
+![The History window listing earlier versions and deleted macros](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/history.png)
 
-History lists each earlier version and keeps deleted macros restorable.
+History lists each earlier version of the macro and keeps deleted macros restorable.
 
-These images are generated previews of the Macro Assist UI.
+These images are captures from the game client.
 
 ## Features
 

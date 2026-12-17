@@ -2259,7 +2259,7 @@ def main():
     data = sample()
     ui = wowmock.Ui(scale=2)
     use_local_fonts(ui)
-    output = ROOT / "docs" / "screenshots"
+    output = ROOT / "docs" / "previews"
     output.mkdir(parents=True, exist_ok=True)
     window_data = {
         "lines": data["macro_lines"].get(SELECTED + 1, {}),

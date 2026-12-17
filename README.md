@@ -26,23 +26,27 @@ Macro Assist Forever puts every macro in one searchable list beside an editor th
 
 <p align="center"><img src="docs/screenshots/window.png" alt="The macro list beside the editor, with the What it does panel under the code"></p>
 
-<p align="center">The list on the left, the selected macro in the editor and the What it does panel under the code.</p>
+<p align="center">The list on the left, the selected macro in the editor and the What it does panel explaining each branch under the code.</p>
+
+<p align="center"><img src="docs/screenshots/order-menu.png" alt="The right-click menu on a macro row, with Move, Hide, Show hidden macros and Reset order"></p>
+
+<p align="center">Right-click a macro to move it, hide it, show hidden macros or reset the order.</p>
 
 <p align="center"><img src="docs/screenshots/completion.png" alt="Conditions offered with their current values while a problem is underlined"></p>
 
-<p align="center">Conditions offered with their values right now, and a wavy underline on a problem.</p>
+<p align="center">Conditions offered as you type with their values right now, and the status bar naming the problem.</p>
 
-<p align="center"><img src="docs/screenshots/recipes-popup.png" alt="The Recipes window listing class macros beside a full preview"></p>
+<p align="center"><img src="docs/screenshots/recipes-popup.png" alt="The Recipes window listing hunter macros beside a full preview"></p>
 
-<p align="center">Recipes lists the general and class macros beside the whole macro.</p>
+<p align="center">Recipes lists macros for your class beside the whole macro, greying one you have not learned yet.</p>
 
 <p align="center"><img src="docs/screenshots/picker.png" alt="The icon picker in place of the code, the macro's own icons first"></p>
 
-<p align="center">The icon picker opens in place of the code, the macro's own icons first.</p>
+<p align="center">The icon picker opens in place of the code: the macro's own icons, then your spellbook, then every icon.</p>
 
-<p align="center"><img src="docs/screenshots/history.png" alt="The History window listing earlier versions and a deleted macro"></p>
+<p align="center"><img src="docs/screenshots/history.png" alt="The History window listing earlier versions and deleted macros"></p>
 
-<p align="center">History lists each earlier version and keeps deleted macros restorable.</p>
+<p align="center">History lists each earlier version of the macro and keeps deleted macros restorable.</p>
 
 ## Install
 
