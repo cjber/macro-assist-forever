@@ -29,7 +29,7 @@ These images are captures from the game client.
 ## Features
 
 - **Every macro in one list.** General and character tabs sit on the window's right edge. Each row shows the icon, the name and what the macro mainly does. Search by name or by that summary. Right-click a row to move it up or down or hide it; your order and hidden macros are kept per tab.
-- **An editor made for macros.** JetBrains Mono (your chat font on Chinese and Korean clients), line numbers, the current line highlighted, and colour for commands, conditions, units and spells. A **What it does** panel under the code explains each condition, such as holding Shift or right-clicking, in plain words.
+- **An editor made for macros.** JetBrains Mono (your chat font on Chinese and Korean clients), line numbers, the current line highlighted, and colour for commands, conditions, units and spells. A **What it does** panel under the code explains each condition, such as holding Shift or using a given mouse button, in plain words.
 - **Completions as you type.** Type `/` for a command, `[` for a condition, `@` for a unit, or start a spell name. Each suggestion shows its value right now. In a party or raid, the list also offers the other members' names.
 - **Problems with a fix.** A wavy underline marks text the game cannot run. Put the text cursor on it to read why, and press Tab to apply the fix. The status bar says what the macro would do now and counts your characters out of 255.
 - **Recipes for your class.** Type plain words such as `pet` or `heal mouseover`, or press Recipes, for ready-made macros checked against your spellbook. A recipe whose spell you have not learned is greyed with its level.
