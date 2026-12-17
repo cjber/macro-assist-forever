@@ -2385,8 +2385,11 @@ def main():
         data=completion_scene,
         completion=completion,
     )
-    wowmock.scene(ui, [(canvas, 0, 0)]).save(output / "completion.png")
-    print(output / "completion.png")
+    # The first image on the README and the store page, so it is framed tightly and also written beside the captures.
+    lead = wowmock.scene(ui, [(canvas, 0, 0)], margin=8)
+    for path in (output / "completion.png", ROOT / "docs" / "screenshots" / "completion.png"):
+        lead.save(path)
+        print(path)
 
     recipe_data = {
         "lines": {1: "pet"},

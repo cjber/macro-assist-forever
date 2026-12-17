@@ -1,5 +1,11 @@
 Macro Assist Forever puts every macro in one searchable list beside an editor that checks the macro as you type. It opens wherever the game's macro panel does, and it never runs a macro for you.
 
+![The macro editor offering conditions with their current values while a misspelt command is underlined](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/completion.png)
+
+Conditions offered as you type with their values right now, and the status bar naming the problem. This image is a generated preview.
+
+These images are captures from the game client.
+
 ![The macro list beside the editor, with the What it does panel under the code](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/window.png)
 
 The list on the left, the selected macro in the editor and the What it does panel explaining each branch under the code.
@@ -7,10 +13,6 @@ The list on the left, the selected macro in the editor and the What it does pane
 ![The right-click menu on a macro row, with Move, Hide, Show hidden macros and Reset order](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/order-menu.png)
 
 Right-click a macro to move it, hide it, show hidden macros or reset the order.
-
-![Conditions offered with their current values while a problem is underlined](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/completion.png)
-
-Conditions offered as you type with their values right now, and the status bar naming the problem.
 
 ![The Recipes window listing hunter macros beside a full preview](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/recipes-popup.png)
 
@@ -23,8 +25,6 @@ The icon picker opens in place of the code: the macro's own icons, then your spe
 ![The History window listing earlier versions and deleted macros](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/history.png)
 
 History lists each earlier version of the macro and keeps deleted macros restorable.
-
-These images are captures from the game client.
 
 ## Features
 

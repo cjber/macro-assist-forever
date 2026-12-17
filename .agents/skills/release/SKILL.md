@@ -52,8 +52,9 @@ authorization. A preparation-only request ends before tags or uploads.
    size, including the changed features and empty/error states. Then run
    `python3 tools/check_screenshots.py` and `python3 tools/visual_audit.py`. Commit the current
    renders, `docs/previews/layout.json` and `docs/previews/scenes/<image>.sha256`; remove obsolete
-   images and their references. The README and store gallery use only the game client captures in
-   `docs/screenshots/`: ask the in-game session for fresh ones when a pictured surface changed. Regenerate `media/icon-400.png` from `media/icon.svg` if the
+   images and their references. The README and store gallery use the images in `docs/screenshots/`:
+   `completion.png`, which leads, is written by `tools/screenshots.py`, and the rest are game client captures, so
+   ask the in-game session for fresh ones when a pictured surface changed. Regenerate `media/icon-400.png` from `media/icon.svg` if the
    icon changed, and check README image links against the files that will exist on main.
 6. Record the intended store summary, description, logo and gallery set with exact
    filenames, captions and order. Use current committed assets for GitHub
