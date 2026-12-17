@@ -1,61 +1,51 @@
-Macro Assist Forever gives WoW: Forever a macro window of its own. Blizzard's macro panel still opens; this addon puts every macro in one searchable list and opens the selected one in a mono-font editor beside it.
+Macro Assist Forever puts every macro in one searchable list beside an editor that checks the macro as you type. It opens wherever the game's macro panel does, and it never runs a macro for you.
 
 Free, with nothing locked behind it. If it saves you time, you can [sponsor me on GitHub](https://github.com/sponsors/cjber), which takes no fees, or [buy me a coffee on Ko-fi](https://ko-fi.com/cjber). For help and each day's release notes, [join me on Discord](https://discord.gg/FpHugGxRJY).
 
 [![Join me on Discord](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/discord-button.png)](https://discord.gg/FpHugGxRJY) [![Sponsor me on GitHub](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/github-sponsors-button.png)](https://github.com/sponsors/cjber) [![Support me on Ko-fi](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/kofi-button.png)](https://ko-fi.com/cjber)
 
-![The macro list beside the mono editor](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/window.png)
+![The macro list beside the editor, with the What it does panel under the code](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/window.png)
 
-The searchable macro list on the left, with the selected macro open in the editor on the right and the "What it does" panel below the code.
+The list on the left, the selected macro in the editor and the What it does panel under the code.
 
-![Group member names offered in a raid assignment line](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/roster.png)
+![Conditions offered with their current values while a problem is underlined](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/completion.png)
 
-Inside a raid or party message, the completion list offers every group member's name, with their class.
+Conditions offered with their values right now, and a wavy underline on a problem.
 
-![Conditions offered with live values beside a problem in the macro](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/completion.png)
+![The Recipes window listing class macros beside a full preview](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/recipes-popup.png)
 
-Conditions are offered with their live value, and a wavy underline marks a problem on the line above.
+Recipes lists the general and class macros beside the whole macro.
 
-![The Characters copy panel listing another character's macros and the differing lines](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/characters.png)
+![The icon picker in place of the code, the macro's own icons first](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/picker.png)
 
-Characters copies a macro from another character, showing the lines that differ before Keep both or Replace.
+The icon picker opens in place of the code, the macro's own icons first.
 
-![The icon picker in place of the editor, with the macro's own icons first](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/picker.png)
+![The History window listing earlier versions and a deleted macro](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/history.png)
 
-The icon picker: the macro's Automatic icon and what it casts, your spellbook, then every icon, with search and filters.
-
-![The Recipes window listing class recipes beside a full macro preview](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/recipes-popup.png)
-
-Recipes lists the general and class macros with the whole macro beside the list; an unlearned spell greys its recipe and names the level the client reports.
+History lists each earlier version and keeps deleted macros restorable.
 
 These images are generated previews of the Macro Assist UI.
 
 ## Features
 
-- **Every macro in one searchable list.** General and character tabs hang off the window's right edge, as in the game's spellbook, and each macro shows its icon, name and a short summary of its main action with a count of the other cases. The count sits beside the search box, which filters by name or summary as you type. Characters copies a macro from another character, with the differing lines shown before Keep both or Replace.
-- **A real editor with a plain-English panel and group member names.** The macro text uses JetBrains Mono on a dark code panel, with a line-number gutter, a current-line highlight, and colour for commands, conditions, units and spells. The bottom of the panel shows one row per click and modifier branch. While grouped, the completion list offers every other member's name after `@` and `target=`, as the first argument of `/invite`, `/target`, `/tell` and the other player commands, and in any word inside a `/raid`, `/party` or other chat message.
-- **Completions.** Type `/` for commands, `[` for conditions, `@` for units, or start a spell name. Tab or Down moves forward. Shift-Tab or Up moves back. Enter inserts the selection. Suggestions show live values.
-- **Recipes for your class.** Recipes opens the general and class macros beside a full preview. A recipe with a spell you have not learned is greyed, with the level the client reports, and Import creates it through the same checked path as an imported macro.
-- **Problems with a fix.** Place the caret on underlined text for the explanation. Press Escape to close suggestions if needed, then Tab to apply the fix. The status bar shows the first problem, what the first matching line would do with your current target, and the character count out of 255.
-- **Rename, New, Save, Cancel and Delete, with an icon picker in the window.** Rename or the header icon opens it: the macro's own icons first, then your spellbook and every icon, with search and filters by class, spell school or item slot. New opens it with the name ready to type, and Delete asks for a second click.
-- **History with Restore.** Every save, rename and delete keeps the previous name, icon and text, the newest 20 for each macro, listed with their time and what changed. Restore puts one back, and deleted macros stay restorable in a Deleted section.
-- **Safe to open in combat.** Every write is turned off in combat, Restore included, with a line saying why. Edits are saved when the window closes out of combat.
+- **Every macro in one list.** General and character tabs sit on the window's right edge. Each row shows the icon, the name and what the macro mainly does. Search by name or by that summary. Right-click a row to move it up or down or hide it; your order and hidden macros are kept per tab.
+- **An editor made for macros.** JetBrains Mono (your chat font on Chinese and Korean clients), line numbers, the current line highlighted, and colour for commands, conditions, units and spells. A **What it does** panel under the code explains each click and modifier branch in plain words.
+- **Completions as you type.** Type `/` for a command, `[` for a condition, `@` for a unit, or start a spell name. Each suggestion shows its value right now. While you are grouped, the list also offers the other members' names.
+- **Problems with a fix.** A wavy underline marks text the game cannot run. Put the caret on it to read why, and press Tab to apply the fix. The status bar says what the macro would do now and counts your characters out of 255.
+- **Recipes for your class.** Type plain words such as `pet` or `heal mouseover`, or press Recipes, for ready-made macros checked against your spellbook. A recipe whose spell you have not learned is greyed with its level.
+- **Icon picker, Import and Shorten.** Pick an icon from the macro's own spells, your spellbook or every icon in the game. Import checks a pasted macro before creating it. Shorten offers a rewrite that keeps an over-long macro working within 255 characters.
+- **History and other characters.** Every save, rename and delete keeps the previous version, the newest 20 per macro, and Restore puts one back, deleted macros included. Characters copies a macro from another of your characters, showing what differs first.
+- **A window you can move and resize.** Drag the title bar to move it and the corner grip to make it bigger. It opens where you left it, and it stays open in combat with every change switched off until combat ends.
 
-## Known limitations
-
-- A macro holds at most 255 characters in the game. The editor shows how many of the 255 you have used, Import refuses anything longer, and Shorten can rewrite an over-long macro when it can do so without changing what it does.
-- The game does not let addons create, change or delete macros in combat, so New, Import, Rename, Save, Restore and Delete are switched off until combat ends. Edits are saved when you close the window out of combat.
-- Addons cannot reach web sites such as wago.io, so Import takes pasted text only. Characters copies macros only from characters you have already logged in on with this addon.
-- In some fights and instances the game hides other players' names from addons. Then the live value beside a condition such as `@mouseover` can show nothing, and a group member's name can be missing from the completion list.
-- New icons from a game patch need an addon update.
+The game does not let addons change macros in combat, so every button that writes is off until combat ends, and a macro holds at most 255 characters.
 
 ## Usage
 
-Open the macro window as you always do: `/macro`, `/m`, the game menu, or your keybind. `/macroassist` and the addon compartment open the same window on its own. Close it with the X or Escape. With a controller, open it from the game menu or `/m`. General holds account macros and the character tab holds this character's macros.
-
-Click a macro to edit it, or type in the search box to narrow the list. New creates a macro and opens the icon picker with its name ready to type. Rename, or a click on the header icon, opens the picker; Back to code returns to the editor. Recipes lists the general and class macros, with the whole macro beside the list; pick one and Import creates it. Characters copies a macro from another character into the open tab. While grouped, the completion list offers the other members' names inside a `/raid`, `/party` or other chat message, after `@` and `target=`, and as the first argument of `/invite`, `/target`, `/tell` and the other player commands. Cancel puts the editor back to the saved text, and Save writes it immediately. History lists the macro's earlier versions, and Restore puts one back. Closing also saves your text out of combat.
+`/macro`, `/m`, the game menu or your key binding open the macro window as before. `/macroassist` and the addon compartment open it on its own. Right-click a macro to move or hide it, and drag the corner grip to resize the window.
 
 For a bug report, paste `/macroassist report`.
+
+Translated into German, French, Spanish, Brazilian Portuguese, Russian, Korean and Chinese (machine translated; corrections welcome through the [translation form](https://github.com/cjber/macro-assist-forever/issues/new?template=translation.yml)).
 
 <!-- forever-family:start -->
 
@@ -82,7 +72,7 @@ For help, ideas and each day's release notes, join [cjber's Workshop on Discord]
 
 <!-- forever-credits:start -->
 
-Thanks to briped, kaanvict, Kal66, zizhengwu, Pinnnnnnnnnn, carlramrod, lansman and everyone who reported a bug or asked for a feature.
+Thanks to briped, kaanvict, Kal66, zizhengwu, Pinnnnnnnnnn, carlramrod, lansman, eisn and everyone who reported a bug or asked for a feature.
 
 <!-- forever-credits:end -->
 
