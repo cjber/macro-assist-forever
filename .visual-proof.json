@@ -1,23 +1,23 @@
 {
-  "input_digest": "5a6a24bc88afa94a71fe81223639f09ef6437de5b2a83264a143d581aa77fd89",
-  "runtime_sha256": "5a6a24bc88afa94a71fe81223639f09ef6437de5b2a83264a143d581aa77fd89",
-  "candidate": "925fdce11ba8b16f888e606cc0b96f56d213fa7b881678f6910cc946b2a07e43",
-  "client_build": "1.60.1.71427 (Interface 16001)",
+  "input_digest": "a1e478f2c4f72a94f5a58199b8ef364ddb07ef46d14f6ce5be4449677a4a2f61",
+  "runtime_sha256": "a1e478f2c4f72a94f5a58199b8ef364ddb07ef46d14f6ce5be4449677a4a2f61",
+  "candidate": "ccb40c04165735e545ed75f7c8ac73522308b47a191596352dd1219116d6f68f",
+  "client_build": "1.60.1.71542 (Interface 16001)",
   "tested_artifact": "source-tree",
-  "source_commit": "79092a27cb85eb11850413d6fd3cffdcc8e6e532",
+  "source_commit": "354cf43e7392adecedad66a94a2b7a921eddea34",
   "flows": [
     {
-      "name": "addon-list",
+      "name": "window",
       "steps": [
-        "sha256:445c830e4bae3d65b7114d82a02a28392e7f4e6cb081cfa576558d111c260c40 notes-macro-assist-forever.lua"
+        "/macroassist"
       ],
       "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/a0aeee8e300b560437559c8bca05ef41/raw/6c44c4be478cb3f8061dbb5fb251362c06fefc18/1-addon-list.png",
-      "sha256": "0ea23e62b5d6ad1c684ef72797b9cfb4ec89b5e890b5d7893ead6e2cbe55e142"
+      "url": "https://gist.githubusercontent.com/cjber/7eb92e6a58fc89cec1c47f8d4805a2ab/raw/5a36b30c3f21144f590844a3d95442e232c79305/1-window.png",
+      "sha256": "a11627a322db01c91bcc3e26faa637f0ac1d68616ef6585db86190923f610d02"
     }
   ]
 }
