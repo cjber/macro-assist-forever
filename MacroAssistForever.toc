@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## OptionalDeps: ForeverCore
-## X-Forever-Core: v1.18.12
+## X-Forever-Core: v1.18.13
 ## Title: Macro Assist Forever
 ## Notes: Lists every macro in one window and edits them with suggestions as you type and a warning when a macro has a problem.
 ## Author: cjber
