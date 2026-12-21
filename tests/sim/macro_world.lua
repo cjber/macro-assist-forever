@@ -238,12 +238,15 @@ function M.install(sim)
 			return 134400
 		end
 	end
+	local nativeGetFlyoutInfo = G.GetFlyoutInfo
+	local nativeGetFlyoutSlotInfo = G.GetFlyoutSlotInfo
 	G.GetFlyoutInfo = function(flyoutID)
 		for _, flyout in ipairs(flyouts) do
 			if flyout.id == flyoutID then
 				return flyout.name, "", #flyout.slots, true, 134400
 			end
 		end
+		return nativeGetFlyoutInfo(flyoutID)
 	end
 	G.GetFlyoutSlotInfo = function(flyoutID, index)
 		for _, flyout in ipairs(flyouts) do
@@ -255,6 +258,7 @@ function M.install(sim)
 				return nil
 			end
 		end
+		return nativeGetFlyoutSlotInfo(flyoutID, index)
 	end
 	sim.impl["C_Spell.GetSpellSubtext"] = function(spellID)
 		return subtext[spellID] or ""

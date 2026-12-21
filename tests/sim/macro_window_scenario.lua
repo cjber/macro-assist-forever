@@ -2230,6 +2230,31 @@ scenario("in combat the window stays open and refuses every write", function(sim
 	check(select(3, sim.G.GetMacroInfo(121)) == "/cast Wing Clip", "the edit was not saved after combat")
 end)
 
+scenario("gamepad login keeps the native Warrior Stances flyout with the macro world", function(sim)
+	world.install(sim)
+	sim:setGamepad(true)
+	sim:login()
+	local flyout = sim.flyouts[269]
+	check(flyout and #flyout.slots > 0, "the simulator has no native Warrior Stances flyout")
+	local name, _, count, known = sim.G.GetFlyoutInfo(269)
+	equal(name, flyout.name, "installing the macro world dropped a native flyout's name")
+	equal(count, #flyout.slots, "installing the macro world dropped a native flyout's slot count")
+	local predictedKnown = false
+	for _, spellID in ipairs(flyout.slots) do
+		predictedKnown = predictedKnown or sim.world.knownSpells[spellID] == true
+	end
+	equal(known, predictedKnown, "installing the macro world changed a native flyout's known flag")
+	local slotID, _, slotKnown = sim.G.GetFlyoutSlotInfo(269, 1)
+	equal(slotID, flyout.slots[1], "installing the macro world dropped a native flyout's first slot")
+	equal(
+		slotKnown,
+		sim.world.knownSpells[flyout.slots[1]] == true,
+		"installing the macro world changed a native flyout slot's known flag"
+	)
+	sim:expectNoErrors(ADDON)
+	sim:expectNoGamepadTaint(ADDON)
+end)
+
 scenario("the gamepad interface walks the window on and off", function(sim)
 	world.install(sim)
 	sim:login()
