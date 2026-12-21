@@ -2231,9 +2231,17 @@ scenario("in combat the window stays open and refuses every write", function(sim
 end)
 
 scenario("the gamepad interface walks the window on and off", function(sim)
+	local flyoutID, flyout = next(sim.flyouts)
+	check(flyoutID and #flyout.slots > 0, "the simulator has no native flyout to check")
 	world.install(sim)
-	sim:login()
 	sim:setGamepad(true)
+	sim:login()
+	equal(sim.G.GetFlyoutInfo(flyoutID), flyout.name, "installing the macro world dropped a native flyout's info")
+	equal(
+		sim.G.GetFlyoutSlotInfo(flyoutID, 1),
+		flyout.slots[1],
+		"installing the macro world dropped a native flyout's slot"
+	)
 	local window = open(sim)
 	local manager = sim.G.GamepadMode.FrameControlsManager
 	local panel = sim.G.MacroFrame
