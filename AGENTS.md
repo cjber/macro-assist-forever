@@ -53,8 +53,7 @@ the release commit edits `CHANGELOG.md` (`python3 tools/changelog.py release X.Y
 
 ## Core flows
 
-The flows players rely on, each walked by a scenario that must stay green (WFA-41). A change to
-how one behaves ships as a CurseForge beta first.
+The flows players rely on; WFA-41 says how a change to one ships.
 
 - Type `/macro` or `/m` and the macro window opens, closes with Escape or X, and stays open in combat: `tests/sim/macro_window_scenario.lua`
 - Type `/macroassist` or use the addon compartment and the window opens on its own: `tests/sim/macro_window_scenario.lua`
