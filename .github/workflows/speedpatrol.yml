@@ -38,7 +38,7 @@ jobs:
           path: forever-core
           persist-credentials: false
       # Every Lua tool version lives in this checkout's tools/toolchain.json; the action installs and verifies the pin.
-      - uses: cjber/forever-core/.github/actions/toolchain@008cd360f0b5972f6b30e0c6a7bd4eed7d299345 # main
+      - uses: cjber/forever-core/.github/actions/toolchain@3edb92cccb027b6fc00bf3571dc105c3e26a9928 # main
         with:
           tools: lua
       - uses: agent-labs-dev/speedpatrol@798fbfbe9fe7abc95ea9d17dc6948ee4208b36fa # v0
