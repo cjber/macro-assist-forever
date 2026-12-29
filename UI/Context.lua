@@ -75,7 +75,7 @@ local function Evaluate(condition)
 		return nil
 	end
 	local ok, value = pcall(SecureCmdOptionParse, "[" .. text .. "] 1")
-	if not ok then
+	if not ok or (canaccessvalue and not canaccessvalue(value)) then
 		return nil
 	end
 	return value == "1" and L["yes"] or L["no"]
@@ -99,13 +99,15 @@ local function AddSpell(spells, byName, spellName, spellID, subName, icon)
 		end
 	end
 	local rank
-	if spellID and type(C_Spell) == "table" and type(C_Spell.GetSpellSubtext) == "function" then
+	if not ns.isRetail and spellID and type(C_Spell) == "table" and type(C_Spell.GetSpellSubtext) == "function" then
 		local subOk, sub = pcall(C_Spell.GetSpellSubtext, spellID)
 		if subOk then
 			rank = ns.Readable(sub)
 		end
 	end
-	rank = rank or ns.Readable(subName)
+	if not ns.isRetail then
+		rank = rank or ns.Readable(subName)
+	end
 	local number = type(rank) == "string" and tonumber(rank:match("(%d+)")) or nil
 	local key = spellName:lower()
 	local existing = byName[key]
@@ -189,11 +191,14 @@ local function Spellbook()
 			for slot = first, last do
 				local itemOk, item = pcall(C_SpellBook.GetSpellBookItemInfo, slot, bank)
 				local spellName = itemOk and type(item) == "table" and ns.Readable(item.name) or nil
-				if type(spellName) == "string" and spellName ~= "" then
+				-- Retail lists passive abilities, which a macro cannot cast. Its other specializations stay in: one macro
+				-- often serves several.
+				local usable = not ns.isRetail or (itemOk and item and not item.isPassive)
+				if usable and type(spellName) == "string" and spellName ~= "" then
 					if flyoutType and item.itemType == flyoutType then
 						AddFlyout(spells, byName, item.actionID)
 					elseif not spellType or item.itemType == spellType then
-						AddSpell(spells, byName, spellName, item.spellID, item.subName)
+						AddSpell(spells, byName, spellName, item.spellID, item.subName, item.iconID)
 					end
 				end
 			end
@@ -207,22 +212,9 @@ end
 ---@param spellID integer
 ---@return string?
 local function SpellName(spellID)
-	if type(C_Spell) == "table" and type(C_Spell.GetSpellInfo) == "function" then
-		local ok, info = pcall(C_Spell.GetSpellInfo, spellID)
-		if ok then
-			local name = type(info) == "table" and info.name or info
-			local readable = ns.Readable(name)
-			if readable then
-				return readable
-			end
-		end
-	end
-	local fallback = rawget(_G, "GetSpellInfo")
-	if type(fallback) == "function" then
-		local ok, name = pcall(fallback, spellID)
-		if ok then
-			return ns.Readable(name)
-		end
+	local ok, info = pcall(C_Spell.GetSpellInfo, spellID)
+	if ok and type(info) == "table" then
+		return ns.Readable(info.name)
 	end
 end
 
@@ -232,7 +224,7 @@ local function PlayerClass()
 		return nil
 	end
 	local ok, _, token = pcall(UnitClass, "player")
-	if ok and type(token) == "string" then
+	if ok and type(ns.Readable(token)) == "string" then
 		return token
 	end
 end
@@ -246,7 +238,7 @@ end
 local function SpellKnown(spellID)
 	if type(C_SpellBook) == "table" and type(C_SpellBook.IsSpellKnown) == "function" then
 		local ok, known = pcall(C_SpellBook.IsSpellKnown, spellID)
-		if ok and type(known) == "boolean" then
+		if ok and type(ns.Readable(known)) == "boolean" then
 			return known
 		end
 	end
@@ -260,7 +252,7 @@ end
 local function SpellLearnedAt(spellID)
 	if type(C_Spell) == "table" and type(C_Spell.GetSpellLevelLearned) == "function" then
 		local ok, level = pcall(C_Spell.GetSpellLevelLearned, spellID)
-		if ok and type(level) == "number" and level > 0 then
+		if ok and type(ns.Readable(level)) == "number" and level > 0 then
 			return level
 		end
 	end
@@ -269,6 +261,7 @@ end
 -- The recipes this character can use, each already rendered with its spell names. A class recipe is left out until
 -- UnitClass names the player's class, and a recipe whose spell the client does not know is left out entirely. The
 -- resolved names stay beside the body so completion can match the player's own word for the spell.
+-- Retail spells differ by specialization, so there a class recipe also waits until its spells are learned.
 ---@return table[]
 local function AvailableRecipes()
 	local class = PlayerClass()
@@ -283,7 +276,14 @@ local function AvailableRecipes()
 				end
 				return name
 			end)
-			if body then
+			local usable = true
+			for _, spellID in ipairs(ns.isRetail and recipe.spells or {}) do
+				if not SpellKnown(spellID) then
+					usable = false
+					break
+				end
+			end
+			if body and usable then
 				list[#list + 1] = {
 					words = recipe.words,
 					title = L[recipe.title] or recipe.title,
@@ -297,6 +297,10 @@ local function AvailableRecipes()
 end
 
 function ns.Context.Rebuild()
+	if ns.isRetail then
+		local class = PlayerClass()
+		ctx.specSlots = class and ns.RetailSpecSlots[class]
+	end
 	ctx.spells = Spellbook()
 	ctx.recipes = AvailableRecipes()
 end

@@ -57,6 +57,7 @@ def scene():
                 "Core/Length.lua",
                 "Data/Commands.lua",
                 "Data/Conditions.lua",
+                "Data/Forever/Recipes.lua",
                 "Data/Recipes.lua",
                 "Locales/enUS.lua",
                 "media/fonts/JetBrainsMono-Regular.ttf",

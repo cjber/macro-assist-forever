@@ -14,8 +14,9 @@ local ICONS = {
 }
 
 ---@param sim table
+---@param book table?
 ---@return table
-function M.install(sim)
+function M.install(sim, book)
 	local G = sim.G
 	local maxAccount = G.Constants.MacroConsts.MAX_ACCOUNT_MACROS
 	local maxCharacter = G.Constants.MacroConsts.MAX_CHARACTER_MACROS
@@ -145,36 +146,39 @@ function M.install(sim)
 	end
 	G.GetLooseMacroItemIcons = function() end
 
-	local spells = {
-		{ name = "Arcane Shot", rank = 4, id = 3044, icon = 132204 },
-		{ name = "Wing Clip", rank = 2, id = 2974, icon = 132208 },
-		{ name = "Raptor Strike", rank = 5, id = 2973, icon = 132212 },
-		{ name = "Mend Pet", id = 136, icon = 132179 },
-		{ name = "Revive Pet", id = 982, icon = 136081 },
-		{ name = "Feign Death", id = 5384, icon = 136145, noRange = true },
-		{ name = "Hunter's Mark", id = 1130, icon = 132212 },
-		{ name = "Aspect of the Cheetah", id = 5118, icon = 132242, noRange = true },
-		{ name = "Serpent Sting", id = 1978, icon = 132208 },
-		{ name = "Concussive Shot", id = 5116, icon = 135860 },
-	}
+	local spells = book and book.spells
+		or {
+			{ name = "Arcane Shot", rank = 4, id = 3044, icon = 132204 },
+			{ name = "Wing Clip", rank = 2, id = 2974, icon = 132208 },
+			{ name = "Raptor Strike", rank = 5, id = 2973, icon = 132212 },
+			{ name = "Mend Pet", id = 136, icon = 132179 },
+			{ name = "Revive Pet", id = 982, icon = 136081 },
+			{ name = "Feign Death", id = 5384, icon = 136145, noRange = true },
+			{ name = "Hunter's Mark", id = 1130, icon = 132212 },
+			{ name = "Aspect of the Cheetah", id = 5118, icon = 132242, noRange = true },
+			{ name = "Serpent Sting", id = 1978, icon = 132208 },
+			{ name = "Concussive Shot", id = 5116, icon = 135860 },
+		}
 	-- The client can name a spell the player has not learned yet: Freezing Trap is not in the spellbook, but its name
 	-- still resolves, so the Recipes popup lists its recipe and greys it with the client's learn level. The level is
 	-- the client's answer, never a value inferred from the character's level.
-	local unlearned = {
-		{ name = "Freezing Trap", id = 1499, icon = 135848, levelLearned = 20 },
-	}
+	local unlearned = book and book.unlearned
+		or {
+			{ name = "Freezing Trap", id = 1499, icon = 135848, levelLearned = 20 },
+		}
 	-- A flyout last in the book, as Pet Utilities sits on the Beast Mastery tab. Call Pet is known; Feed Pet is not,
 	-- so only the first belongs in the addon's spell list.
-	local flyouts = {
-		{
-			id = 42,
-			name = "Pet Utilities",
-			slots = {
-				{ name = "Call Pet", id = 883, known = true, noRange = true },
-				{ name = "Feed Pet", id = 6991, known = false },
+	local flyouts = book and book.flyouts
+		or {
+			{
+				id = 42,
+				name = "Pet Utilities",
+				slots = {
+					{ name = "Call Pet", id = 883, known = true, noRange = true },
+					{ name = "Feed Pet", id = 6991, known = false },
+				},
 			},
-		},
-	}
+		}
 	local subtext = {}
 	for _, spell in ipairs(spells) do
 		if spell.rank then

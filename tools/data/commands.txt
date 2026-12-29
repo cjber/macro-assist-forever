@@ -2,6 +2,7 @@
 # command KEY=VALUE     SLASH_COMMAND's key and its SLASH_<VALUE> alias prefix
 # category NAME=NUMBER  SLASH_COMMAND_CATEGORY
 # register KIND KEY CATEGORY [description]
+# conditions KEY          a command whose handler reads macro conditions
 # alias KEY NUMBER /text  an alias assigned in Lua rather than GlobalStrings
 # same KEY TARGET          a second SecureCmdList name for the same callback
 command	ABANDON=ABANDON
@@ -338,6 +339,10 @@ register	command	STOPWATCH	CHAT_COMMAND
 register	command	SUMMON_BATTLE_PET	PET_BATTLE
 register	secure	SWAPACTIONBAR	ACTION_BAR
 register	command	TABLEINSPECT	DEBUG_COMMAND
+register	command	TALENT_LOADOUT_BY_INDEX	TALENT
+register	command	TALENT_LOADOUT_BY_NAME	TALENT
+register	command	TALENT_SPEC_BY_INDEX	TALENT
+register	command	TALENT_SPEC_BY_NAME	TALENT
 register	secure	TARGET	TARGETING
 register	secure	TARGET_EXACT	TARGETING
 register	secure	TARGET_LAST_ENEMY	TARGETING
@@ -366,6 +371,74 @@ register	command	VOICECHAT	VOICE_CHAT
 register	command	WARGAME	PVP
 register	command	WHO	SOCIAL
 register	secure	WORLD_MARKER	WORLD_MARKER
+conditions	ASSIST
+conditions	CANCELAURA
+conditions	CANCELFORM
+conditions	CANCELQUEUEDSPELL
+conditions	CAST
+conditions	CASTRANDOM
+conditions	CASTSEQUENCE
+conditions	CHANGEACTIONBAR
+conditions	CLEARFOCUS
+conditions	CLEARTARGET
+conditions	CLEAR_WORLD_MARKER
+conditions	CLICK
+conditions	DISMISSBATTLEPET
+conditions	DISMOUNT
+conditions	EQUIP
+conditions	EQUIP_SET
+conditions	EQUIP_TO_SLOT
+conditions	FOCUS
+conditions	LEAVEVEHICLE
+conditions	MAINASSISTOFF
+conditions	MAINASSISTON
+conditions	MAINTANKOFF
+conditions	MAINTANKON
+conditions	PET_AGGRESSIVE
+conditions	PET_ASSIST
+conditions	PET_ATTACK
+conditions	PET_AUTOCASTOFF
+conditions	PET_AUTOCASTON
+conditions	PET_AUTOCASTTOGGLE
+conditions	PET_DEFENSIVE
+conditions	PET_DEFENSIVEASSIST
+conditions	PET_FOLLOW
+conditions	PET_MOVE_TO
+conditions	PET_PASSIVE
+conditions	PET_STAY
+conditions	PING
+conditions	PING_ITEM
+conditions	PING_SPELL
+conditions	RANDOMFAVORITEPET
+conditions	RANDOMPET
+conditions	SET_TITLE
+conditions	STARTATTACK
+conditions	STOPATTACK
+conditions	STOPCASTING
+conditions	STOPMACRO
+conditions	STOPSPELLTARGET
+conditions	SUMMON_BATTLE_PET
+conditions	SWAPACTIONBAR
+conditions	TALENT_LOADOUT_BY_INDEX
+conditions	TALENT_LOADOUT_BY_NAME
+conditions	TALENT_SPEC_BY_INDEX
+conditions	TALENT_SPEC_BY_NAME
+conditions	TARGET
+conditions	TARGET_EXACT
+conditions	TARGET_LAST_ENEMY
+conditions	TARGET_LAST_FRIEND
+conditions	TARGET_LAST_TARGET
+conditions	TARGET_MARKER
+conditions	TARGET_NEAREST_ENEMY
+conditions	TARGET_NEAREST_ENEMY_PLAYER
+conditions	TARGET_NEAREST_FRIEND
+conditions	TARGET_NEAREST_FRIEND_PLAYER
+conditions	TARGET_NEAREST_PARTY
+conditions	TARGET_NEAREST_RAID
+conditions	TRANSMOG_OUTFIT
+conditions	USE
+conditions	USE_TOY
+conditions	WORLD_MARKER
 alias	TEXELVIS	1	/texelvis
 alias	TEXELVIS	2	/tvis
 same	USERANDOM	CASTRANDOM

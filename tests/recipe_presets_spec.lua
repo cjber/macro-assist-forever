@@ -18,6 +18,7 @@ local function load(path)
 	chunk("MacroAssistForever", ns)
 end
 load("Locales/enUS.lua")
+load("Data/Forever/Recipes.lua")
 load("Data/Recipes.lua")
 
 local State = ns.Recipes.State

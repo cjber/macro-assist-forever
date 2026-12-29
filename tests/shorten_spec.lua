@@ -48,7 +48,8 @@ equal(
 	"a clause that repeats an earlier clause is dropped"
 )
 
--- The lines that are not secure commands. Their arguments are the player's own text, so they come back byte for byte;
+-- The lines whose command does not read conditions.
+-- Their arguments are the player's own text, so they come back byte for byte;
 -- only the alias in front of them may change.
 local untouched = {
 	"/run local x = 1; print(x)",
@@ -56,16 +57,19 @@ local untouched = {
 	"/w Barry   hello, there; friend",
 	"/p hi;there",
 	"/1 a ; b",
-	"/tm [@target] 8; 1",
+	"/gquit [mod] a; b",
 	"/nonsense X; Y",
 	"#showtooltip [mod] A; B; C",
 	"hello, world; how are you",
 }
 for _, line in ipairs(untouched) do
-	equal(ns.Shorten(line).text, line, "a non-secure line keeps its text: " .. line)
+	equal(ns.Shorten(line).text, line, "a line without conditions keeps its text: " .. line)
 end
 
--- The alias still shortens when the command is not secure, and nothing after it moves.
+-- An ordinary command that reads conditions drops the clause that can never run.
+equal(ns.Shorten("/tm [@target] 8; 1").text, "/tm [@target] 8", "/tm reads its clauses")
+
+-- The alias still shortens when the command does not read conditions, and nothing after it moves.
 equal(
 	ns.Shorten("/script SetCVar('x', 1); SetCVar('y', 2)").text,
 	"/run SetCVar('x', 1); SetCVar('y', 2)",

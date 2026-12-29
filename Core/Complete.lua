@@ -529,8 +529,9 @@ local function Complete(text, cursor, ctx)
 
 		local conditionName, valueText = rest:match("^([%a_]+):(.*)$")
 		if conditionName then
-			local condition = ns.ConditionAliases[conditionName:lower()]
-			if condition and condition.values then
+			local key = conditionName:lower()
+			local condition = ns.ConditionAliases[key] or ns.ConditionAliases[(key:gsub("^no", ""))]
+			if condition and (condition.values or condition.name == "known") then
 				local valueOffset = contentFrom + #conditionName + 1
 				local alternative = 1
 				for position in valueText:gmatch("()/") do
@@ -542,8 +543,17 @@ local function Complete(text, cursor, ctx)
 				end
 				to = ParameterEnd(text, cursor)
 				typed = text:sub(from, cursor - 1)
-				for _, value in ipairs(condition.values) do
-					Add(items, seen, from, to, typed, value, value, "value", condition.description)
+				if condition.name == "known" then
+					for _, spell in ipairs(SpellEntries(ctx.spells)) do
+						if spell.learned then
+							Add(items, seen, from, to, typed, spell.name, spell.name, "value", condition.description)
+						end
+					end
+				else
+					local values = condition.name == "spec" and ctx.specSlots or condition.values
+					for _, value in ipairs(values) do
+						Add(items, seen, from, to, typed, value, value, "value", condition.description)
+					end
 				end
 			end
 			return { from = from, to = to, items = Finish(items) }
@@ -555,7 +565,9 @@ local function Complete(text, cursor, ctx)
 		local wantedNo = typed:lower():sub(1, 2) == "no"
 		for _, condition in ipairs(ns.Conditions) do
 			local detail = condition.description
-			if condition.form then
+			if condition.name == "spec" and ctx.specSlots then
+				detail = detail .. "  spec:1-" .. #ctx.specSlots
+			elseif condition.form then
 				detail = detail .. "  " .. condition.form
 			end
 			local forever = condition.forever == false

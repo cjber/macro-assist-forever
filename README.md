@@ -2,7 +2,7 @@
 
 <h1 align="center">Macro Assist Forever</h1>
 
-<p align="center">Give WoW: Forever a macro window of its own: every macro in one list, and a mono-font editor with live checks.</p>
+<p align="center">Find and edit macros with live checks on WoW Retail and WoW: Forever.</p>
 
 <p align="center">
 <a href="https://github.com/cjber/macro-assist-forever/actions/workflows/ci.yml"><img src="https://github.com/cjber/macro-assist-forever/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -50,7 +50,12 @@ Macro Assist Forever puts every macro in one searchable list beside an editor th
 
 ## Install
 
-Install it from [CurseForge](https://www.curseforge.com/wow/addons/macro-assist-forever), or download the zip from [Releases](https://github.com/cjber/macro-assist-forever/releases) and extract it into the WoW: Forever client's `Interface/AddOns/` folder (`_forever_` on the live client), so you end up with `AddOns/MacroAssistForever/MacroAssistForever.toc`.
+Install it from [CurseForge](https://www.curseforge.com/wow/addons/macro-assist-forever), or download the zip from [Releases](https://github.com/cjber/macro-assist-forever/releases) and extract the same zip into the folder for your game.
+
+- WoW Retail uses `_retail_/Interface/AddOns/`.
+- WoW: Forever uses `_forever_/Interface/AddOns/`.
+
+Check that the file is at `AddOns/MacroAssistForever/MacroAssistForever.toc`.
 
 ## Usage
 

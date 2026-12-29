@@ -169,6 +169,18 @@ local function CheckCondition(condition, diagnostics)
 	end
 end
 
+-- A clause for one specialization or a talent names a spell this character may not have right now.
+---@param clause MacroAssistClause
+---@return boolean
+local function GuardsSpell(clause)
+	for _, condition in ipairs(clause.conditions) do
+		if condition.name == "known" or condition.name == "spec" then
+			return true
+		end
+	end
+	return false
+end
+
 ---@param entry MacroAssistCommand
 ---@return boolean
 local function TakesSpells(entry)
@@ -349,15 +361,15 @@ local function Check(text, ctx)
 					end
 				end
 			end
-			if entry and TakesSpells(entry) and spells and clause.args then
+			if entry and TakesSpells(entry) and spells and clause.args and not GuardsSpell(clause) then
 				for _, item in ipairs(clause.args.items) do
 					CheckSpell(item, spells, items, diagnostics)
 				end
 			end
 		end
-		-- Only a secure command reads its clauses as macro syntax. On a chat, script or plain command line a `;` is
+		-- Only some commands read their clauses as macro syntax. On a chat, script or plain command line a `;` is
 		-- the player's own text, so nothing there is unreachable and nothing may be dropped.
-		if line.kind == "command" and entry and entry.kind == "secure" then
+		if line.kind == "command" and entry and entry.conditions then
 			CheckClauses(line, diagnostics)
 		end
 	end

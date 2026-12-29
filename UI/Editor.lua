@@ -1515,7 +1515,7 @@ function Editor:NowRaw()
 	local function evaluate(text)
 		local ok, result = pcall(SecureCmdOptionParse, text)
 		if ok then
-			return result
+			return ns.Readable(result)
 		end
 		return nil
 	end
@@ -1526,7 +1526,7 @@ end
 ---@return boolean hasCommands
 function Editor:NowText()
 	local result, hasCommands, unit = self:NowRaw()
-	if result and unit and unit ~= "" and unit ~= "player" and unit ~= "none" then
+	if result and unit and unit ~= "" and unit ~= "player" and unit ~= "none" and unit ~= "cursor" then
 		local name = ns.Readable(UnitName(unit)) -- multi-value: ns.Readable drops the realm
 		if name then
 			result = result .. " " .. L["on %s"]:format(name)

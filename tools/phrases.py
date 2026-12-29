@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from tools.forever_tools.lua import Token, tokenize
+from tools.forever_tools.toc import file_lines
 
 PHRASES = Path("Locales/phrases.txt")
 ENUS = Path("Locales/enUS.lua")
@@ -31,11 +32,8 @@ ESCAPES = {"n": "\n", "t": "\t", "\\": "\\", '"': '"', "'": "'"}
 
 def toc_paths() -> list[Path]:
     """The TOC's Lua load list; XML templates carry no Lua."""
-    return [
-        Path(line.replace("\\", "/"))
-        for line in Path("MacroAssistForever.toc").read_text().splitlines()
-        if line.strip().endswith(".lua") and not line.startswith("#")
-    ]
+    entries = file_lines(Path("MacroAssistForever.toc").read_text())
+    return [Path(entry.path) for entry in entries if entry.path.endswith(".lua")]
 
 
 def decode(token: Token) -> str:

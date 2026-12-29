@@ -539,6 +539,7 @@ for _, file in ipairs({{
     "Data/Commands.lua",
     "Core/ClientCommands.lua",
     "Data/Conditions.lua",
+    "Data/Forever/Recipes.lua",
     "Data/Recipes.lua",
     "Core/Lexer.lua",
     "Core/Parser.lua",

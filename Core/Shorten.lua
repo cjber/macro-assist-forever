@@ -120,7 +120,7 @@ local function LineText(text, line, unreachable)
 	end
 	local prefix = (line.bang and "!" or "") .. "/" .. CommandName(line)
 	local entry = line.command and ns.CommandAliases[line.command.nameLower]
-	if not entry or entry.kind ~= "secure" then
+	if not entry or not entry.conditions then
 		-- The line is not macro syntax: everything after the command word is the player's own text, kept as typed.
 		return prefix .. text:sub(line.command.nameTo + 1)
 	end

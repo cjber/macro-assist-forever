@@ -1,8 +1,8 @@
-## Interface: 16001
+## Interface: 16001, 120107
 ## OptionalDeps: ForeverCore
 ## X-Forever-Core: v1.18.13
 ## Title: Macro Assist Forever
-## Notes: Lists every macro in one window and edits them with suggestions as you type and a warning when a macro has a problem.
+## Notes: Find and edit macros with suggestions and live checks on WoW Retail and WoW: Forever.
 ## Author: cjber
 ## Version: @project-version@
 ## Category: Interface Enhancements
@@ -28,11 +28,16 @@ Locales\zhCN.lua
 Locales\zhTW.lua
 Core\ForeverRequire.lua
 Core\Require.lua
-Data\Commands.lua
+Core\Retail.lua [AllowLoadGameType standard]
+Data\Commands.lua [AllowLoadGameType camelot]
+Data\Retail\Commands.lua [AllowLoadGameType standard]
 Core\ClientCommands.lua
-Data\Conditions.lua
+Data\Forever\Recipes.lua [AllowLoadGameType camelot]
+Data\Retail\Recipes.lua [AllowLoadGameType standard]
 Data\Recipes.lua
-Data\IconNames.lua
+Data\Conditions.lua
+Data\IconNames.lua [AllowLoadGameType camelot]
+Data\Retail\IconNames.lua [AllowLoadGameType standard]
 Data\Credits.lua
 Core\Lexer.lua
 Core\Parser.lua

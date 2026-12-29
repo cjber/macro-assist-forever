@@ -308,7 +308,7 @@ jobs:
         env:
           archive: ${{ steps.validated.outputs.archive }}
           archive_name: ${{ steps.validated.outputs.archive_name }}
-          archive_label: ${{ steps.target.outputs.tag }}-forever
+          archive_label: ${{ steps.target.outputs.tag }}
           archive_version: ${{ steps.target.outputs.tag }}
           CF_API_KEY: ${{ secrets.CF_API_KEY }}
           GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}

@@ -73,6 +73,9 @@ local client = {
 		}
 	end,
 	hooksecurefunc = function() end,
+	GetBuildInfo = function()
+		return "1.60.1", "70425", "", 16001
+	end,
 	GetNumMacros = function()
 		return 0, 0
 	end,
@@ -102,17 +105,14 @@ local ns = {}
 _G.GetLocale = function()
 	return "enUS"
 end
-local toc = assert(io.open("MacroAssistForever.toc", "r"))
-for line in toc:lines() do
-	local entry = line:match("^%s*([^#%s].*)$")
-	if entry then
-		entry = entry:gsub("\\", "/"):gsub("%s+$", "")
-		if entry:match("%.lua$") then
-			assert(loadfile(entry))("MacroAssistForever", ns)
-		end
+local file = assert(io.open("MacroAssistForever.toc", "r"))
+local toc = dofile("tools/forever_sim/loader.lua").parseToc(file:read("*a"), "forever")
+file:close()
+for _, entry in ipairs(toc.files) do
+	if entry:match("%.lua$") then
+		assert(loadfile(entry))("MacroAssistForever", ns)
 	end
 end
-toc:close()
 
 -- Pure: nothing below reaches the client.
 for name in pairs(client) do
