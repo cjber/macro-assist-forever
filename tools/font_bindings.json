@@ -656,7 +656,7 @@
     },
     {
       "source": "Data/Retail/Recipes.lua",
-      "sha256": "4f29b3fba412c610ca1dc9149cf5a88198a78e908a67de4f6875c66b933f788c",
+      "sha256": "65c989849525e6e0d8b9c373a5ebc968fc761df0481798e3205266abd8a02cf5",
       "review": "RecipeStates passes the title to UI/Recipes.lua InitializeRow. MacroAssistRecipeRowTemplate in UI/MacroWindow.xml gives row.Title GameFontHighlight. The row changes its colour only. Macro previews and dynamic spell names use the editor font.",
       "bindings": [
         {
@@ -899,8 +899,8 @@
     },
     {
       "source": "UI/Context.lua",
-      "sha256": "a646d20429c84f19c78be71b432f6eb8c78c60dcc0edfeed1b00d1c500c0ba4e",
-      "review": "RecipeStates passes the shared and client recipe titles to UI/Recipes.lua. Spell and class names come from the client. No static phrase has its own widget here.",
+      "sha256": "f9d3cc966a4f4262160b9405b27a6c5722e12408e0534d3e789918eb07e85a41",
+      "review": "RecipeStates passes the shared and client recipe titles to UI/Recipes.lua. Spell and class names come from the client. No static phrase has its own widget here. Reviewed the Retail port: spell, class and recipe lookup only; no widget or font changed.",
       "bindings": []
     }
   ]

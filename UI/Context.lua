@@ -278,7 +278,10 @@ local function AvailableRecipes()
 			end)
 			local usable = true
 			for _, spellID in ipairs(ns.isRetail and recipe.spells or {}) do
-				usable = usable and SpellKnown(spellID)
+				if not SpellKnown(spellID) then
+					usable = false
+					break
+				end
 			end
 			if body and usable then
 				list[#list + 1] = {
