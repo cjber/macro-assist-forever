@@ -49,6 +49,8 @@ PLAYER_COMMANDS = frozenset({"ASSIST", "FOCUS", "FOLLOW", "INSPECT", "INVITE", "
 PLAYER_CHAT_TYPES = frozenset({"SMART_WHISPER"})
 KINDS = frozenset({"secure", "command", "chat", "emote"})
 REGISTRATION = re.compile(r"CheckAdd(Secure)?SlashCommand\(\s*SLASH_COMMAND\.(\w+)\s*,\s*SLASH_COMMAND_CATEGORY\.(\w+)")
+# ClassTalentHelper.lua adds its commands to the client's list itself.
+DIRECT = re.compile(r'^SlashCmdList\["(TALENT_\w+)"\] = function', re.MULTILINE)
 SLASH_ALIAS = re.compile(r"^SLASH_([A-Z0-9_]+?)(\d+)$")
 EMOTE_ALIAS = re.compile(r"^EMOTE(\d+)_CMD(\d+)$")
 INLINE_ALIAS = re.compile(r'^\s*SLASH_([A-Z0-9_]+?)(\d+)\s*=\s*"([^"]+)"', re.MULTILINE)
@@ -66,6 +68,8 @@ class Registration:
     kind: str
     category: str
     description: str = ""
+    # Whether the handler reads macro conditions: /gquit is secure and does not, /dismount is ordinary and does.
+    conditions: bool = False
 
 
 @dataclass
@@ -120,6 +124,12 @@ def comment_before(text: str, offset: int) -> str:
     return one_line(" ".join(reversed(pieces)))
 
 
+def reads_conditions(text: str, start: int) -> bool:
+    """Whether the handler written after `start` parses macro conditions."""
+    end = re.compile(r"^end\b", re.MULTILINE).search(text, start)
+    return "SecureCmdOptionParse(" in text[start : end.start() if end else None]
+
+
 def extract_registrations(text: str) -> list[Registration]:
     registrations = []
     for match in REGISTRATION.finditer(text):
@@ -129,7 +139,12 @@ def extract_registrations(text: str) -> list[Registration]:
                 kind="secure" if match.group(1) else "command",
                 category=match.group(3),
                 description=comment_before(text, match.start()),
+                conditions=reads_conditions(text, match.end()),
             )
+        )
+    for match in DIRECT.finditer(text):
+        registrations.append(
+            Registration(match.group(1), "command", "TALENT", conditions=reads_conditions(text, match.end()))
         )
     return registrations
 
@@ -147,7 +162,7 @@ def extract_inputs(blizzard_root: Path, global_strings: Path) -> Inputs:
     inputs.registrations = []
     for path in sorted((blizzard_root / "Interface/AddOns").rglob("*.lua")):
         text = path.read_text(encoding="utf-8", errors="replace")
-        if "CheckAdd" in text:
+        if "CheckAdd" in text or "SlashCmdList" in text:
             inputs.registrations.extend(extract_registrations(text))
 
     # Castsequence and castrandom are registered in their own managers, not in SlashCommands.lua.
@@ -156,7 +171,7 @@ def extract_inputs(blizzard_root: Path, global_strings: Path) -> Inputs:
         match = re.search(rf'SecureCmdList\[\s*"{key}"\s*\]\s*=\s*function', manager)
         if match is None:
             continue
-        inputs.registrations.append(Registration(key, "secure", "COMBAT", comment_before(manager, match.start())))
+        inputs.registrations.append(Registration(key, "secure", "COMBAT", comment_before(manager, match.start()), True))
         if key == "CASTRANDOM":
             # USERANDOM is the same callback under another name; its aliases belong on the castrandom entry.
             for alias_key, target in re.findall(
@@ -211,8 +226,17 @@ def read_commands(path: Path, inputs: Inputs) -> None:
             inputs.categories[name] = int(value)
         elif tag == "register" and len(fields) >= 4:
             inputs.registrations.append(
-                Registration(fields[2], fields[1], fields[3], one_line(fields[4]) if len(fields) > 4 else "")
+                Registration(
+                    fields[2],
+                    fields[1],
+                    fields[3],
+                    one_line(fields[4]) if len(fields) > 4 else "",
+                )
             )
+        elif tag == "conditions" and len(fields) >= 2:
+            for registration in inputs.registrations:
+                if registration.key == fields[1]:
+                    registration.conditions = True
         elif tag == "alias" and len(fields) >= 4:
             value = fields[3]
             if value.startswith("/"):
@@ -260,6 +284,7 @@ def write_snapshot(data_dir: Path, inputs: Inputs) -> None:
         "# command KEY=VALUE     SLASH_COMMAND's key and its SLASH_<VALUE> alias prefix",
         "# category NAME=NUMBER  SLASH_COMMAND_CATEGORY",
         "# register KIND KEY CATEGORY [description]",
+        "# conditions KEY          a command whose handler reads macro conditions",
         "# alias KEY NUMBER /text  an alias assigned in Lua rather than GlobalStrings",
         "# same KEY TARGET          a second SecureCmdList name for the same callback",
     ]
@@ -270,6 +295,8 @@ def write_snapshot(data_dir: Path, inputs: Inputs) -> None:
         if registration.description:
             fields.append(one_line(registration.description))
         command_lines.append("\t".join(fields))
+    parsing = {item.key for item in inputs.registrations if item.conditions}
+    command_lines += [f"conditions\t{key}" for key in sorted(parsing)]
     for key, values in sorted(inputs.inline_aliases.items()):
         for index, value in values:
             command_lines.append(f"alias\t{key}\t{index}\t/{value}")
@@ -354,14 +381,13 @@ def build_entries(inputs: Inputs) -> list[dict]:
             aliases += sorted(alias for alias in pool if alias != name)
         else:
             name = registration.key.lower()
-        conditions = registration.kind == "secure"
         entry = {
             "name": name,
             "keys": slash_families(inputs, family),
             "aliases": aliases,
             "kind": registration.kind,
             "category": registration.category,
-            "conditions": conditions,
+            "conditions": registration.conditions,
         }
         if registration.key in CAST_LISTS or entry["name"] in {"castsequence", "castrandom"}:
             entry["list"] = True
@@ -533,10 +559,8 @@ def validate_shape(text: str) -> list[str]:
             first = re.search(r'"([^"]*)"', aliases)
             if first and first.group(1) != name.strip('"'):
                 problems.append(f"entry {number}: the canonical alias is not first")
-        if conditions == "true" and kind not in {"secure"}:
+        if conditions == "true" and kind not in {"secure", "command"}:
             problems.append(f"entry {number}: {kind} commands cannot take conditions")
-        if kind == "secure" and conditions == "false":
-            problems.append(f"entry {number}: a secure command must take conditions")
 
     for number, raw in enumerate(body[:end].splitlines(), 1):
         line = raw.strip()

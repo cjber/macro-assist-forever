@@ -13,7 +13,7 @@ local function loadData(flavor)
 			assert(loadfile(path))("MacroAssistForever", ns)
 		end
 	end
-	for _, name in ipairs({ "Lexer", "Parser", "Length", "Check", "Complete", "Secret", "Now", "Icons" }) do
+	for _, name in ipairs({ "Lexer", "Parser", "Length", "Check", "Complete", "Secret", "Now", "Icons", "Explain" }) do
 		assert(loadfile("Core/" .. name .. ".lua"))("MacroAssistForever", ns)
 	end
 	return ns
@@ -26,12 +26,20 @@ for _, alias in ipairs({ "cast", "spell", "castsequence", "castrandom", "userand
 	local command = assert(retail.CommandAliases[alias], alias)
 	assert(command.kind == "secure" and command.conditions, alias)
 end
+-- Blizzard's handler decides whether a command reads conditions, not how the command is registered.
+for _, ns in ipairs({ retail, forever }) do
+	assert(#ns.Check("/dismount [mounted]") == 0)
+	assert(ns.Check("/gquit [mod:shift]")[1].code == "conditions-ignored")
+end
+assert(#retail.Check("/specindex [mod:shift] 1; 2") == 0 and #retail.Check("/lon Raid") == 0)
 assert(retail.IconListSize == nil and forever.IconListSize > 0)
 assert(retail.Icons.FileName(8026700) == "inv121_ability_warrior_javelineer")
 assert(forever.Icons.FileName(8026700) == nil)
 assert(retail.MacroLimit == 255 and retail.Length(("界"):rep(255)) == 255)
 assert(retail.UnitSet.cursor and not retail.UnitSet.cursortarget)
+assert(retail.UnitSet.boss1 and retail.UnitSet.softenemy and retail.UnitSet.vehicle and not forever.UnitSet.boss1)
 assert(#retail.Check("/cast [@cursor] Freezing Trap") == 0)
+assert(#retail.ExplainCases("/cast [mod:shift,@cursor] Freezing Trap; Arcane Shot") == 2)
 assert(forever.ConditionAliases.talent and not retail.ConditionAliases.talent)
 assert(retail.Check("/cast [talent:1/2] Pummel")[1].code == "unknown-condition")
 for _, value in ipairs({
@@ -85,6 +93,7 @@ local spells = {
 	[116705] = "Spear Hand Strike",
 	[106839] = "Skull Bash",
 	[351338] = "Quell",
+	[187707] = "Muzzle",
 }
 local class
 _G.UnitClass = function()
@@ -120,7 +129,14 @@ local ctx = retail.Context.ctx
 local function completions(text)
 	return retail.Complete(text, #text + 1, ctx).items
 end
-assert(#ctx.spells == 1 and ctx.spells[1].ranks == nil)
+assert(#ctx.spells == 2 and ctx.spells[1].ranks == nil)
+for _, macro in ipairs({
+	"/cast [spec:1] Pummel; [spec:2] Other specialization",
+	"/cast [known:Untaken talent] Untaken talent; Pummel",
+}) do
+	assert(#retail.Check(macro, ctx) == 0, macro)
+end
+assert(retail.Check("/cast Untaken talent", ctx)[1].code == "unknown-spell")
 assert(completions("/cast [known:Pum")[1].insert == "Pummel")
 assert(completions("/cast [noknown:Pum")[1].insert == "Pummel")
 local classes, count = 0, 0
@@ -146,7 +162,7 @@ for _, token in ipairs(retail.Icons.ClassOrder) do
 	assert(found, class)
 	classes = classes + 1
 end
-assert(classes == 13 and count == 24)
+assert(classes == 13 and count == 25)
 local hidden = {}
 _G.canaccessvalue = function(value)
 	return value ~= hidden

@@ -73,6 +73,9 @@ local client = {
 		}
 	end,
 	hooksecurefunc = function() end,
+	GetBuildInfo = function()
+		return "1.60.1", "70425", "", 16001
+	end,
 	GetNumMacros = function()
 		return 0, 0
 	end,

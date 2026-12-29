@@ -34,7 +34,7 @@ INTENTS = {
 CHOICES = {
     "Warrior": {"Pummel": "interrupt"},
     "Paladin": {"Flash of Light": "heal", "Rebuke": "interrupt"},
-    "Hunter": {"Mend Pet": "mend", "Revive Pet": "revive", "Counter Shot": "interrupt"},
+    "Hunter": {"Mend Pet": "mend", "Revive Pet": "revive", "Counter Shot": "interrupt", "Muzzle": "interrupt"},
     "Rogue": {"Kick": "interrupt", "Sap": "sap", "Blind": "blind"},
     "Priest": {"Flash Heal": "heal", "Power Word: Shield": "shield"},
     "Death Knight": {"Mind Freeze": "interrupt"},

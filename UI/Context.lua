@@ -191,8 +191,9 @@ local function Spellbook()
 			for slot = first, last do
 				local itemOk, item = pcall(C_SpellBook.GetSpellBookItemInfo, slot, bank)
 				local spellName = itemOk and type(item) == "table" and ns.Readable(item.name) or nil
-				-- Retail SpellBookItemInfo includes passive abilities and inactive specializations.
-				local usable = not ns.isRetail or (itemOk and item and not item.isOffSpec and not item.isPassive)
+				-- Retail lists passive abilities, which a macro cannot cast. Its other specializations stay in: one macro
+				-- often serves several.
+				local usable = not ns.isRetail or (itemOk and item and not item.isPassive)
 				if usable and type(spellName) == "string" and spellName ~= "" then
 					if flyoutType and item.itemType == flyoutType then
 						AddFlyout(spells, byName, item.actionID)
@@ -260,6 +261,7 @@ end
 -- The recipes this character can use, each already rendered with its spell names. A class recipe is left out until
 -- UnitClass names the player's class, and a recipe whose spell the client does not know is left out entirely. The
 -- resolved names stay beside the body so completion can match the player's own word for the spell.
+-- Retail spells differ by specialization, so there a class recipe also waits until its spells are learned.
 ---@return table[]
 local function AvailableRecipes()
 	local class = PlayerClass()
@@ -274,7 +276,11 @@ local function AvailableRecipes()
 				end
 				return name
 			end)
-			if body then
+			local usable = true
+			for _, spellID in ipairs(ns.isRetail and recipe.spells or {}) do
+				usable = usable and SpellKnown(spellID)
+			end
+			if body and usable then
 				list[#list + 1] = {
 					words = recipe.words,
 					title = L[recipe.title] or recipe.title,

@@ -69,6 +69,13 @@ ns.ClassRecipes = {
 	{
 		words = { "interrupt" },
 		title = "Interrupt your mouseover",
+		class = "HUNTER",
+		body = "#showtooltip\n/cast [@mouseover,harm,nodead][] %s",
+		spells = { 187707 },
+	},
+	{
+		words = { "interrupt" },
+		title = "Interrupt your mouseover",
 		class = "ROGUE",
 		body = "#showtooltip\n/cast [@mouseover,harm,nodead][] %s",
 		spells = { 1766 },

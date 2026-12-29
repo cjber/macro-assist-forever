@@ -16,7 +16,7 @@ ns.Commands = {
 		aliases = { "abandon" },
 		kind = "secure",
 		category = "GROUP_COMMAND",
-		conditions = true,
+		conditions = false,
 	},
 	{
 		name = "absent",
@@ -796,7 +796,7 @@ ns.Commands = {
 		aliases = { "dismisspet" },
 		kind = "command",
 		category = "PET_BATTLE",
-		conditions = false,
+		conditions = true,
 	},
 	{
 		name = "dismount",
@@ -804,7 +804,7 @@ ns.Commands = {
 		aliases = { "dismount" },
 		kind = "command",
 		category = "COMBAT",
-		conditions = false,
+		conditions = true,
 	},
 	{
 		name = "dnd",
@@ -852,7 +852,7 @@ ns.Commands = {
 		aliases = { "duel" },
 		kind = "secure",
 		category = "PLAYER_INTERACTION",
-		conditions = true,
+		conditions = false,
 	},
 	{
 		name = "dump",
@@ -1126,7 +1126,7 @@ ns.Commands = {
 		aliases = { "gdemote", "guilddemote" },
 		kind = "secure",
 		category = "GUILD",
-		conditions = true,
+		conditions = false,
 	},
 	{
 		name = "gdisband",
@@ -1134,7 +1134,7 @@ ns.Commands = {
 		aliases = { "gdisband", "guilddisband" },
 		kind = "secure",
 		category = "GUILD",
-		conditions = true,
+		conditions = false,
 	},
 	{
 		name = "giggle",
@@ -1174,7 +1174,7 @@ ns.Commands = {
 		aliases = { "gleader", "guildleader" },
 		kind = "secure",
 		category = "GUILD",
-		conditions = true,
+		conditions = false,
 	},
 	{
 		name = "gloat",
@@ -1230,7 +1230,7 @@ ns.Commands = {
 		aliases = { "gpromote", "guildpromote" },
 		kind = "secure",
 		category = "GUILD",
-		conditions = true,
+		conditions = false,
 	},
 	{
 		name = "gquit",
@@ -1238,7 +1238,7 @@ ns.Commands = {
 		aliases = { "gquit", "guildquit" },
 		kind = "secure",
 		category = "GUILD",
-		conditions = true,
+		conditions = false,
 	},
 	{
 		name = "greet",
@@ -1254,7 +1254,7 @@ ns.Commands = {
 		aliases = { "gremove", "guildremove" },
 		kind = "secure",
 		category = "GUILD",
-		conditions = true,
+		conditions = false,
 	},
 	{
 		name = "grin",
@@ -1624,7 +1624,7 @@ ns.Commands = {
 		aliases = { "leavevehicle" },
 		kind = "command",
 		category = "VEHICLE",
-		conditions = false,
+		conditions = true,
 	},
 	{
 		name = "lick",
@@ -1643,12 +1643,28 @@ ns.Commands = {
 		conditions = false,
 	},
 	{
+		name = "loadoutindex",
+		keys = { "SLASH_TALENT_LOADOUT_BY_INDEX" },
+		aliases = { "loadoutindex", "loi" },
+		kind = "command",
+		category = "TALENT",
+		conditions = true,
+	},
+	{
+		name = "loadoutname",
+		keys = { "SLASH_TALENT_LOADOUT_BY_NAME" },
+		aliases = { "loadoutname", "lon" },
+		kind = "command",
+		category = "TALENT",
+		conditions = true,
+	},
+	{
 		name = "logout",
 		keys = { "SLASH_LOGOUT" },
 		aliases = { "logout", "camp" },
 		kind = "secure",
 		category = "CHAT_COMMAND",
-		conditions = true,
+		conditions = false,
 	},
 	{
 		name = "look",
@@ -1952,7 +1968,7 @@ ns.Commands = {
 		aliases = { "outfit" },
 		kind = "command",
 		category = "TRANSMOG",
-		conditions = false,
+		conditions = true,
 	},
 	{
 		name = "overridename",
@@ -2088,7 +2104,7 @@ ns.Commands = {
 		aliases = { "petdismiss" },
 		kind = "secure",
 		category = "PET_COMMAND",
-		conditions = true,
+		conditions = false,
 	},
 	{
 		name = "petfollow",
@@ -2312,7 +2328,7 @@ ns.Commands = {
 		aliases = { "quit", "exit" },
 		kind = "secure",
 		category = "CHAT_COMMAND",
-		conditions = true,
+		conditions = false,
 	},
 	{
 		name = "raf",
@@ -2368,7 +2384,7 @@ ns.Commands = {
 		aliases = { "randomfavoritepet", "rfp" },
 		kind = "command",
 		category = "PET_BATTLE",
-		conditions = false,
+		conditions = true,
 	},
 	{
 		name = "randompet",
@@ -2376,7 +2392,7 @@ ns.Commands = {
 		aliases = { "randompet" },
 		kind = "command",
 		category = "PET_BATTLE",
-		conditions = false,
+		conditions = true,
 	},
 	{
 		name = "rasp",
@@ -2616,7 +2632,7 @@ ns.Commands = {
 		aliases = { "settitle" },
 		kind = "command",
 		category = "TITLE",
-		conditions = false,
+		conditions = true,
 	},
 	{
 		name = "sexy",
@@ -2867,6 +2883,22 @@ ns.Commands = {
 		conditions = false,
 	},
 	{
+		name = "specindex",
+		keys = { "SLASH_TALENT_SPEC_BY_INDEX" },
+		aliases = { "specindex", "spi" },
+		kind = "command",
+		category = "TALENT",
+		conditions = true,
+	},
+	{
+		name = "specname",
+		keys = { "SLASH_TALENT_SPEC_BY_NAME" },
+		aliases = { "specname", "spn" },
+		kind = "command",
+		category = "TALENT",
+		conditions = true,
+	},
+	{
 		name = "spit",
 		keys = { "EMOTE90_CMD" },
 		aliases = { "spit" },
@@ -2960,7 +2992,7 @@ ns.Commands = {
 		aliases = { "summonpet", "sp" },
 		kind = "command",
 		category = "PET_BATTLE",
-		conditions = false,
+		conditions = true,
 	},
 	{
 		name = "surprised",
@@ -3225,7 +3257,7 @@ ns.Commands = {
 		aliases = { "tm", "targetmarker" },
 		kind = "command",
 		category = "TARGET_MARKER",
-		conditions = false,
+		conditions = true,
 	},
 	{
 		name = "trade",
@@ -3523,7 +3555,7 @@ ns.Commands = {
 		aliases = { "yield", "concede", "forfeit" },
 		kind = "secure",
 		category = "PLAYER_INTERACTION",
-		conditions = true,
+		conditions = false,
 	},
 	{
 		name = "yw",

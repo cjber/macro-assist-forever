@@ -61,6 +61,9 @@ yes(ns.CommandAliases.blow == kiss, "/blow is the same emote as /kiss")
 
 equal(ns.CommandAliases.console.kind, "command", "/console is an insecure command")
 equal(ns.CommandAliases.console.conditions, false, "/console ignores conditions")
+-- Blizzard's handler decides, whatever the kind: /dismount is ordinary and reads them, /gquit is secure and does not.
+equal(ns.CommandAliases.dismount.conditions, true, "/dismount reads conditions")
+equal(ns.CommandAliases.gquit.conditions, false, "/gquit ignores conditions")
 
 -- Every command is well formed and no alias belongs to two entries.
 local owner = {}
@@ -75,9 +78,6 @@ for _, command in ipairs(ns.Commands) do
 	assert(type(command.aliases) == "table", "aliases is a table")
 	if #command.aliases > 0 then
 		equal(command.aliases[1], command.name, "the canonical alias is first for " .. command.name)
-	end
-	if command.conditions then
-		equal(command.kind, "secure", "only secure commands take conditions: " .. command.name)
 	end
 	if command.list then
 		yes(

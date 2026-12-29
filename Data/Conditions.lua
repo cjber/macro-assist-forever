@@ -9,7 +9,7 @@ local L = ns.L
 -- Macro conditions, from warcraft.wiki.gg/wiki/Macro_conditionals. Every entry keeps `verified = false` until an
 -- in-game probe confirms it on this client; the probe is a later issue. `forever = false` marks a condition the
 -- Forever client parses but nothing in its 1.x content can make true: the editor warns instead of calling it unknown,
--- and completion offers it last.
+-- and completion offers it last. Retail clears the mark.
 
 ---@class MacroAssistCondition
 ---@field name string the canonical keyword
@@ -413,7 +413,12 @@ for index = 1, 5 do
 	units[#units + 1] = "arena" .. index
 end
 if ns.isRetail then
-	units[#units + 1] = "cursor"
+	for _, unit in ipairs({ "cursor", "softenemy", "softfriend", "softinteract", "vehicle" }) do
+		units[#units + 1] = unit
+	end
+	for index = 1, 8 do
+		units[#units + 1] = "boss" .. index
+	end
 end
 local chained = {}
 for _, unit in ipairs(units) do
