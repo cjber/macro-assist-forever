@@ -354,8 +354,8 @@ ns.Commands = {
 		name = "c",
 		keys = { "SLASH_CHANNEL" },
 		aliases = { "c", "csay" },
-		kind = "command",
-		category = "CHAT_CHANNEL",
+		kind = "chat",
+		category = "CHAT",
 		conditions = false,
 	},
 	{
@@ -2449,8 +2449,8 @@ ns.Commands = {
 		name = "reply",
 		keys = { "SLASH_REPLY" },
 		aliases = { "reply", "r" },
-		kind = "command",
-		category = "CHAT_COMMAND",
+		kind = "chat",
+		category = "CHAT",
 		conditions = false,
 	},
 	{
@@ -3554,8 +3554,5 @@ for _, command in ipairs(ns.Commands) do
 		if ns.CommandAliases[alias] == nil then
 			ns.CommandAliases[alias] = command
 		end
-	end
-	if ns.CommandAliases[command.name] == nil then
-		ns.CommandAliases[command.name] = command
 	end
 end

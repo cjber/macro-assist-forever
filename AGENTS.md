@@ -1,12 +1,12 @@
 # AGENTS.md
 
-Macro Assist Forever gives WoW: Forever (`Interface 16001`) a macro window of its own: General and character tabs, a
+Macro Assist Forever gives WoW Retail (`120107`) and WoW: Forever (`16001`) one macro window with General and character tabs, a
 list of every macro, and an editor with a locale-aware font, line numbers, completions, live condition values and
 diagnostics as you type. Blizzard's macro panel still opens; our window covers it at alpha 0. It never runs macros for
 the player.
 
 It declares ForeverCore in `## OptionalDeps` so it can load and explain a missing core (the release pinned in
-`tools/forever-core.txt` ships in `.pkgmeta` `externals`). No core runtime file is vendored: a shared file that needs
+`tools/forever-core.txt` ships under `Libs/ForeverCore`). No core runtime file is vendored: a shared file that needs
 a change is changed in forever-core. `Core/ForeverRequire.lua` is the one shared file carried here, copied byte for
 byte: never edit it, nor `tools/deadcode.py`, `tools/check_client_load.py`, `tools/check_menu_scroll.py` or
 `core-shared-drift.yml`, which are copied from forever-core too.
@@ -26,6 +26,11 @@ the release commit edits `CHANGELOG.md` (`python3 tools/changelog.py release X.Y
 `.agents/skills/release/SKILL.md`, after checking the `headless-smoke` commit status on that exact commit.
 
 ## Rules
+
+- Keep one TOC. Use `[AllowLoadGameType standard]` for Retail and `[AllowLoadGameType camelot]` for Forever.
+  Both clients match `mainline`. The pinned ForeverCore has no `flavor` field.
+- Regenerate Retail data with `--retail` on `tools/gen_commands.py`, `tools/gen_icon_names.py` and
+  `tools/gen_recipes.py`. Each generator documents its build inputs and accepts `--check`.
 
 - Lua 5.1 in the game's sandbox. Never call protected functions. Never touch Blizzard's Lua state (WFA-38).
 - Blizzard's `MacroFrame` still opens and closes through every player path. Our window, built from its frame
@@ -53,7 +58,7 @@ the release commit edits `CHANGELOG.md` (`python3 tools/changelog.py release X.Y
 
 ## Core flows
 
-The flows players rely on; WFA-41 says how a change to one ships.
+Run every flow on Retail with `tests/sim/retail_macro_window_scenario.lua` and on Forever with the scenarios below.
 
 - Type `/macro` or `/m` and the macro window opens, closes with Escape or X, and stays open in combat: `tests/sim/macro_window_scenario.lua`
 - Type `/macroassist` or use the addon compartment and the window opens on its own: `tests/sim/macro_window_scenario.lua`

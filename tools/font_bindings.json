@@ -567,8 +567,8 @@
     },
     {
       "source": "Data/Recipes.lua",
-      "sha256": "701bb87581df9255310f2b291a689eb732da08f8b7237b019c65527caaf9f8b2",
-      "review": "Read all static recipe title fields, UI/Context.lua RecipeStates and UI/Recipes.lua InitializeRow. Title reaches row.Title, inherited GameFontHighlight from MacroAssistRecipeRowTemplate in UI/MacroWindow.xml; only colour changes follow. Macro bodies, rendered spell names and completion labels use dynamic/custom-font consumers and are excluded.",
+      "sha256": "3191630ad3fb5b033f2f60737f3344432ff6c991342bc6a8e3b8b941b0e315ed",
+      "review": "RecipeStates passes the title to UI/Recipes.lua InitializeRow. MacroAssistRecipeRowTemplate in UI/MacroWindow.xml gives row.Title GameFontHighlight. The row changes its colour only. Macro previews and dynamic spell names use the editor font.",
       "bindings": [
         {
           "font": "GameFontHighlight",
@@ -584,7 +584,14 @@
           "font": "GameFontHighlight",
           "widget": "recipe row.Title via InitializeRow",
           "phrase": "Follow your target"
-        },
+        }
+      ]
+    },
+    {
+      "source": "Data/Forever/Recipes.lua",
+      "sha256": "45a8ae6cc7e9b9078ad53f63456ae0a577de4272a650e9f5c9acd5c8dfc7d268",
+      "review": "RecipeStates passes the title to UI/Recipes.lua InitializeRow. MacroAssistRecipeRowTemplate in UI/MacroWindow.xml gives row.Title GameFontHighlight. The row changes its colour only. Macro previews and dynamic spell names use the editor font.",
+      "bindings": [
         {
           "font": "GameFontHighlight",
           "widget": "recipe row.Title via InitializeRow",
@@ -609,6 +616,58 @@
           "font": "GameFontHighlight",
           "widget": "recipe row.Title via InitializeRow",
           "phrase": "Trap your mouseover"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "recipe row.Title via InitializeRow",
+          "phrase": "Heal your mouseover"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "recipe row.Title via InitializeRow",
+          "phrase": "Shield your mouseover"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "recipe row.Title via InitializeRow",
+          "phrase": "Polymorph your mouseover"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "recipe row.Title via InitializeRow",
+          "phrase": "Interrupt your mouseover"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "recipe row.Title via InitializeRow",
+          "phrase": "Fear your mouseover"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "recipe row.Title via InitializeRow",
+          "phrase": "Sap your mouseover"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "recipe row.Title via InitializeRow",
+          "phrase": "Blind your mouseover"
+        }
+      ]
+    },
+    {
+      "source": "Data/Retail/Recipes.lua",
+      "sha256": "4f29b3fba412c610ca1dc9149cf5a88198a78e908a67de4f6875c66b933f788c",
+      "review": "RecipeStates passes the title to UI/Recipes.lua InitializeRow. MacroAssistRecipeRowTemplate in UI/MacroWindow.xml gives row.Title GameFontHighlight. The row changes its colour only. Macro previews and dynamic spell names use the editor font.",
+      "bindings": [
+        {
+          "font": "GameFontHighlight",
+          "widget": "recipe row.Title via InitializeRow",
+          "phrase": "Heal the pet"
+        },
+        {
+          "font": "GameFontHighlight",
+          "widget": "recipe row.Title via InitializeRow",
+          "phrase": "Revive the pet"
         },
         {
           "font": "GameFontHighlight",
@@ -701,7 +760,7 @@
     },
     {
       "source": "UI/Editor.lua",
-      "sha256": "9887db16eb6373beea74ab209ebdd4189d635ab9e24e7aa483d5d779bc208486",
+      "sha256": "decdcb1d20a451e53ca0e62f578abedfd558ab88856423086cc3a8ea23b87dcf",
       "review": "Read EnsureFont, EditorFontPath, Create, UpdateStatus, NowText, Notice, UpdatePopup, DrawLines and MacroWindow.lua/Shorten.lua/Recipes.lua consumers. problem/nowLabel/now/length and popup detail/tagText explicitly use GameFontHighlightSmall, shortenLabel uses GameFontNormalSmall; no later font overrides. MacroAssistMono uses bundled JetBrains Mono, or the file returned by ChatFontNormal:GetFont() for zhCN/zhTW/koKR, with editor size/spacing. This file-based font, macro text, completions labels, previews/diffs and hidden measures are excluded from FontObject phrase bindings. Dynamic diagnostic/completion/live-condition output, tooltips, numeric line numbers and placeholder values are excluded. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed. Reviewed the live tag compare: it reads L[\"yes\"] instead of English; no widget or font changed.",
       "bindings": [
         {
@@ -763,7 +822,7 @@
     },
     {
       "source": "UI/IconSelector.lua",
-      "sha256": "f0baad93dabd241e1f2c8c850bb573c67cfdf21b199229d20b81c07be54a5db6",
+      "sha256": "cb65a23e08eda95d857464d94b07555c1cb4972d5b3cd8a7b69d66b2dabac0b9",
       "review": "Read Create, AddIconButton, InitializeRow, BuildSections, UpdateStatus, FilterText, KindLabel, OpenMenu and MacroWindow.lua callers. keep/statusText explicitly use GameFontHighlightSmall. MacroAssistIconTemplate Label inherits NumberFontNormal; MacroAssistIconRowTemplate Title/Note inherit GameFontNormal/GameFontHighlightSmall in MacroWindow.xml; no later overrides. SearchBoxTemplate inherits InputBoxInstructionsTemplate in pinned Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.xml (client b401e0332adfbf0460d319b06d8ea29279a941f1): Instructions inherits GameFontDisableSmall. Dropdown/menu text, tooltip text, dynamic icon/spell/item names, section notes containing helper results and placeholder values are excluded. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed.",
       "bindings": [
         {
@@ -840,8 +899,8 @@
     },
     {
       "source": "UI/Context.lua",
-      "sha256": "3fcdec38cb90e54739c4e5fd9c61fb1fd799020425c1cf42ca512b49ed171dee",
-      "review": "Read AvailableRecipes and RecipeStates and their Recipes.lua/Editor.lua consumers. Passes through static Data/Recipes.lua titles and dynamic client spell/class names; contains no independently bound phrases. Pins the recipe-title path reviewed above. Dynamic game data is excluded. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed. Reviewed Describe's param fix: condition params only; no widget or font changed.",
+      "sha256": "a646d20429c84f19c78be71b432f6eb8c78c60dcc0edfeed1b00d1c500c0ba4e",
+      "review": "RecipeStates passes the shared and client recipe titles to UI/Recipes.lua. Spell and class names come from the client. No static phrase has its own widget here.",
       "bindings": []
     }
   ]

@@ -23,7 +23,11 @@ POLICY = package.Policy(
         if spec not in REPO_ONLY
     )
     # With no standalone ForeverCore loaded: the embedded copy elected, and every editor feature working on it.
-    + ("tests/embedded_scenario.lua", "tests/sim/macro_window_scenario.lua"),
+    + (
+        "tests/embedded_scenario.lua",
+        "tests/sim/macro_window_scenario.lua",
+        "tests/sim/retail_macro_window_scenario.lua",
+    ),
 )
 
 if __name__ == "__main__":

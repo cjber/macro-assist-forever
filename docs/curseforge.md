@@ -1,4 +1,4 @@
-Macro Assist Forever puts every macro in one searchable list beside an editor that checks the macro as you type. It opens wherever the game's macro panel does, and it never runs a macro for you.
+Macro Assist Forever puts every macro in one searchable list on WoW Retail and WoW: Forever. The editor checks your macro as you type. It opens wherever the game's macro panel does, and it never runs a macro for you.
 
 ![The macro editor offering conditions with their current values while a misspelt command is underlined](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/completion.png)
 
@@ -40,6 +40,8 @@ History lists each earlier version of the macro and keeps deleted macros restora
 The game does not let addons change macros in combat, so every button that writes is off until combat ends, and a macro holds at most 255 characters.
 
 ## Usage
+
+Install with the CurseForge app or extract the same zip into `_retail_/Interface/AddOns/` for WoW Retail or `_forever_/Interface/AddOns/` for WoW: Forever.
 
 `/macro`, `/m`, the game menu or your key binding open this window in place of the game's macro panel. `/macroassist` and the addon compartment open it on its own. Right-click a macro to move or hide it, and drag the corner grip to resize the window. Right-click the grip to go back to the normal size.
 

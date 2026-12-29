@@ -64,24 +64,18 @@ _G.C_AddOns = {
 _G.GetLocale = function()
 	return "enUS"
 end
-local toc = assert(io.open("MacroAssistForever.toc", "r"))
-local loaded = {}
-for line in toc:lines() do
-	local key, value = line:match("^##%s*([^:]+):%s*(.-)%s*$")
-	if key then
-		metadata[key] = value
-	end
-	local entry = line:match("^%s*([^#%s].*)$")
-	if entry then
-		entry = entry:gsub("\\", "/"):gsub("%s+$", "")
-		if entry:match("%.lua$") then
-			local chunk = assert(loadfile(entry))
-			chunk(addonName, ns)
-		end
-		loaded[#loaded + 1] = entry
+local file = assert(io.open("MacroAssistForever.toc", "r"))
+local toc = dofile("tools/forever_sim/loader.lua").parseToc(file:read("*a"), "forever")
+file:close()
+for key, value in pairs(toc.metadata) do
+	metadata[key] = value
+end
+local loaded = toc.files
+for _, entry in ipairs(toc.files) do
+	if entry:match("%.lua$") then
+		assert(loadfile(entry))("MacroAssistForever", ns)
 	end
 end
-toc:close()
 
 equal(metadata["OptionalDeps"], "ForeverCore", "the TOC optionally loads ForeverCore")
 for dependency in (metadata["Dependencies"] or ""):gmatch("[^,%s]+") do

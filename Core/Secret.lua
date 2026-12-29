@@ -13,9 +13,6 @@ end
 ---@param value T
 ---@return T?
 function ns.Readable(value)
-	if value == nil then
-		return nil
-	end
 	if canaccessvalue and not canaccessvalue(value) then
 		return nil
 	end

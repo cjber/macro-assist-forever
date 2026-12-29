@@ -1,0 +1,160 @@
+{
+  "build": "12.1.7.71586",
+  "classes": {
+    "Warrior": {
+      "token": "WARRIOR",
+      "specs": [
+        "Arms",
+        "Fury",
+        "Protection"
+      ],
+      "spells": {
+        "Pummel": 6552
+      }
+    },
+    "Paladin": {
+      "token": "PALADIN",
+      "specs": [
+        "Holy",
+        "Protection",
+        "Retribution"
+      ],
+      "spells": {
+        "Flash of Light": 19750,
+        "Rebuke": 96231
+      }
+    },
+    "Hunter": {
+      "token": "HUNTER",
+      "specs": [
+        "Beast Mastery",
+        "Marksmanship",
+        "Survival"
+      ],
+      "spells": {
+        "Mend Pet": 136,
+        "Revive Pet": 982,
+        "Counter Shot": 147362
+      }
+    },
+    "Rogue": {
+      "token": "ROGUE",
+      "specs": [
+        "Assassination",
+        "Outlaw",
+        "Subtlety"
+      ],
+      "spells": {
+        "Kick": 1766,
+        "Sap": 6770,
+        "Blind": 2094
+      }
+    },
+    "Priest": {
+      "token": "PRIEST",
+      "specs": [
+        "Discipline",
+        "Holy",
+        "Shadow"
+      ],
+      "spells": {
+        "Flash Heal": 2061,
+        "Power Word: Shield": 17
+      }
+    },
+    "Death Knight": {
+      "token": "DEATHKNIGHT",
+      "specs": [
+        "Blood",
+        "Frost",
+        "Unholy"
+      ],
+      "spells": {
+        "Mind Freeze": 47528
+      }
+    },
+    "Shaman": {
+      "token": "SHAMAN",
+      "specs": [
+        "Elemental",
+        "Enhancement",
+        "Restoration"
+      ],
+      "spells": {
+        "Healing Surge": 8004,
+        "Wind Shear": 57994
+      }
+    },
+    "Mage": {
+      "token": "MAGE",
+      "specs": [
+        "Arcane",
+        "Fire",
+        "Frost"
+      ],
+      "spells": {
+        "Polymorph": 118,
+        "Counterspell": 2139
+      }
+    },
+    "Warlock": {
+      "token": "WARLOCK",
+      "specs": [
+        "Affliction",
+        "Demonology",
+        "Destruction"
+      ],
+      "spells": {
+        "Fear": 5782
+      }
+    },
+    "Monk": {
+      "token": "MONK",
+      "specs": [
+        "Brewmaster",
+        "Mistweaver",
+        "Windwalker"
+      ],
+      "spells": {
+        "Vivify": 116670,
+        "Spear Hand Strike": 116705
+      }
+    },
+    "Druid": {
+      "token": "DRUID",
+      "specs": [
+        "Balance",
+        "Feral",
+        "Guardian",
+        "Restoration"
+      ],
+      "spells": {
+        "Regrowth": 8936,
+        "Skull Bash": 106839
+      }
+    },
+    "Demon Hunter": {
+      "token": "DEMONHUNTER",
+      "specs": [
+        "Havoc",
+        "Vengeance",
+        "Devourer"
+      ],
+      "spells": {
+        "Disrupt": 183752
+      }
+    },
+    "Evoker": {
+      "token": "EVOKER",
+      "specs": [
+        "Devastation",
+        "Preservation",
+        "Augmentation"
+      ],
+      "spells": {
+        "Living Flame": 361469,
+        "Quell": 351338
+      }
+    }
+  }
+}

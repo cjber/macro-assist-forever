@@ -241,7 +241,7 @@ ns.Conditions = {
 		verified = false,
 	},
 
-	-- Parsed by the engine, but nothing on Forever can make these true.
+	-- These conditions can apply on Retail. Forever has no content that activates them.
 	{
 		name = "advflyable",
 		aliases = { "advflyable" },
@@ -294,7 +294,7 @@ ns.Conditions = {
 		aliases = { "pvpcombat" },
 		param = "none",
 		no = true,
-		description = L["You are in PvP combat."],
+		description = L["You can use PvP talents."],
 		forever = false,
 		verified = false,
 	},
@@ -346,16 +346,6 @@ ns.Conditions = {
 		verified = false,
 	},
 	{
-		name = "talent",
-		aliases = { "talent" },
-		param = "required",
-		form = "talent:<row>/<column>",
-		no = true,
-		description = L["The given talent row and column is active."],
-		forever = false,
-		verified = false,
-	},
-	{
 		name = "flyable",
 		aliases = { "flyable" },
 		param = "none",
@@ -375,9 +365,26 @@ ns.Conditions = {
 	},
 }
 
+-- The row and column talent condition is absent from Retail. Use known:spell for talents there.
+if not ns.isRetail then
+	ns.Conditions[#ns.Conditions + 1] = {
+		name = "talent",
+		aliases = { "talent" },
+		param = "required",
+		form = "talent:<row>/<column>",
+		no = true,
+		description = L["The given talent row and column is active."],
+		forever = false,
+		verified = false,
+	}
+end
+
 ---@type table<string, MacroAssistCondition>
 ns.ConditionAliases = {}
 for _, condition in ipairs(ns.Conditions) do
+	if ns.isRetail then
+		condition.forever = nil
+	end
 	for _, alias in ipairs(condition.aliases) do
 		ns.ConditionAliases[alias] = condition
 	end
@@ -405,9 +412,12 @@ end
 for index = 1, 5 do
 	units[#units + 1] = "arena" .. index
 end
+if ns.isRetail then
+	units[#units + 1] = "cursor"
+end
 local chained = {}
 for _, unit in ipairs(units) do
-	if unit ~= "none" then
+	if unit ~= "none" and unit ~= "cursor" then
 		chained[#chained + 1] = unit .. "target"
 	end
 end

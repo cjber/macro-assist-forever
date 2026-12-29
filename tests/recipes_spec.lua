@@ -14,6 +14,7 @@ end
 load("Locales/enUS.lua")
 load("Data/Commands.lua")
 load("Data/Conditions.lua")
+load("Data/Forever/Recipes.lua")
 load("Data/Recipes.lua")
 load("Core/Lexer.lua")
 load("Core/Parser.lua")

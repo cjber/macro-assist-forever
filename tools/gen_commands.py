@@ -13,9 +13,8 @@ Then regenerate the addon data and check it in:
     python3 tools/gen_commands.py
     python3 tools/gen_commands.py --check
 
-`--check` compares the checked-in file with a fresh generation. If the snapshot is not present (for
-example on a partial CI checkout) it still validates the shape of the checked-in file instead of
-silently passing.
+For Retail, pass --retail on extraction, generation and checking. Use the simulator cache's
+retail/wow-ui-source and retail/db2/12.1.7.71586/GlobalStrings.csv.
 """
 
 from __future__ import annotations
@@ -31,6 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "tools" / "data"
 OUTPUT = ROOT / "Data" / "Commands.lua"
+RETAIL = "12.1.7.71586"
 
 # The files below are the client's slash-command registry and its aliases. The extraction keeps only the
 # lists this addon needs; the Blizzard Lua and the GlobalStrings CSV never ship or reach CI.
@@ -407,9 +407,8 @@ def build_entries(inputs: Inputs) -> list[dict]:
             }
         )
 
-    # One owner per alias: commands first, then chat types, then emotes. This keeps the table deterministic and
-    # stops a chat alias such as /r from appearing twice.
-    precedence = {"secure": 0, "command": 0, "chat": 1, "emote": 2}
+    # Match ChatFrameEditBoxBaseMixin:ParseText and Core/ClientCommands.lua.
+    precedence = {"secure": 0, "chat": 1, "command": 2, "emote": 3}
     candidates.sort(key=lambda item: (precedence[item["kind"]], item["name"], item["kind"]))
     used: set[str] = set()
     entries: list[dict] = []
@@ -430,7 +429,7 @@ def build_entries(inputs: Inputs) -> list[dict]:
     return entries
 
 
-def render(entries: list[dict]) -> str:
+def render(entries: list[dict], retail: bool = False) -> str:
     lines = [
         "local _, ns = ...",
         "",
@@ -456,6 +455,10 @@ def render(entries: list[dict]) -> str:
         "---@type MacroAssistCommand[]",
         "ns.Commands = {",
     ]
+    if retail:
+        # The common command type is declared once, in the Forever file.
+        start = lines.index("---A slash command the client knows.")
+        lines[start : lines.index("---@type MacroAssistCommand[]")] = [f"-- Retail {RETAIL}."]
     for entry in entries:
         lines.append("\t{")
         lines.append(f"\t\tname = {lua_string(entry['name'])},")
@@ -482,9 +485,6 @@ def render(entries: list[dict]) -> str:
         "\t\tif ns.CommandAliases[alias] == nil then",
         "\t\t\tns.CommandAliases[alias] = command",
         "\t\tend",
-        "\tend",
-        "\tif ns.CommandAliases[command.name] == nil then",
-        "\t\tns.CommandAliases[command.name] = command",
         "\tend",
         "end",
         "",
@@ -576,22 +576,32 @@ def load_inputs(commands: Path, chat_types: Path, global_strings: Path) -> Input
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--commands", type=Path, default=DATA / "commands.txt", help="pinned command extraction")
-    parser.add_argument("--chat-types", type=Path, default=DATA / "chat_types.txt", help="pinned ChatTypeInfo keys")
-    parser.add_argument("--global-strings", type=Path, default=DATA / "global_strings.txt", help="pinned /text aliases")
-    parser.add_argument("--output", type=Path, default=OUTPUT, help="the generated Lua file")
+    parser.add_argument("--commands", type=Path, help="pinned command extraction")
+    parser.add_argument("--chat-types", type=Path, help="pinned ChatTypeInfo keys")
+    parser.add_argument("--global-strings", type=Path, help="pinned /text aliases")
+    parser.add_argument("--output", type=Path, help="the generated Lua file")
     parser.add_argument("--check", action="store_true", help="exit 1 when the checked-in file is stale or malformed")
     parser.add_argument("--extract", action="store_true", help="rebuild the pinned lists from a client dump")
     parser.add_argument("--blizzard-root", type=Path, help="the client's Interface parent (with --extract)")
     parser.add_argument("--global-strings-csv", type=Path, help="the client's GlobalStrings.csv (with --extract)")
-    parser.add_argument("--data-dir", type=Path, default=DATA, help="where --extract writes the pinned lists")
+    parser.add_argument("--data-dir", type=Path, help="where --extract writes the pinned lists")
+    parser.add_argument("--retail", action="store_true", help="use the Retail build and its own data files")
     args = parser.parse_args(argv)
+    data = args.data_dir or (DATA / "retail" if args.retail else DATA)
+    args.commands = args.commands or data / "commands.txt"
+    args.chat_types = args.chat_types or data / "chat_types.txt"
+    args.global_strings = args.global_strings or data / "global_strings.txt"
+    args.output = args.output or (OUTPUT.parent / "Retail" / OUTPUT.name if args.retail else OUTPUT)
 
     if args.extract:
         if args.blizzard_root is None or args.global_strings_csv is None:
             parser.error("--extract needs --blizzard-root and --global-strings-csv")
-        write_snapshot(args.data_dir, extract_inputs(args.blizzard_root, args.global_strings_csv))
-        print(f"Wrote the pinned command input to {args.data_dir}")
+        if args.retail and (args.blizzard_root / "version.txt").read_text().strip() != RETAIL:
+            parser.error(f"Retail extraction requires Blizzard UI {RETAIL}")
+        if args.retail and args.global_strings_csv.parent.name != RETAIL:
+            parser.error(f"Retail extraction requires GlobalStrings.csv in the {RETAIL} directory")
+        write_snapshot(data, extract_inputs(args.blizzard_root, args.global_strings_csv))
+        print(f"Wrote the pinned command input to {data}")
         return 0
 
     inputs = load_inputs(args.commands, args.chat_types, args.global_strings)
@@ -608,13 +618,10 @@ def main(argv: list[str] | None = None) -> int:
             return 1
 
     if inputs is None:
-        if args.check:
-            print(f"{args.output}: shape is valid; the pinned input is unavailable, so it was not regenerated")
-            return 0
         print("The pinned input in tools/data is missing; run --extract first.", file=sys.stderr)
         return 1
 
-    expected = render(build_entries(inputs))
+    expected = render(build_entries(inputs), args.retail)
     if args.check:
         if checked_in != expected:
             print(
