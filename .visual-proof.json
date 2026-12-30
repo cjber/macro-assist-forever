@@ -1,10 +1,10 @@
 {
-  "input_digest": "033d01c031766221fc9241ff1ab7149661b34c6a6eb19728ebfebad0aacc0e13",
-  "runtime_sha256": "033d01c031766221fc9241ff1ab7149661b34c6a6eb19728ebfebad0aacc0e13",
-  "candidate": "9754c1ed5ce4c06ff90c7321c80f34f0c27795208c84640017b04ad357f01e7d",
-  "client_build": "1.60.1.71619 (Interface 16001)",
+  "input_digest": "7b3a240ecdafdeaab1b1f79dec7c2e24702241b26983e69a24e1128fd5f4f328",
+  "runtime_sha256": "7b3a240ecdafdeaab1b1f79dec7c2e24702241b26983e69a24e1128fd5f4f328",
+  "candidate": "d0c6f66b6425a3cf3ae1688b74df3278b92a85455c6e3a954df2aafa99d5b0e1",
+  "client_build": "1.60.1.71619",
   "tested_artifact": "source-tree",
-  "source_commit": "e823f20fea6a2af5e91bde88eaba464bc3154da8",
+  "source_commit": "99798af1d3f4a13c937e4b2218c3ed045c3ca8b5",
   "flows": [
     {
       "name": "window",
@@ -16,8 +16,8 @@
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/ef92fb84b5802e7d1ede174044b5b4ff/raw/3c1bb0ef57688bf992f4d2ae3bfb9ad6699dfe3b/1-window.png",
-      "sha256": "f5c90a934e311016d991a1312fd9731df7373167e01b18a2dd9e0d7e44fce3b7"
+      "url": "https://gist.githubusercontent.com/cjber/969a9aa5882e2a078e7f1534e0911fa5/raw/3deeb17ce50304f6d6bb3d19b169b15cda69c958/1-window.png",
+      "sha256": "60ebef03fcd68bf75e5741b4389622ddbfb0d61e2d06c5b5196a94026ba8cd0b"
     }
   ]
 }
