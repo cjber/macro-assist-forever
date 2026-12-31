@@ -88,7 +88,6 @@ end
 local function Heading()
 	if type(UnitClass) == "function" then
 		local ok, name = pcall(UnitClass, "player")
-		-- wowlua-ok: your own class is never secret
 		if ok and type(name) == "string" and name ~= "" then
 			return L["%s recipes"]:format(name)
 		end
