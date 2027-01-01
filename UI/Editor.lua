@@ -884,8 +884,11 @@ function Editor.Create(parent, statusParent)
 			self.popupPointerX, self.popupPointerY = nil, nil
 			self:ShowCompletionTooltip(self.completion.offset + button:GetID())
 		end)
-		row:SetScript("OnLeave", function()
-			self:HideCompletionTooltip()
+		row:SetScript("OnLeave", function(button)
+			-- The list can move from under a resting pointer after another row took the tooltip.
+			if GameTooltip:IsOwned(button) then
+				GameTooltip:Hide()
+			end
 		end)
 		self.popup.rows[index] = row
 	end

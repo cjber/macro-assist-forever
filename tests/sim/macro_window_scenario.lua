@@ -1098,6 +1098,11 @@ scenario("Tab and Shift-Tab wrap the completion selection", function(sim)
 	editor:RefreshCompletions()
 	sim:hover(second)
 	check(not sim.G.GameTooltip:IsOwned(second), "a resting pointer took the tooltip from the selected row")
+	sim:leave()
+	check(
+		sim.G.GameTooltip:IsOwned(editor.popup.rows[1]),
+		"the list moving off the pointer hid the selected row's tooltip"
+	)
 	sim:hover(editor.popup.rows[1])
 	sim:hover(second)
 	check(sim.G.GameTooltip:IsOwned(second), "moving onto the row again did not describe it")
