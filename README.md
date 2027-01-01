@@ -74,7 +74,8 @@ Translated into German, French, Spanish, Brazilian Portuguese, Russian, Korean a
 - The game does not let addons change macros in combat, so every button that writes is off until combat ends.
 - Addons cannot reach web sites such as wago.io, so Import takes pasted text. Characters lists only characters you have logged in on with this addon.
 - In some fights and instances the game hides other players' names from addons, so a live value such as `@mouseover` or a group member's name can be missing.
-- Icons added by a game patch need an addon update.
+- On WoW: Forever, icons added by a game patch need an addon update.
+- The screenshots show WoW: Forever.
 
 ## For addon authors
 

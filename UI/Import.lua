@@ -98,14 +98,14 @@ function Panel.Create(parent, onImport)
 	frame.edit = edit
 
 	local status = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-	status:SetPoint("LEFT", frame, "LEFT", 12, STATUS_BOTTOM)
-	status:SetPoint("RIGHT", frame, "RIGHT", -110, STATUS_BOTTOM)
+	status:SetPoint("LEFT", frame, "BOTTOMLEFT", 12, STATUS_BOTTOM)
+	status:SetPoint("RIGHT", frame, "BOTTOMRIGHT", -110, STATUS_BOTTOM)
 	status:SetJustifyH("LEFT")
 	status:SetWordWrap(false)
 	frame.status = status
 
 	local length = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-	length:SetPoint("RIGHT", frame, "RIGHT", -12, STATUS_BOTTOM)
+	length:SetPoint("RIGHT", frame, "BOTTOMRIGHT", -12, STATUS_BOTTOM)
 	length:SetJustifyH("RIGHT")
 	length:SetWordWrap(false)
 	frame.length = length

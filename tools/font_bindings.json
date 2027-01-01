@@ -9,7 +9,7 @@
     },
     {
       "source": "UI/MacroWindow.lua",
-      "sha256": "d03299cb8bd06a0e3166158de08d4cdb6a7aba461b52ab62e40344258c161430",
+      "sha256": "2a6cdf1c100d736237ae8e4a7183ae51c0f2752cdfb5683a2163c6deed785ccb",
       "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read BuildHeader, BuildExplainPanel, Build, character copy callbacks, InitializeRow, BarText, RefreshHeader, UpdateButtons, Notice caller, and Save/Cancel/CloseButton hover tooltips. Explicit header name/nameEdit use GameFontNormalLarge; meta, count, empty, explanation rows and copy status use GameFontHighlightSmall; explanation title uses GameFontNormalSmall. MacroAssistRowTemplate Summary inherits GameFontHighlightSmall in MacroWindow.xml. SearchBoxTemplate inherits InputBoxInstructionsTemplate in Blizzard_SharedXML/Shared/InputBox/InputBoxTemplates.xml: Instructions is GameFontDisableSmall. Only colour changes follow these assignments. Tooltips, tab tooltips, dynamic names/summaries/source buttons, explanation output and placeholder values are excluded. Copy diff and measurements use MacroAssistMono, a font-file contract excluded here. Notice goes to Editor.lua problem, explicitly GameFontHighlightSmall. Reviewed #376 follow-up: OnHide hides tooltips on header iconButton and side tabs; no font binding changed. Reviewed #386 follow-up: InitializeRow's row OnDragStart and the header icon's OnDragStart skip the protected PickupMacro in combat; no font binding or widget changed. Reviewed #230/#336: the resize grip is a Button with atlas art and a tooltip only; frame.empty gains the all-hidden line in the same GameFontHighlightSmall; row.Summary gains the Hidden prefix; the row and list menus go through ForeverCore.ContextMenu, which tooltips and menus leave uncovered. Reviewed the review fixes: RefreshList ordering, SizeBounds, OrderRecord, Unhide and the OnShow prune change no widget or font; WriteMacro's rename list is typed, no widget changed. Reviewed the grip's idle art: atlas states only, no text; SpellTakesTarget only feeds the explanation output, excluded.",
       "bindings": [
         {
@@ -331,7 +331,7 @@
     },
     {
       "source": "UI/Import.lua",
-      "sha256": "eb19a7a2e2bc9db0341a5517181692a6c6d384464f66a3bd4a729051abd7a352",
+      "sha256": "5961a48d387833d922dad51fa8ea69e4cba35c6da018817aa73db72ca3969b2f",
       "review": "Pinned client b401e0332adfbf0460d319b06d8ea29279a941f1: Blizzard_SharedXML/Mainline/SharedUIPanelTemplates.xml ButtonFrameTemplate inherits ButtonFrameBaseTemplate then PortraitFrameBaseTemplate, whose TitleContainer.TitleText inherits GameFontNormal. Blizzard_SharedXML/Shared/Button/ThreeSliceButtonTemplate.xml SharedButtonSmallTemplate declares GameFontNormal/GameFontHighlight/GameFontDisable for normal/highlight/disabled states. Read Panel.Create, Refresh, Open, Close and MacroWindow.lua caller. hint/status/length explicitly use GameFontHighlightSmall with no font overrides; edit uses GameFontHighlight for dynamic pasted text, excluded. Diagnostic text inserted into placeholders is excluded. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed.",
       "bindings": [
         {
@@ -760,7 +760,7 @@
     },
     {
       "source": "UI/Editor.lua",
-      "sha256": "decdcb1d20a451e53ca0e62f578abedfd558ab88856423086cc3a8ea23b87dcf",
+      "sha256": "6cfa32e78ba05d96cccc9683bf111b09874eeeb59a660f4c155bff954ac16e21",
       "review": "Read EnsureFont, EditorFontPath, Create, UpdateStatus, NowText, Notice, UpdatePopup, DrawLines and MacroWindow.lua/Shorten.lua/Recipes.lua consumers. problem/nowLabel/now/length and popup detail/tagText explicitly use GameFontHighlightSmall, shortenLabel uses GameFontNormalSmall; no later font overrides. MacroAssistMono uses bundled JetBrains Mono, or the file returned by ChatFontNormal:GetFont() for zhCN/zhTW/koKR, with editor size/spacing. This file-based font, macro text, completions labels, previews/diffs and hidden measures are excluded from FontObject phrase bindings. Dynamic diagnostic/completion/live-condition output, tooltips, numeric line numbers and placeholder values are excluded. Reviewed #230/#336: art-ok and multi-value comments only; no font binding changed. Reviewed the live tag compare: it reads L[\"yes\"] instead of English; no widget or font changed.",
       "bindings": [
         {

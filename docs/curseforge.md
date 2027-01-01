@@ -2,9 +2,9 @@ Macro Assist Forever puts every macro in one searchable list on WoW Retail and W
 
 ![The macro editor offering conditions with their current values while a misspelt command is underlined](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/completion.png)
 
-Conditions offered as you type with their values right now, and the status bar naming the problem. This image is a generated preview.
+Generated preview: conditions offered as you type with their values right now, and the status bar naming the problem.
 
-These images are captures from the game client.
+The first image is a generated preview of the WoW: Forever UI. The others are captures from the game client.
 
 ![The macro list beside the editor, with the What it does panel under the code](https://raw.githubusercontent.com/cjber/macro-assist-forever/main/docs/screenshots/window.png)
 

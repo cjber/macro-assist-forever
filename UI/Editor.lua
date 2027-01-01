@@ -137,6 +137,8 @@ end
 ---@field meterFill Texture
 ---@field popup MacroAssistCompletionPopup
 ---@field popupMeasure FontString
+---@field popupPointerX? number where the pointer was when the completion rows were last drawn
+---@field popupPointerY? number
 ---@field labelMeasure FontString
 ---@field lineFonts FontString[]
 ---@field numberFonts FontString[]
@@ -874,10 +876,19 @@ function Editor.Create(parent, statusParent)
 			end
 		end)
 		row:SetScript("OnEnter", function(button)
+			-- A list drawn under a resting pointer enters a row too; the tooltip stays with the selected one.
+			local x, y = GetCursorPosition()
+			if x == self.popupPointerX and y == self.popupPointerY then
+				return
+			end
+			self.popupPointerX, self.popupPointerY = nil, nil
 			self:ShowCompletionTooltip(self.completion.offset + button:GetID())
 		end)
-		row:SetScript("OnLeave", function()
-			self:HideCompletionTooltip()
+		row:SetScript("OnLeave", function(button)
+			-- The list can move from under a resting pointer after another row took the tooltip.
+			if GameTooltip:IsOwned(button) then
+				GameTooltip:Hide()
+			end
 		end)
 		self.popup.rows[index] = row
 	end
@@ -1762,6 +1773,7 @@ function Editor:CompletionWidth()
 end
 
 function Editor:RenderCompletion()
+	self.popupPointerX, self.popupPointerY = GetCursorPosition()
 	local items = self.completion.items
 	local first = self.completion.offset + 1
 	local last = math.min(#items, self.completion.offset + POPUP_ROWS)

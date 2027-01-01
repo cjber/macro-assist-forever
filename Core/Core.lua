@@ -74,6 +74,7 @@ local function Attach()
 	ns.MacroWindow.Create()
 	if not attached then
 		attached = true
+		MacroFrame:SetToplevel(false) -- lets its close button rise over our window (AttachToMacroFrame)
 		MacroFrame:HookScript("OnShow", Cover)
 		MacroFrame:HookScript("OnHide", function(frame)
 			local window = ns.MacroWindow.frame
