@@ -1090,6 +1090,17 @@ scenario("Tab and Shift-Tab wrap the completion selection", function(sim)
 	equal(editor.completion.selected, 1, "Tab wrapped to the first suggestion")
 	equal(textOf(window), partial, "cycling preserved the macro text")
 	check(editor.popup:IsShown(), "cycling closed the completion list")
+
+	local second = editor.popup.rows[2]
+	sim:hover(second)
+	check(sim.G.GameTooltip:IsOwned(second), "pointing at a row did not describe it")
+	sim:leave()
+	editor:RefreshCompletions()
+	sim:hover(second)
+	check(not sim.G.GameTooltip:IsOwned(second), "a resting pointer took the tooltip from the selected row")
+	sim:hover(editor.popup.rows[1])
+	sim:hover(second)
+	check(sim.G.GameTooltip:IsOwned(second), "moving onto the row again did not describe it")
 end)
 
 scenario("Enter starts a new line after an exact completion", function(sim)
@@ -1700,6 +1711,9 @@ scenario("Import checks pasted text, creates the macro and opens the picker", fu
 	sim:advance(0.1)
 	check(panel:IsShown(), "Import did not open the box")
 	equal(panel.status:GetText(), "Paste a macro to import.", "an empty box says what to do")
+	for _, line in ipairs({ panel.status, panel.length }) do
+		check(line:GetTop() <= panel.inset:GetBottom(), "the status line sits over the pasted text")
+	end
 	check(not panel.importButton:IsEnabled(), "Import is enabled with nothing pasted")
 
 	paste(sim, panel, "I like pets and healing")

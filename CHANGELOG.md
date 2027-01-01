@@ -21,6 +21,8 @@ All notable changes to Macro Assist Forever are documented here. The format is b
 
 - Conditions on `/dismount`, `/leavevehicle`, `/tm`, `/settitle` and the battle pet commands no longer show a warning, because those commands do read them.
 - Commands that ignore conditions, such as `/gquit` and `/logout`, now say so.
+- **Pasting a long macro into Import no longer covers the line under the box.**
+- The completion list's tooltip describes the highlighted suggestion when the mouse rests over the list.
 - "What it does" explains `[@cursor]`, and reads `[pvpcombat]` as "with PvP talents", which is what it tests.
 
 ## [0.9.0] - 2026-12-17
