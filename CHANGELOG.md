@@ -3,6 +3,26 @@
 All notable changes to Macro Assist Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [1.0.0] - 2027-01-01
+
+<!-- discord-image: docs/screenshots/window.png -->
+
+### Added
+
+- **WoW Retail support.** Use the same download on WoW Retail and WoW: Forever. The editor suggests commands, conditions, spells and icons for your game, and Retail has class recipes for all 13 classes.
+- **Patch notes in Addon Gazette.** With Addon Gazette installed, Macro Assist Forever's release notes show in game after each update. Without it nothing changes.
+- **More completions.** `[known:` suggests your learned spells, and `[nomod:` and `[nospec:` suggest values like their plain forms.
+
+### Changed
+
+- Ships with the same shared code as your other Forever addons, so they keep working together.
+
+### Fixed
+
+- Conditions on `/dismount`, `/leavevehicle`, `/tm`, `/settitle` and the battle pet commands no longer show a warning, because those commands do read them.
+- Commands that ignore conditions, such as `/gquit` and `/logout`, now say so.
+- "What it does" explains `[@cursor]`, and reads `[pvpcombat]` as "with PvP talents", which is what it tests.
+
 ## [0.9.0] - 2026-12-17
 
 <!-- discord-image: docs/screenshots/window.png -->
