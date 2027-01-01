@@ -1,6 +1,6 @@
 ## Interface: 16001, 120107
 ## OptionalDeps: ForeverCore
-## X-Forever-Core: v1.19.0
+## X-Forever-Core: v1.19.2
 ## Title: Macro Assist Forever
 ## Notes: Find and edit macros with suggestions and live checks on WoW Retail and WoW: Forever.
 ## Author: cjber
