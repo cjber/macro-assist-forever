@@ -1140,7 +1140,9 @@ function Window.AttachToMacroFrame()
 	close:ClearAllPoints()
 	close:SetPoint("CENTER", frame.CloseButton, "CENTER")
 	close:SetIgnoreParentAlpha(true)
-	close:SetFrameStrata(frame:GetFrameStrata())
+	-- Retail sorts a top-level window's children by that window's own raise order, not their frame level, so there the
+	-- button needs a strata above ours; Core takes the top-level flag off Blizzard's panel so the strata counts.
+	close:SetFrameStrata(ns.isRetail and "DIALOG" or frame:GetFrameStrata())
 	close:SetFrameLevel(frame.CloseButton:GetFrameLevel() + 1)
 end
 

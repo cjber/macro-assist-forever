@@ -178,6 +178,11 @@ local function walk(sim)
 	local copied = G.GetMacroIndexByName("Copy")
 	assert(copied > 0 and copied <= limits.MAX_ACCOUNT_MACROS)
 	assert(select(3, G.GetMacroInfo(copied)) == "/cast Revive Pet")
+	if retail then
+		-- Under a top-level panel, or in our window's own strata, Retail draws the button beneath our window.
+		assert(not G.MacroFrame:IsToplevel(), "Blizzard's panel still pins its close button under our window")
+		assert(G.MacroFrame.CloseButton:GetFrameStrata() == "DIALOG", "the close button shares our window's strata")
+	end
 	click(G.MacroFrame.CloseButton)
 	assert(not G.MacroFrame:IsShown() and not window:IsShown())
 	sim:expectNoErrors(ADDON)
