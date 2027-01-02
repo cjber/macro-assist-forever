@@ -3,6 +3,12 @@
 All notable changes to Macro Assist Forever are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses semantic versioning.
 
+## [1.0.1] - 2027-01-02
+
+### Fixed
+
+- Searching the macro list for text that matches no macro now says "No macros match your search." instead of leaving the list blank.
+
 ## [1.0.0] - 2027-01-01
 
 <!-- discord-image: docs/screenshots/window.png -->
