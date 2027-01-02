@@ -1,10 +1,10 @@
 {
-  "input_digest": "7b3a240ecdafdeaab1b1f79dec7c2e24702241b26983e69a24e1128fd5f4f328",
-  "runtime_sha256": "7b3a240ecdafdeaab1b1f79dec7c2e24702241b26983e69a24e1128fd5f4f328",
-  "candidate": "d0c6f66b6425a3cf3ae1688b74df3278b92a85455c6e3a954df2aafa99d5b0e1",
+  "input_digest": "70a4d049bf24a4fb0728458635e6353a81398e40c4ed88f760584da824e6c449",
+  "runtime_sha256": "70a4d049bf24a4fb0728458635e6353a81398e40c4ed88f760584da824e6c449",
+  "candidate": "65996bb57b75392d7c61d78dd1e99e171cf7e3d5011e563542bf39f382f8de38",
   "client_build": "1.60.1.71619",
   "tested_artifact": "source-tree",
-  "source_commit": "99798af1d3f4a13c937e4b2218c3ed045c3ca8b5",
+  "source_commit": "d525b7e860576a5542e84c34072a5317220f3b34",
   "flows": [
     {
       "name": "window",
@@ -12,12 +12,45 @@
         "/macroassist"
       ],
       "result": "pass"
+    },
+    {
+      "name": "search no match",
+      "steps": [
+        "sha256:24be92ae0c9ad7a796724131e8b4f65cc0f1518667f0a7d19f727c06f04cfd30 search-none.lua"
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "search cleared",
+      "steps": [
+        "sha256:322c28a69de7b8836312231497f5739d4600e477664b26cad4ed8dce5ae0122d search-clear.lua"
+      ],
+      "result": "pass"
+    },
+    {
+      "name": "recipes",
+      "steps": [
+        "sha256:bfd71fc18a1662f86ae670f758fbda5906cc898254d992c5761d07ac05969696 recipes.lua"
+      ],
+      "result": "pass"
     }
   ],
   "images": [
     {
-      "url": "https://gist.githubusercontent.com/cjber/969a9aa5882e2a078e7f1534e0911fa5/raw/3deeb17ce50304f6d6bb3d19b169b15cda69c958/1-window.png",
-      "sha256": "60ebef03fcd68bf75e5741b4389622ddbfb0d61e2d06c5b5196a94026ba8cd0b"
+      "url": "https://gist.githubusercontent.com/cjber/33728b8fed90bd19940b769c0ccc1c78/raw/b08667add11b4cd58fbae48dbd7a65b4195fbf24/1-window.png",
+      "sha256": "fa5bff6ae247654f912832c365b877b78b4a41cbcb2b31e1e150fc89ab789603"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/33728b8fed90bd19940b769c0ccc1c78/raw/b08667add11b4cd58fbae48dbd7a65b4195fbf24/2-search-no-match.png",
+      "sha256": "922a26edbf3dc2e0be8f73af1f86f608e61ffaf2f3e653b58fe3aa579f30efc9"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/33728b8fed90bd19940b769c0ccc1c78/raw/b08667add11b4cd58fbae48dbd7a65b4195fbf24/3-search-cleared.png",
+      "sha256": "15942b4de45da1687c6519d289b520a5b0affbcbb162a139cb6b12fa2ca4b8aa"
+    },
+    {
+      "url": "https://gist.githubusercontent.com/cjber/33728b8fed90bd19940b769c0ccc1c78/raw/b08667add11b4cd58fbae48dbd7a65b4195fbf24/4-recipes.png",
+      "sha256": "b4aeb48f460097e30174d15ac5158ff3ef3c6754aa92c9d783af8a42a703a21b"
     }
   ]
 }
