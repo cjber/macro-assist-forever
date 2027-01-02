@@ -161,6 +161,7 @@ L["No commands in this macro yet."] = "В этом макросе пока не�
 L["No history yet."] = "Пока нет истории."
 L["No macro selected"] = "Макрос не выбран"
 L["No macro slots are free."] = "Нет свободных слотов для макросов."
+L["No macros match your search."] = "Нет макросов, подходящих под поиск."
 L["No macros yet. Press New to make one."] = "Пока нет макросов. Нажмите «Создать», чтобы сделать макрос."
 L["No other character macros available"] = "Нет других макросов персонажа"
 L["No problems"] = "Нет проблем"

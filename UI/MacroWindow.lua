@@ -1508,9 +1508,10 @@ function Window:RefreshList(keepScrollOffset)
 	self.frame.scrollBox:SetDataProvider(provider, ScrollBoxConstants.RetainScrollPosition)
 	self.frame.empty:SetText(
 		count == 0 and L["No macros yet. Press New to make one."]
-			or L["Every macro on this tab is hidden. Right-click the list to show them."]
+			or #shown == 0 and L["Every macro on this tab is hidden. Right-click the list to show them."]
+			or L["No macros match your search."]
 	)
-	self.frame.empty:SetShown(#shown == 0)
+	self.frame.empty:SetShown(provider:GetSize() == 0)
 	if self.frame.scrollBox.ForEachFrame then
 		self.frame.scrollBox:ForEachFrame(function(row)
 			---@cast row MacroAssistRow

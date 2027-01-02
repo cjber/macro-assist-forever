@@ -155,6 +155,7 @@ ns.L = {
 	["General"] = true,
 	["%s's Macros"] = true,
 	["No macros yet. Press New to make one."] = true,
+	["No macros match your search."] = true,
 	["Character macro • %d of %d"] = true,
 	["General macro • %d of %d"] = true,
 	["Character macro"] = true,

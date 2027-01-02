@@ -161,6 +161,7 @@ L["No commands in this macro yet."] = "이 매크로에 아직 명령어가 없�
 L["No history yet."] = "아직 기록이 없습니다."
 L["No macro selected"] = "선택된 매크로 없음"
 L["No macro slots are free."] = "사용 가능한 매크로 칸이 없습니다."
+L["No macros match your search."] = "검색과 일치하는 매크로가 없습니다."
 L["No macros yet. Press New to make one."] = "아직 매크로가 없습니다. 만들려면 새로 만들기를 누르세요."
 L["No other character macros available"] = "사용 가능한 다른 캐릭터 매크로 없음"
 L["No problems"] = "문제 없음"
